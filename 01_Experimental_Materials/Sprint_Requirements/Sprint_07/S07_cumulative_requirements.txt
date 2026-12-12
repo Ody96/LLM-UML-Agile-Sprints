@@ -1,0 +1,657 @@
+Project: Modeling and development of a mobile project monitoring application
+
+CURRENT SYSTEM REQUIREMENTS THROUGH SPRINT 7
+============================================
+
+SPRINT 1 - AUTHENTICATION
+=========================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint One - Authentication
+
+Sprint Description:
+Authentication: This sprint covers the implementation and integration of the Keycloak system with the front-end and back-end applications.
+
+Sprint Backlog:
+
+ID 1.1
+User story:
+As a user, I want my private information to be protected through the use of Keycloak.
+
+Task:
+- Protect private user information.
+
+ID 1.2
+User story:
+As a user, I want to login.
+
+Tasks:
+- Run and configure the Keycloak server.
+- Configure the authentication flow in Keycloak.
+- Change the Keycloak sign-in form theme.
+- Integrate Keycloak on the front-end and back-end.
+- Configure and develop the application security using Keycloak security and Spring Security.
+
+ID 1.3
+User story:
+As a user, I want to be notified when an account has been created with my email address.
+
+Tasks:
+- Create and configure a SendGrid SMTP account.
+- Retrieve the access token and save its information in the current user session.
+- Configure the Keycloak email settings using the API key and password retrieved from SendGrid.
+
+ID 1.4
+User story:
+As a user, I want to recover my password.
+
+Task:
+- Configure the password recovery flow.
+
+ID 1.5
+User story:
+As a user, I want to log out.
+
+Tasks:
+- Create the logout menu in the front-end application.
+- Log out the user and revoke the access token.
+
+Textual Description of the Authenticate Use Case
+
+Use Case Name:
+Authenticate
+
+Actors:
+Administrator, Project Manager, Project Member, Client
+
+Goal:
+Authenticate the user and log the user into the application.
+
+Precondition:
+The user is logged out of the application.
+
+Post-condition:
+The user is logged into the application.
+
+Nominal Scenario:
+1. The user clicks the login-to-proceed button.
+2. The system redirects the user to the Keycloak login screen.
+3. The user enters the account email and password.
+4. The user clicks the Sign In button.
+5. The system verifies the provided email and password.
+6. The system sends the user information and the token.
+7. The system redirects the user to the application home page.
+
+Alternative Scenario:
+5. If the provided email and password combination is incorrect, the system aborts the login process.
+6. The system redirects the user to the sign-in page and displays an error message.
+
+SPRINT 2 - USER AND PROFILE MANAGEMENT
+======================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Two - User and Profile Management
+
+Sprint Description:
+This sprint aims to create the application menu and home screen and the user profile, as well as implement the user management module by allowing the administrator to manage users and their roles.
+
+Sprint Two Backlog
+
+ID 2.1
+User story:
+As an administrator, I want to add a new user.
+
+Tasks:
+- Create the user in Keycloak.
+- Assign a role to the user.
+- Add non-sensitive user information to the application database.
+
+ID 2.2
+User story:
+As an administrator, I want to modify a user role.
+
+Task:
+- Change the selected user's role.
+
+ID 2.3
+User story:
+As an administrator, I want to delete the user.
+
+Tasks:
+- Remove the user from the application database.
+- Remove the user information from Keycloak.
+
+ID 2.4
+User story:
+As an administrator, I want to consult the user information.
+
+Tasks:
+- Consult selected user information.
+- Consult the user list.
+
+ID 3.1
+User story:
+As a user, I want to consult my profile.
+
+Task:
+- Consult user profile information.
+
+ID 3.2
+User story:
+As a user, I want to modify my profile information.
+
+Tasks:
+- Modify profile information.
+- Modify password.
+
+Textual Description of the Add User Use Case
+
+Use Case Name:
+Add User
+
+Actor:
+Administrator
+
+Goal:
+Create a new user in the application and assign a role to the user.
+
+Precondition:
+The user does not exist in the application database.
+
+Post-condition:
+The user exists in the application database.
+
+Nominal Scenario:
+1. The Administrator clicks the users menu element.
+2. The Administrator clicks the add user tab in the users screen.
+3. The Administrator fills in the user's personal information:
+   - Name
+   - Last Name
+   - Email
+   - Telephone
+   - Address
+4. The Administrator assigns a role to the user.
+5. If the provided email is not being used by another account, the user account is created successfully.
+6. An email is sent to the user informing them that the account has been created.
+7. The user information appears on the users list screen.
+
+Alternative Scenario:
+5. If the provided email is currently being used by another account, an error message appears on the screen.
+
+SPRINT 3 - PROJECT MANAGEMENT
+=============================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Three - Project Management
+
+Sprint Description:
+This sprint covers the design and implementation of the project management module. The administrator can create projects and assign a client representative and a project manager. The project manager can consult assigned projects, assign members to projects, change project status, and consult the project backlog and current sprint.
+
+Sprint Three Backlog
+
+ID 4.1
+User story:
+As an administrator, I want to create a new project.
+
+Task:
+- Implement project creation.
+
+ID 4.2
+User story:
+As an administrator, I want to modify the project information.
+
+Task:
+- Update project information.
+
+ID 4.3
+User story:
+As a project manager, I want to assign members to the project.
+
+Task:
+- Assign and update the project members list.
+
+ID 4.4
+User story:
+As a project manager, I want to change the status of the project.
+
+Task:
+- Implement the project status change feature.
+
+ID 4.5
+User story:
+As a project manager, I want to assign a client representative to the project.
+
+Tasks:
+- Assign a client representative.
+- Update the client representative.
+
+ID 4.6
+User story:
+As a project member, I want to consult the project information.
+
+Tasks:
+- Consult the manager's projects list.
+- Consult selected project information.
+
+ID 4.7
+User story:
+As a project member, I want to consult the project backlog.
+
+Task:
+- Consult the project backlog.
+
+ID 4.8
+User story:
+As a project member, I want to consult the current sprint of the project.
+
+Task:
+- Consult the selected project's sprint.
+
+ID 4.9
+User story:
+As a project member, I want to be notified by email when I am assigned to a project.
+
+Task:
+- Implement project-member email notification.
+
+ID 4.10
+User story:
+As a client, I want to be notified by email when I am assigned to a project.
+
+Task:
+- Implement client email notification.
+
+ID 4.11
+User story:
+As a client, I want to be notified by email when the project status changes.
+
+Task:
+- Implement project-status-change email notification.
+
+SPRINT 4 - TASK PRIORITY AND CATEGORY MANAGEMENT
+================================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Four - Task Priority and Category Management
+
+Sprint Description:
+This sprint covers the modeling and development of the task category and task priority management module.
+
+Sprint Four Backlog
+
+ID 5.1
+User story:
+As an administrator, I want to create a new category.
+
+Task:
+- Implement category creation.
+
+ID 5.2
+User story:
+As an administrator, I want to modify the category information.
+
+Task:
+- Update category information.
+
+ID 5.3
+User story:
+As an administrator, I want to delete a category.
+
+Task:
+- Remove the selected category.
+
+ID 6.1
+User story:
+As an administrator, I want to create a new priority.
+
+Task:
+- Implement priority creation.
+
+ID 6.2
+User story:
+As an administrator, I want to delete a priority.
+
+Task:
+- Remove the selected priority.
+
+ID 6.3
+User story:
+As an administrator, I want to modify the priority information.
+
+Task:
+- Update priority information.
+
+Textual Description of the Add Category Use Case
+
+Use Case Name:
+Add Category
+
+Actor:
+Administrator
+
+Goal:
+Create a new task category.
+
+Precondition:
+The task category does not exist in the application database.
+
+Post-condition:
+The task category list is updated with a new category.
+
+Nominal Scenario:
+1. The Administrator clicks the task category menu element.
+2. The Administrator clicks the add a new category tab menu.
+3. The Administrator enters the new category title.
+4. The Administrator clicks the add new category button.
+5. A confirmation message appears informing the Administrator that the task category has been successfully created.
+SPRINT 5 - TASK MANAGEMENT
+==========================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Five - Task Management
+
+Sprint Description:
+This sprint covers the task management module, including task creation, assignment and reassignment, task validation, task status management, time tracking, comments, attachments, and email notifications.
+
+Sprint Five Backlog
+
+ID 7.1
+User story:
+As a project manager, I want to create a new task.
+
+Task:
+- Implement task creation.
+
+ID 7.2
+User story:
+As a project manager, I want to assign a task to a member.
+
+Task:
+- Implement the assign/reassign task to a member feature.
+
+ID 7.3
+User story:
+As a project manager, I want to approve a client pending task.
+
+Task:
+- Approve client task.
+
+ID 7.4
+User story:
+As a project manager, I want to validate a task.
+
+Task:
+- Implement task validation.
+
+ID 7.5
+User story:
+As a project manager, I want to assign a task to a sprint.
+
+Task:
+- Assign a task to a sprint.
+
+ID 7.6
+User story:
+As a project member, I want to change the task status.
+
+Task:
+- Change task status.
+
+ID 7.7
+User story:
+As a project member, I want to set my consumed time for the task.
+
+Tasks:
+- Implement the consumed task duration section.
+- Transform the task duration.
+- Implement the task duration display section.
+
+ID 7.8
+User story:
+As a project member, project manager, or client, I want to make a comment on a task.
+
+Tasks:
+- Implement the task comment section.
+- Implement the task comments display section.
+
+ID 7.9
+User story:
+As a client, I want to create a task.
+
+Task:
+- Add the create task UI to the client portal.
+
+ID 7.10
+User story:
+As a user, I want to attach documents to a task.
+
+Tasks:
+- Upload files, including images, Word documents, Excel files, and PDF files.
+- Consult uploaded files.
+
+ID 7.11
+User story:
+As a client, I want to consult my pending validation tasks.
+
+Task:
+- Create the pending client task screen.
+
+ID 7.12
+User story:
+As a client, I want to consult my related project tasks.
+
+Task:
+- Display client-related tasks.
+
+ID 7.13
+User story:
+As a project manager, I want to be notified when the task status changes.
+
+Task:
+- Implement email notification for task status changes.
+
+ID 7.14
+User story:
+As a project manager, client, or project member, I want to be notified when a new comment has been created on the task.
+
+Task:
+- Implement email notification for task comment changes.
+
+Textual Description of the Create Task Use Case
+
+Use Case Name:
+Create Task
+
+Actor:
+Project Manager
+
+Goal:
+Create a new task.
+
+Precondition:
+A new task is to be created.
+
+Post-condition:
+The task list is updated.
+
+Nominal Scenario:
+1. The Project Manager clicks the task menu element.
+2. The Project Manager clicks the add a new task tab menu.
+3. The Project Manager chooses the project in which the new task will be created from the drop-down list.
+4. The Project Manager chooses the issue type, or task category, of the task.
+5. The Project Manager chooses the issue priority of the task.
+6. The Project Manager enters the task description.
+7. The Project Manager assigns the task to a project member who belongs to the project from the drop-down list.
+8. The Project Manager may optionally assign the task to a sprint that belongs to the project from the drop-down list.
+9. The Project Manager sets the estimated time of the task.
+10. The Project Manager clicks the create a new task button.
+11. A confirmation message appears when the task has been successfully created.
+
+
+SPRINT 6 - SPRINT MANAGEMENT
+============================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Six - Sprint Management
+
+Sprint Description:
+This sprint covers the implementation and analysis of the sprint management module. The module provides project managers, project members, and clients with sprint information and supports monitoring sprint progress and status.
+
+Sprint Six Backlog
+
+ID 8.1
+User story:
+As a project manager, I want to create a new sprint.
+
+Task:
+- Implement sprint creation.
+
+ID 8.2
+User story:
+As a project member, I want to consult the sprint information.
+
+Task:
+- Consult selected sprint information.
+
+ID 8.3
+User story:
+As a project member, I want to consult the latest sprint statistics.
+
+Task:
+- Get selected sprint statistics.
+
+ID 8.4
+User story:
+As a project member, I want to consult the sprint backlog.
+
+Task:
+- Consult sprint backlog.
+
+ID 8.5
+User story:
+As a project member, I want to consult my assigned tasks for the sprint.
+
+Task:
+- Add my assigned sprint task section.
+
+ID 8.6
+User story:
+As a project member, I want to consult the previous, planned, and current sprint by project.
+
+Tasks:
+- Implement an automatic job to change the sprint status.
+- Add previous sprint screen.
+- Add current sprint screen.
+- Add planned sprint screen.
+
+Textual Description of the Add Sprint Use Case
+
+Use Case Name:
+Add Sprint
+
+Actor:
+Project Manager
+
+Goal:
+Create a new sprint.
+
+Precondition:
+A new sprint is to be created.
+
+Post-condition:
+The project-associated sprint has been updated.
+
+Nominal Scenario:
+1. The Project Manager clicks the sprint menu element.
+2. The Project Manager clicks the create new sprint button.
+3. The Project Manager chooses the project to which the new sprint will be added.
+4. The Project Manager chooses the sprint type.
+5. The Project Manager enters the title of the sprint.
+6. The Project Manager sets the start and end dates of the sprint. A project cannot have multiple sprints at the same time.
+7. The Project Manager may choose the task list associated with the new sprint.
+8. The Project Manager clicks the create new sprint button.
+9. A confirmation message appears indicating that the sprint has been created.
+
+SPRINT 7 - DASHBOARD AND REPORTS MANAGEMENT
+===========================================
+
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Seven - Dashboard and Reports Management
+
+Sprint Description:
+This sprint covers dashboard and report management, including consulting project and sprint KPIs, identifying risky tasks, generating PDF reports, consulting report history, and downloading previously generated reports.
+
+Sprint Seven Backlog
+
+ID 9.1
+User story:
+As a project member, I want to consult my assigned project KPIs.
+
+Task:
+- Consult project KPIs.
+
+ID 9.2
+User story:
+As a project member, I want to consult the KPIs for the sprint associated with the projects to which I am assigned.
+
+Task:
+- Consult sprint KPIs.
+
+ID 9.3
+User story:
+As a project member, I want to consult the risky tasks for the project to which I am assigned.
+
+Task:
+- Consult risky task information.
+
+ID 9.4
+User story:
+As a project member, I want to generate a report for my chosen project.
+
+Task:
+- Generate a PDF report.
+
+ID 9.5
+User story:
+As a project member, I want to consult my generated reports history.
+
+Task:
+- Consult the PDF report inside the application.
+
+ID 9.6
+User story:
+As a project member, I want to download a previously generated report.
+
+Task:
+- Download the PDF report to the smartphone.
+
+Textual Description of the Generate Report Use Case
+
+Use Case Name:
+Generate Report
+
+Actors:
+Project Member, Administrator, Client, Project Manager
+
+Goal:
+Generate a new PDF report for the selected project.
+
+Precondition:
+The PDF report has not yet been generated.
+
+Post-condition:
+The PDF report is successfully generated.
+
+Nominal Scenario:
+1. The user clicks the dashboard menu element.
+2. The user clicks the consult/generate reports button.
+3. The user selects the project for which the report will be generated from the projects drop-down list.
+4. The user clicks the generate a PDF report button.
+5. A confirmation message appears indicating that the report has been successfully generated and the report is downloaded to the user's device.
+6. The user clicks the OK button.
+7. The modal closes.
+
+Alternative Scenario:
+6. The user clicks the OPEN button.
+7. The generated PDF report is displayed within the application.

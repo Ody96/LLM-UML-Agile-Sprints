@@ -1,0 +1,8 @@
+Target Sequence Scenario:
+Authenticate
+
+Sprint:
+Sprint One - Authentication
+
+Reference Sequence Diagram:
+Figure 3.2 - Authentication Sequence Diagram

@@ -1,0 +1,80 @@
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Seven - Dashboard and Reports Management
+
+Sprint Description:
+This sprint covers dashboard and report management, including consulting project and sprint KPIs, identifying risky tasks, generating PDF reports, consulting report history, and downloading previously generated reports.
+
+Sprint Seven Backlog
+
+ID 9.1
+User story:
+As a project member, I want to consult my assigned project KPIs.
+
+Task:
+- Consult project KPIs.
+
+ID 9.2
+User story:
+As a project member, I want to consult the KPIs for the sprint associated with the projects to which I am assigned.
+
+Task:
+- Consult sprint KPIs.
+
+ID 9.3
+User story:
+As a project member, I want to consult the risky tasks for the project to which I am assigned.
+
+Task:
+- Consult risky task information.
+
+ID 9.4
+User story:
+As a project member, I want to generate a report for my chosen project.
+
+Task:
+- Generate a PDF report.
+
+ID 9.5
+User story:
+As a project member, I want to consult my generated reports history.
+
+Task:
+- Consult the PDF report inside the application.
+
+ID 9.6
+User story:
+As a project member, I want to download a previously generated report.
+
+Task:
+- Download the PDF report to the smartphone.
+
+Textual Description of the Generate Report Use Case
+
+Use Case Name:
+Generate Report
+
+Actors:
+Project Member, Administrator, Client, Project Manager
+
+Goal:
+Generate a new PDF report for the selected project.
+
+Precondition:
+The PDF report has not yet been generated.
+
+Post-condition:
+The PDF report is successfully generated.
+
+Nominal Scenario:
+1. The user clicks the dashboard menu element.
+2. The user clicks the consult/generate reports button.
+3. The user selects the project for which the report will be generated from the projects drop-down list.
+4. The user clicks the generate a PDF report button.
+5. A confirmation message appears indicating that the report has been successfully generated and the report is downloaded to the user's device.
+6. The user clicks the OK button.
+7. The modal closes.
+
+Alternative Scenario:
+6. The user clicks the OPEN button.
+7. The generated PDF report is displayed within the application.

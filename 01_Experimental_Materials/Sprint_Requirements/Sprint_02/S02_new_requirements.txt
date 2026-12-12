@@ -1,0 +1,89 @@
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Two - User and Profile Management
+
+Sprint Description:
+This sprint aims to create the application menu and home screen and the user profile, as well as implement the user management module by allowing the administrator to manage users and their roles.
+
+Sprint Two Backlog
+
+ID 2.1
+User story:
+As an administrator, I want to add a new user.
+
+Tasks:
+- Create the user in Keycloak.
+- Assign a role to the user.
+- Add non-sensitive user information to the application database.
+
+ID 2.2
+User story:
+As an administrator, I want to modify a user role.
+
+Task:
+- Change the selected user's role.
+
+ID 2.3
+User story:
+As an administrator, I want to delete the user.
+
+Tasks:
+- Remove the user from the application database.
+- Remove the user information from Keycloak.
+
+ID 2.4
+User story:
+As an administrator, I want to consult the user information.
+
+Tasks:
+- Consult selected user information.
+- Consult the user list.
+
+ID 3.1
+User story:
+As a user, I want to consult my profile.
+
+Task:
+- Consult user profile information.
+
+ID 3.2
+User story:
+As a user, I want to modify my profile information.
+
+Tasks:
+- Modify profile information.
+- Modify password.
+
+Textual Description of the Add User Use Case
+
+Use Case Name:
+Add User
+
+Actor:
+Administrator
+
+Goal:
+Create a new user in the application and assign a role to the user.
+
+Precondition:
+The user does not exist in the application database.
+
+Post-condition:
+The user exists in the application database.
+
+Nominal Scenario:
+1. The Administrator clicks the users menu element.
+2. The Administrator clicks the add user tab in the users screen.
+3. The Administrator fills in the user's personal information:
+   - Name
+   - Last Name
+   - Email
+   - Telephone
+   - Address
+4. The Administrator assigns a role to the user.
+5. If the provided email is not being used by another account, the user account is created successfully.
+6. An email is sent to the user informing them that the account has been created.
+7. The user information appears on the users list screen.
+
+Alternative Scenario:
+5. If the provided email is currently being used by another account, an error message appears on the screen.

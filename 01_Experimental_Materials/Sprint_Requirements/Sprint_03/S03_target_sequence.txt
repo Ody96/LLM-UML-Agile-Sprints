@@ -1,0 +1,19 @@
+Target Sequence Scenario:
+Consult Project Information
+
+Sprint:
+Sprint Three - Project Management
+
+Reference Sequence Diagram:
+Figure 4.3 - Consult Project Information Sequence Diagram
+
+Primary Actor:
+Project Member
+
+Requirement Basis:
+- Consult the manager's projects list.
+- Consult the selected project information.
+
+Important Experimental Note:
+The sequence diagram must model only the Consult Project Information scenario.
+Do not model Create Project, Assign Project Members, or Change Project Status in this sequence diagram.

@@ -1,0 +1,18 @@
+Target Sequence Scenario:
+Add Category
+
+Sprint:
+Sprint Four - Task Priority and Category Management
+
+Reference Sequence Diagram:
+Figure 4.12 - Add Category Sequence Diagram
+
+Primary Actor:
+Administrator
+
+Purpose:
+Create a new task category.
+
+Important Experimental Note:
+The sequence diagram must model only the Add Category scenario.
+Do not model Add Priority, Update Category, Update Priority, Delete Category, or Delete Priority in this sequence diagram.

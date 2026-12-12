@@ -1,0 +1,19 @@
+Target Sequence Scenario:
+Add Sprint
+
+Sprint:
+Sprint Six - Sprint Management
+
+Reference Sequence Diagram:
+Figure 5.13 - Add Sprint Sequence Diagram
+
+Primary Actor:
+Project Manager
+
+Purpose:
+Create a new sprint for a selected project.
+
+Important Experimental Note:
+The sequence diagram must model only the Add Sprint scenario.
+Do not model Sprint Statistics, Sprint Backlog Consultation,
+Previous/Current/Planned Sprint Consultation, or other Sprint Six scenarios.

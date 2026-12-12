@@ -1,0 +1,14 @@
+Target Sequence Scenario:
+Add User
+
+Sprint:
+Sprint Two - User and Profile Management
+
+Reference Sequence Diagram:
+Figure 3.8 - Add User Sequence Diagram
+
+Primary Actor:
+Administrator
+
+Purpose:
+Create a new user in the application and assign a role to the user.

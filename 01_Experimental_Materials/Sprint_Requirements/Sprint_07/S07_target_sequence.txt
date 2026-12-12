@@ -1,0 +1,20 @@
+Target Sequence Scenario:
+Generate Report
+
+Sprint:
+Sprint Seven - Dashboard and Reports Management
+
+Reference Sequence Diagram:
+Figure 5.23 - Generate Report Sequence Diagram
+
+Primary Actors:
+Project Member, Administrator, Client, Project Manager
+
+Purpose:
+Generate a PDF report for a selected project.
+
+Important Experimental Note:
+The sequence diagram must model only the Generate Report scenario.
+Do not model Project KPI Consultation, Sprint KPI Consultation,
+Risky Task Consultation, Report History Consultation,
+or Report Download as separate sequence scenarios.

@@ -1,0 +1,24 @@
+Target Sequence Scenario:
+Create Task
+
+Sprint:
+Sprint Five - Task Management
+
+Reference Sequence Diagram:
+Figure 5.4 - Add Task Sequence Diagram
+
+Primary Actor:
+Project Manager
+
+Purpose:
+Create a new task within a selected project.
+
+Naming Note:
+The textual use case in the source is titled "Create Task",
+while the reference sequence figure is titled "Add Task".
+For this experiment, the fixed scenario name is "Create Task".
+
+Important Experimental Note:
+The sequence diagram must model only the Create Task scenario.
+Do not model Assign Task, Add Comment, Upload File, Task Validation,
+Task Status Change, or other Sprint Five scenarios in this sequence diagram.

@@ -1,0 +1,19 @@
+# Recorded EA checklist
+Source: Sprint 3 Claude  Evaluation.docx, first table. Text transcribed from the retained record; no scores inferred.
+
+ID | Evaluation item
+EA1 | Create project
+EA2 | Modify project information
+EA3 | Assign project members
+EA4 | Update project members
+EA5 | Change project status
+EA6 | Assign client representative
+EA7 | Update client representative
+EA8 | Consult projects list
+EA9 | Consult selected project information
+EA10 | Consult project backlog
+EA11 | Consult current sprint
+EA12 | Notify project member when assigned
+EA13 | Notify client when assigned
+EA14 | Notify client when project status changes
+EA-P | Preserve valid unaffected Sprint 1-2 elements

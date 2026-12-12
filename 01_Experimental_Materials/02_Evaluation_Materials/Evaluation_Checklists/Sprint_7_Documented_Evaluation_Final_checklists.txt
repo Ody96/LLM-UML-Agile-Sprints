@@ -1,0 +1,19 @@
+Source: Sprint 7 Documented Evaluation Final.docx
+Verbatim paragraph transcription of the recorded checklist section.
+
+2. Fixed Sprint 7 Checklists
+2.1 CDS Checklist — Generate Report (7 items)
+Authorized user/actor has a class counterpart.
+Dashboard interaction has a class/service counterpart.
+Report generation service/behavior has a class counterpart.
+Retrieval of project/report data has a behavioral counterpart.
+PDF generation has a behavioral counterpart.
+Report consultation/history/download has behavioral counterparts.
+Report persistence (save/retrieve) has an explicit class/repository/database counterpart.
+2.2 EA Checklist — Sprint 7 (6 items)
+Consult project KPIs.
+Consult sprint KPIs.
+Consult risky tasks.
+Generate a PDF report for the selected project.
+Consult previously generated reports / report history.
+Download the generated PDF report.

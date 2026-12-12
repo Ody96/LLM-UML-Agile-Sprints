@@ -1,0 +1,19 @@
+Source: Sprint 5 Documented Evaluation Final.docx
+Verbatim paragraph transcription of the recorded checklist section.
+
+3. Sprint 5 EA Checklist (15 Items)
+EA-01: Create new task.
+EA-02: Assign / reassign task to a project member.
+EA-03: Approve client pending task.
+EA-04: Validate task.
+EA-05: Assign task to sprint.
+EA-06: Project member changes task status.
+EA-07: Record consumed time / task duration.
+EA-08: Write and display task comments.
+EA-09: Client creates task.
+EA-10: Attach / upload files.
+EA-11: Consult uploaded task files.
+EA-12: Client consults pending-validation tasks.
+EA-13: Client consults related project tasks.
+EA-14: Email/notification when task status changes.
+EA-15: Email/notification when a new task comment is created.

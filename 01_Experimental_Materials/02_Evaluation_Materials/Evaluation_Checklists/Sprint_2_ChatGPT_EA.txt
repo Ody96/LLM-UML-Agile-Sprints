@@ -1,0 +1,16 @@
+# Recorded EA checklist
+Source: Sprint 2 ChatGPT.docx, first table. Text transcribed from the retained record; no scores inferred.
+
+ID | Fixed evaluation item
+EA1 | Create user in Keycloak
+EA2 | Assign role to the new user
+EA3 | Store non-sensitive user information in the application database
+EA4 | Change the selected user's role
+EA5 | Remove user from the application database
+EA6 | Remove user/account information from Keycloak
+EA7 | Consult selected user's information
+EA8 | Consult user list
+EA9 | Consult own profile information
+EA10 | Modify own profile information
+EA11 | Modify password
+EA-P | Preserve valid unaffected Sprint 1 elements

@@ -1,0 +1,32 @@
+@startuml
+title Sprint 4 - Sequence Diagram: Add Category
+
+actor Administrator
+participant "CategoryScreen" as UI
+participant "CategoryService" as Service
+participant "Category" as Cat
+database "Application Database" as DB
+
+Administrator -> UI : clickTaskCategoryMenu()
+activate UI
+UI --> Administrator : display task category screen
+
+Administrator -> UI : clickAddNewCategoryTab()
+UI --> Administrator : display add category form
+
+Administrator -> UI : enterCategoryTitle(title)
+Administrator -> UI : clickAddNewCategoryButton()
+
+UI -> Service : addCategory(title)
+activate Service
+Service -> Cat ** : create(title)
+Service -> DB : save(category)
+activate DB
+DB --> Service : category saved
+deactivate DB
+Service --> UI : category created
+deactivate Service
+
+UI --> Administrator : display confirmation message\n(category successfully created)
+deactivate UI
+@enduml

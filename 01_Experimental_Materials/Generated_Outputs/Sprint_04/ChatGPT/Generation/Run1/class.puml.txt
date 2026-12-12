@@ -1,0 +1,184 @@
+@startuml
+title Sprint 4 - Task Priority and Category Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + assignProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectList()
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + logout()
+  + displayUserList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+  + displayCategoryScreen()
+  + displayCategoryCreationForm()
+  + displayCategoryCreationConfirmation()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + createUser()
+  + updateUserRole()
+  + deleteUser()
+  + getUserInformation()
+  + getUserList()
+  + createProject()
+  + updateProjectInformation()
+  + assignProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + getProjectInformation()
+  + getProjectBacklog()
+  + getCurrentSprint()
+  + createCategory()
+  + updateCategory()
+  + deleteCategory()
+  + createPriority()
+  + updatePriority()
+  + deletePriority()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + recoverPassword()
+  + logout()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+}
+
+class UserSession {
+  - accessToken
+}
+
+class EmailService {
+  + sendAccountCreatedEmail()
+  + sendProjectAssignmentEmail()
+  + sendClientAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+}
+
+class UserRepository {
+  + saveUser()
+  + deleteUser()
+  + findUser()
+  + findAllUsers()
+}
+
+class Project {
+  - projectInformation
+  - status
+}
+
+class ProjectRepository {
+  + saveProject()
+  + updateProject()
+  + findProject()
+}
+
+class ProjectBacklog
+
+class Sprint
+
+class Category {
+  - title
+}
+
+class CategoryRepository {
+  + saveCategory()
+  + updateCategory()
+  + deleteCategory()
+}
+
+class Priority
+
+class PriorityRepository {
+  + savePriority()
+  + updatePriority()
+  + deletePriority()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication
+FrontEndApplication --> BackEndApplication
+
+BackEndApplication --> Keycloak
+BackEndApplication --> UserRepository
+BackEndApplication --> ProjectRepository
+BackEndApplication --> CategoryRepository
+BackEndApplication --> PriorityRepository
+BackEndApplication --> EmailService
+
+User --> UserSession
+
+Project --> ProjectManager : manager
+Project --> Client : client representative
+Project --> ProjectMember : members
+Project --> ProjectBacklog
+Project --> Sprint
+
+Administrator --> Category : manages
+Administrator --> Priority : manages
+
+CategoryRepository --> Category
+PriorityRepository --> Priority
+ProjectRepository --> Project
+UserRepository --> User
+
+@enduml

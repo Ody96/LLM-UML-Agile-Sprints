@@ -1,0 +1,39 @@
+@startuml Sprint4_AddCategory_SequenceDiagram
+title Add Category Use Case
+autonumber
+
+actor "Administrator" as ADM
+participant "Front-end\nApplication" as FE
+participant "Back-end\nApplication" as BE
+participant "Keycloak\nServer" as KC
+database "Application\nDatabase" as DB
+
+note over ADM : Precondition: the administrator is authenticated\nand the task category does not exist in the application database
+
+ADM -> FE : clickCategoriesMenu()
+FE --> ADM : display task category list
+
+ADM -> FE : clickAddCategoryTab()
+FE --> ADM : display add category form
+
+ADM -> FE : fillCategoryTitle(title)
+ADM -> FE : submit()
+FE -> BE : addCategory(category) with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+
+BE -> DB : find category by title
+
+alt Category does not exist (nominal)
+  DB --> BE : no category found
+  BE -> DB : save category
+  DB --> BE : category saved
+  BE --> FE : category created
+  FE --> ADM : display confirmation message:\ntask category successfully created
+else Category already exists (alternative)
+  DB --> BE : category found
+  BE --> FE : error: category already exists
+  FE --> ADM : display error message
+end
+
+@enduml

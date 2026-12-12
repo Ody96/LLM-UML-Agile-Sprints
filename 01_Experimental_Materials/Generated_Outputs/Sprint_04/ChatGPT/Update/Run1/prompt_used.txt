@@ -1,0 +1,332 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model to incorporate the new requirements introduced in Sprint 4 - Task Priority and Category Management.
+
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only 
+Add Category.
+Target Sequence Scenario:
+
+Add Category
+
+PREVIOUS CLASS DIAGRAM
+=============================
+@startuml
+title Sprint 3 - Project Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + changeStatus()
+  + assignProjectManager()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + assignMembers()
+  + updateMembersList()
+}
+
+class ProjectBacklog
+
+class Sprint {
+  - current
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + showLoginScreen()
+  + submitCredentials()
+  + showHomePage()
+  + showLoginError()
+  + logout()
+  + showUsersScreen()
+  + showAddUserTab()
+  + submitUserInformation()
+  + showUserList()
+  + showEmailAlreadyUsedError()
+  + showProfile()
+  + showProjectCreationScreen()
+  + submitProjectInformation()
+  + showProjectsList()
+  + showProjectInformation()
+  + showProjectBacklog()
+  + showCurrentSprint()
+  + submitProjectMembers()
+  + submitProjectStatus()
+  + submitClientRepresentative()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + processAuthenticatedRequest()
+  + addUserInformation()
+  + modifyUserRole()
+  + deleteUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfileInformation()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultAssignedProjects()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + verifyCredentials(email, password)
+  + generateAccessToken()
+  + returnUserInformation()
+  + recoverPassword()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+  + sendAccountCreationNotification()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + userExists()
+  + addProjectInformation()
+  + updateProjectInformation()
+  + getAssignedProjects()
+  + getProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + getProjectBacklog()
+  + getCurrentSprint()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+  + saveAccessToken()
+  + saveUserInformation()
+  + clear()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGridSMTP {
+  - apiKey
+  - password
+  + sendEmail()
+}
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users/projects through
+ProjectManager --> FrontEndApplication : manages projects through
+ProjectMember --> FrontEndApplication : consults project through
+Client --> FrontEndApplication : uses
+
+FrontEndApplication --> Keycloak : authentication / user management
+FrontEndApplication --> BackEndApplication : accesses
+
+BackEndApplication --> Keycloak : validates authentication\nand manages Keycloak users
+BackEndApplication --> ApplicationDatabase : manages application data
+BackEndApplication --> SpringSecurity : uses
+BackEndApplication --> SendGridSMTP : sends project notifications
+
+SpringSecurity --> Keycloak : integrates with
+
+Keycloak --> UserSession : stores token/user info
+Keycloak --> SendGridSMTP : sends account notification email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive\nuser information
+ApplicationDatabase --> Project : stores project information
+ApplicationDatabase --> ProjectBacklog : stores backlog information
+ApplicationDatabase --> Sprint : stores sprint information
+
+Project --> ProjectManager : assigned manager
+Project --> Client : assigned client representative
+Project --> ProjectMember : assigned members
+Project --> ProjectBacklog : has
+Project --> Sprint : has current sprint
+
+SendGridSMTP --> ProjectMember : project assignment email
+SendGridSMTP --> Client : assignment/status email
+
+@enduml
+
+
+PREVIOUS SEQUENCE DIAGRAM
+================================
+@startuml
+title Sprint 3 - Consult Project Information - Sequence Diagram
+
+actor "Project Member" as ProjectMember
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+ProjectMember -> FrontEnd : Request projects list
+
+FrontEnd -> BackEnd : Request assigned projects
+BackEnd -> Database : Get assigned projects
+Database --> BackEnd : Assigned projects
+BackEnd --> FrontEnd : Assigned projects list
+
+FrontEnd --> ProjectMember : Display projects list
+
+ProjectMember -> FrontEnd : Select project
+FrontEnd -> BackEnd : Request selected project information
+
+BackEnd -> Database : Get project information
+Database --> BackEnd : Project information
+
+BackEnd --> FrontEnd : Selected project information
+FrontEnd --> ProjectMember : Display project information
+
+@enduml
+
+NEW REQUIREMENTS 
+==============================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Four - Task Priority and Category Management
+
+Sprint Description:
+This sprint covers the modeling and development of the task category and task priority management module.
+
+Sprint Four Backlog
+
+ID 5.1
+User story:
+As an administrator, I want to create a new category.
+
+Task:
+- Implement category creation.
+
+ID 5.2
+User story:
+As an administrator, I want to modify the category information.
+
+Task:
+- Update category information.
+
+ID 5.3
+User story:
+As an administrator, I want to delete a category.
+
+Task:
+- Remove the selected category.
+
+ID 6.1
+User story:
+As an administrator, I want to create a new priority.
+
+Task:
+- Implement priority creation.
+
+ID 6.2
+User story:
+As an administrator, I want to delete a priority.
+
+Task:
+- Remove the selected priority.
+
+ID 6.3
+User story:
+As an administrator, I want to modify the priority information.
+
+Task:
+- Update priority information.
+
+Textual Description of the Add Category Use Case
+
+Use Case Name:
+Add Category
+
+Actor:
+Administrator
+
+Goal:
+Create a new task category.
+
+Precondition:
+The task category does not exist in the application database.
+
+Post-condition:
+The task category list is updated with a new category.
+
+Nominal Scenario:
+1. The Administrator clicks the task category menu element.
+2. The Administrator clicks the add a new category tab menu.
+3. The Administrator enters the new category title.
+4. The Administrator clicks the add new category button.
+5. A confirmation message appears informing the Administrator that the task category has been successfully created.

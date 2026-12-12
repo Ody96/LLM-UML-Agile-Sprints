@@ -1,0 +1,43 @@
+@startuml
+title Sprint 4 - Sequence Diagram : Add Category
+
+actor Administrator as AD
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Keycloak Server" as KC
+participant "Application Database" as DB
+
+note over AD, FE : Precondition: the administrator is logged in and the category does not exist
+
+AD -> FE : 1. click task category menu element
+FE -> BE : get category list request (access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve task categories
+DB --> BE : category list
+BE --> FE : category list
+FE --> AD : display task category list screen
+
+AD -> FE : 2. click add a new category tab menu
+FE --> AD : display add category form
+
+AD -> FE : 3. enter the new category title
+AD -> FE : 4. click add new category button
+FE -> BE : add category request (category title, access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : check whether the category title already exists
+DB --> BE : existence result
+
+alt category does not exist (nominal)
+    BE -> DB : save new category
+    DB --> BE : category saved
+    BE --> FE : category created
+    FE --> AD : 5. display confirmation message (category successfully created)
+    note over AD, DB : Post-condition: the task category list is updated with the new category
+else category already exists (alternative)
+    BE --> FE : error: category already exists
+    FE --> AD : display error message
+end
+
+@enduml

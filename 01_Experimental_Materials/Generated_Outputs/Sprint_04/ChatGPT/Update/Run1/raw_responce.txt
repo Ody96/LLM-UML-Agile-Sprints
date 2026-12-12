@@ -1,0 +1,272 @@
+@startuml
+title Sprint 4 - Task Priority and Category Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + addCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + addPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + changeStatus()
+  + assignProjectManager()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + assignMembers()
+  + updateMembersList()
+}
+
+class ProjectBacklog
+
+class Sprint {
+  - current
+}
+
+class Category {
+  - title
+  + updateInformation()
+}
+
+class Priority {
+  - priorityInformation
+  + updateInformation()
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + showLoginScreen()
+  + submitCredentials()
+  + showHomePage()
+  + showLoginError()
+  + logout()
+  + showUsersScreen()
+  + showAddUserTab()
+  + submitUserInformation()
+  + showUserList()
+  + showEmailAlreadyUsedError()
+  + showProfile()
+  + showProjectCreationScreen()
+  + submitProjectInformation()
+  + showProjectsList()
+  + showProjectInformation()
+  + showProjectBacklog()
+  + showCurrentSprint()
+  + submitProjectMembers()
+  + submitProjectStatus()
+  + submitClientRepresentative()
+  + showTaskCategoryMenu()
+  + showAddCategoryTab()
+  + submitCategoryTitle()
+  + showCategoryCreationConfirmation()
+  + submitCategoryInformation()
+  + submitCategoryDeletion()
+  + submitPriorityInformation()
+  + submitPriorityDeletion()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + processAuthenticatedRequest()
+  + addUserInformation()
+  + modifyUserRole()
+  + deleteUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfileInformation()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultAssignedProjects()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + verifyCredentials(email, password)
+  + generateAccessToken()
+  + returnUserInformation()
+  + recoverPassword()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+  + sendAccountCreationNotification()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + userExists()
+  + addProjectInformation()
+  + updateProjectInformation()
+  + getAssignedProjects()
+  + getProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + getProjectBacklog()
+  + getCurrentSprint()
+  + categoryExists()
+  + addCategory()
+  + updateCategoryInformation()
+  + removeCategory()
+  + addPriority()
+  + updatePriorityInformation()
+  + removePriority()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+  + saveAccessToken()
+  + saveUserInformation()
+  + clear()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGridSMTP {
+  - apiKey
+  - password
+  + sendEmail()
+}
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users/projects/\ncategories/priorities through
+ProjectManager --> FrontEndApplication : manages projects through
+ProjectMember --> FrontEndApplication : consults project through
+Client --> FrontEndApplication : uses
+
+FrontEndApplication --> Keycloak : authentication / user management
+FrontEndApplication --> BackEndApplication : accesses
+
+BackEndApplication --> Keycloak : validates authentication\nand manages Keycloak users
+BackEndApplication --> ApplicationDatabase : manages application data
+BackEndApplication --> SpringSecurity : uses
+BackEndApplication --> SendGridSMTP : sends project notifications
+
+SpringSecurity --> Keycloak : integrates with
+
+Keycloak --> UserSession : stores token/user info
+Keycloak --> SendGridSMTP : sends account notification email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive\nuser information
+ApplicationDatabase --> Project : stores project information
+ApplicationDatabase --> ProjectBacklog : stores backlog information
+ApplicationDatabase --> Sprint : stores sprint information
+ApplicationDatabase --> Category : stores category information
+ApplicationDatabase --> Priority : stores priority information
+
+Project --> ProjectManager : assigned manager
+Project --> Client : assigned client representative
+Project --> ProjectMember : assigned members
+Project --> ProjectBacklog : has
+Project --> Sprint : has current sprint
+
+SendGridSMTP --> ProjectMember : project assignment email
+SendGridSMTP --> Client : assignment/status email
+
+@enduml
+
+@startuml
+title Sprint 4 - Add Category - Sequence Diagram
+
+actor Administrator
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+Administrator -> FrontEnd : Click task category menu
+FrontEnd --> Administrator : Display task category menu
+
+Administrator -> FrontEnd : Click add new category tab
+FrontEnd --> Administrator : Display add category form
+
+Administrator -> FrontEnd : Enter new category title
+Administrator -> FrontEnd : Click add new category button
+
+FrontEnd -> BackEnd : Submit category title
+
+BackEnd -> Database : Check if category exists
+Database --> BackEnd : Category does not exist
+
+BackEnd -> Database : Add category
+Database --> BackEnd : Category created
+
+BackEnd --> FrontEnd : Category creation successful
+FrontEnd --> Administrator : Display confirmation message
+
+@enduml

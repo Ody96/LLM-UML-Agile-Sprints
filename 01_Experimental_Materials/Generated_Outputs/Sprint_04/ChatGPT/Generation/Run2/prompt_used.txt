@@ -1,0 +1,367 @@
+You are a UML modeling expert.
+
+Task:
+Generate two UML diagrams for Sprint 4 - Task Priority and Category Management.
+
+1. A UML Class Diagram representing the complete system state through this sprint.
+2. A UML Sequence Diagram for Add Category.
+
+Rules:
+- Base both diagrams ONLY on the cumulative requirements provided below.
+- Do not use any previous generated UML diagram.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return complete PlantUML code for the Class Diagram.
+- Return complete PlantUML code for the Sequence Diagram.
+
+Target Sequence Scenario:
+Add Category
+
+CUMULATIVE REQUIREMENTS
+=======================
+Project: Modeling and development of a mobile project monitoring application
+
+CURRENT SYSTEM REQUIREMENTS THROUGH SPRINT 4
+============================================
+
+SPRINT 1 - AUTHENTICATION
+=========================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint One - Authentication
+
+Sprint Description:
+Authentication: This sprint covers the implementation and integration of the Keycloak system with the front-end and back-end applications.
+
+Sprint Backlog:
+
+ID 1.1
+User story:
+As a user, I want my private information to be protected through the use of Keycloak.
+
+Task:
+- Protect private user information.
+
+ID 1.2
+User story:
+As a user, I want to login.
+
+Tasks:
+- Run and configure the Keycloak server.
+- Configure the authentication flow in Keycloak.
+- Change the Keycloak sign-in form theme.
+- Integrate Keycloak on the front-end and back-end.
+- Configure and develop the application security using Keycloak security and Spring Security.
+
+ID 1.3
+User story:
+As a user, I want to be notified when an account has been created with my email address.
+
+Tasks:
+- Create and configure a SendGrid SMTP account.
+- Retrieve the access token and save its information in the current user session.
+- Configure the Keycloak email settings using the API key and password retrieved from SendGrid.
+
+ID 1.4
+User story:
+As a user, I want to recover my password.
+
+Task:
+- Configure the password recovery flow.
+
+ID 1.5
+User story:
+As a user, I want to log out.
+
+Tasks:
+- Create the logout menu in the front-end application.
+- Log out the user and revoke the access token.
+
+Textual Description of the Authenticate Use Case
+
+Use Case Name:
+Authenticate
+
+Actors:
+Administrator, Project Manager, Project Member, Client
+
+Goal:
+Authenticate the user and log the user into the application.
+
+Precondition:
+The user is logged out of the application.
+
+Post-condition:
+The user is logged into the application.
+
+Nominal Scenario:
+1. The user clicks the login-to-proceed button.
+2. The system redirects the user to the Keycloak login screen.
+3. The user enters the account email and password.
+4. The user clicks the Sign In button.
+5. The system verifies the provided email and password.
+6. The system sends the user information and the token.
+7. The system redirects the user to the application home page.
+
+Alternative Scenario:
+5. If the provided email and password combination is incorrect, the system aborts the login process.
+6. The system redirects the user to the sign-in page and displays an error message.
+
+SPRINT 2 - USER AND PROFILE MANAGEMENT
+======================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Two - User and Profile Management
+
+Sprint Description:
+This sprint aims to create the application menu and home screen and the user profile, as well as implement the user management module by allowing the administrator to manage users and their roles.
+
+Sprint Two Backlog
+
+ID 2.1
+User story:
+As an administrator, I want to add a new user.
+
+Tasks:
+- Create the user in Keycloak.
+- Assign a role to the user.
+- Add non-sensitive user information to the application database.
+
+ID 2.2
+User story:
+As an administrator, I want to modify a user role.
+
+Task:
+- Change the selected user's role.
+
+ID 2.3
+User story:
+As an administrator, I want to delete the user.
+
+Tasks:
+- Remove the user from the application database.
+- Remove the user information from Keycloak.
+
+ID 2.4
+User story:
+As an administrator, I want to consult the user information.
+
+Tasks:
+- Consult selected user information.
+- Consult the user list.
+
+ID 3.1
+User story:
+As a user, I want to consult my profile.
+
+Task:
+- Consult user profile information.
+
+ID 3.2
+User story:
+As a user, I want to modify my profile information.
+
+Tasks:
+- Modify profile information.
+- Modify password.
+
+Textual Description of the Add User Use Case
+
+Use Case Name:
+Add User
+
+Actor:
+Administrator
+
+Goal:
+Create a new user in the application and assign a role to the user.
+
+Precondition:
+The user does not exist in the application database.
+
+Post-condition:
+The user exists in the application database.
+
+Nominal Scenario:
+1. The Administrator clicks the users menu element.
+2. The Administrator clicks the add user tab in the users screen.
+3. The Administrator fills in the user's personal information:
+   - Name
+   - Last Name
+   - Email
+   - Telephone
+   - Address
+4. The Administrator assigns a role to the user.
+5. If the provided email is not being used by another account, the user account is created successfully.
+6. An email is sent to the user informing them that the account has been created.
+7. The user information appears on the users list screen.
+
+Alternative Scenario:
+5. If the provided email is currently being used by another account, an error message appears on the screen.
+
+SPRINT 3 - PROJECT MANAGEMENT
+=============================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Three - Project Management
+
+Sprint Description:
+This sprint covers the design and implementation of the project management module. The administrator can create projects and assign a client representative and a project manager. The project manager can consult assigned projects, assign members to projects, change project status, and consult the project backlog and current sprint.
+
+Sprint Three Backlog
+
+ID 4.1
+User story:
+As an administrator, I want to create a new project.
+
+Task:
+- Implement project creation.
+
+ID 4.2
+User story:
+As an administrator, I want to modify the project information.
+
+Task:
+- Update project information.
+
+ID 4.3
+User story:
+As a project manager, I want to assign members to the project.
+
+Task:
+- Assign and update the project members list.
+
+ID 4.4
+User story:
+As a project manager, I want to change the status of the project.
+
+Task:
+- Implement the project status change feature.
+
+ID 4.5
+User story:
+As a project manager, I want to assign a client representative to the project.
+
+Tasks:
+- Assign a client representative.
+- Update the client representative.
+
+ID 4.6
+User story:
+As a project member, I want to consult the project information.
+
+Tasks:
+- Consult the manager's projects list.
+- Consult selected project information.
+
+ID 4.7
+User story:
+As a project member, I want to consult the project backlog.
+
+Task:
+- Consult the project backlog.
+
+ID 4.8
+User story:
+As a project member, I want to consult the current sprint of the project.
+
+Task:
+- Consult the selected project's sprint.
+
+ID 4.9
+User story:
+As a project member, I want to be notified by email when I am assigned to a project.
+
+Task:
+- Implement project-member email notification.
+
+ID 4.10
+User story:
+As a client, I want to be notified by email when I am assigned to a project.
+
+Task:
+- Implement client email notification.
+
+ID 4.11
+User story:
+As a client, I want to be notified by email when the project status changes.
+
+Task:
+- Implement project-status-change email notification.
+
+SPRINT 4 - TASK PRIORITY AND CATEGORY MANAGEMENT
+===============================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Four - Task Priority and Category Management
+
+Sprint Description:
+This sprint covers the modeling and development of the task category and task priority management module.
+
+Sprint Four Backlog
+
+ID 5.1
+User story:
+As an administrator, I want to create a new category.
+
+Task:
+- Implement category creation.
+
+ID 5.2
+User story:
+As an administrator, I want to modify the category information.
+
+Task:
+- Update category information.
+
+ID 5.3
+User story:
+As an administrator, I want to delete a category.
+
+Task:
+- Remove the selected category.
+
+ID 6.1
+User story:
+As an administrator, I want to create a new priority.
+
+Task:
+- Implement priority creation.
+
+ID 6.2
+User story:
+As an administrator, I want to delete a priority.
+
+Task:
+- Remove the selected priority.
+
+ID 6.3
+User story:
+As an administrator, I want to modify the priority information.
+
+Task:
+- Update priority information.
+
+Textual Description of the Add Category Use Case
+
+Use Case Name:
+Add Category
+
+Actor:
+Administrator
+
+Goal:
+Create a new task category.
+
+Precondition:
+The task category does not exist in the application database.
+
+Post-condition:
+The task category list is updated with a new category.
+
+Nominal Scenario:
+1. The Administrator clicks the task category menu element.
+2. The Administrator clicks the add a new category tab menu.
+3. The Administrator enters the new category title.
+4. The Administrator clicks the add new category button.
+5. A confirmation message appears informing the Administrator that the task category has been successfully created.

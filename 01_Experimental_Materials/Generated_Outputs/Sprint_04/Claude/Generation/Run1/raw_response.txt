@@ -1,0 +1,190 @@
+@startuml
+title Class Diagram - Mobile Project Monitoring Application (Through Sprint 4)
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum RoleType {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  + login() : void
+  + logout() : void
+  + recoverPassword() : void
+  + consultProfile() : User
+  + modifyProfile() : void
+  + modifyPassword() : void
+}
+
+class Role {
+  - type : RoleType
+}
+
+class Administrator {
+  + addUser() : void
+  + modifyUserRole() : void
+  + deleteUser() : void
+  + consultUser() : User
+  + consultUserList() : List<User>
+  + createProject() : Project
+  + modifyProject() : void
+  + addCategory() : Category
+  + modifyCategory() : void
+  + deleteCategory() : void
+  + addPriority() : Priority
+  + modifyPriority() : void
+  + deletePriority() : void
+}
+
+class ProjectManager {
+  + assignMembers() : void
+  + changeProjectStatus() : void
+  + assignClientRepresentative() : void
+  + consultProjects() : List<Project>
+}
+
+class ProjectMember {
+  + consultProject() : Project
+  + consultProjectBacklog() : ProjectBacklog
+  + consultCurrentSprint() : Sprint
+}
+
+class Client {
+}
+
+class Project {
+  - status : ProjectStatus
+  + updateInformation() : void
+  + updateMembers() : void
+  + changeStatus() : void
+  + assignClientRepresentative() : void
+}
+
+enum ProjectStatus {
+}
+
+class ProjectBacklog {
+}
+
+class Sprint {
+}
+
+class Task {
+}
+
+class Category {
+  - title : String
+  + create() : void
+  + update() : void
+  + delete() : void
+}
+
+class Priority {
+  - title : String
+  + create() : void
+  + update() : void
+  + delete() : void
+}
+
+class AuthenticationService <<Keycloak>> {
+  + authenticate() : Token
+  + revokeToken() : void
+  + createUser() : void
+  + deleteUser() : void
+}
+
+class EmailNotificationService <<SendGrid SMTP>> {
+  + sendAccountCreated() : void
+  + sendMemberAssigned() : void
+  + sendClientAssigned() : void
+  + sendProjectStatusChanged() : void
+}
+
+class Token {
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User "*" --> "1" Role : has
+Role ..> RoleType
+
+Project "1" --> "1" ProjectStatus
+Project "1" o-- "1" ProjectBacklog
+Project "1" o-- "*" Sprint
+Project "*" --> "1" ProjectManager : managed by
+Project "*" --> "0..1" Client : client representative
+Project "*" o-- "*" ProjectMember : members
+
+Administrator "1" ..> "*" Project : creates / modifies
+Administrator "1" ..> "*" Category : manages
+Administrator "1" ..> "*" Priority : manages
+
+ProjectBacklog "1" o-- "*" Task
+Sprint "1" o-- "*" Task
+Task "*" --> "0..1" Category
+Task "*" --> "0..1" Priority
+
+AuthenticationService ..> User : authenticates
+AuthenticationService ..> Token : issues
+EmailNotificationService ..> User : notifies
+
+@enduml
+
+@startuml
+title Sequence Diagram - Add Category
+
+actor Administrator
+participant "Mobile App\n(Task Category Screen)" as UI
+participant "CategoryController" as Controller
+participant "CategoryService" as Service
+participant "Category" as Category
+database "Application Database" as DB
+
+Administrator -> UI : clicks task category menu element
+activate UI
+UI --> Administrator : displays task category screen
+
+Administrator -> UI : clicks add a new category tab menu
+UI --> Administrator : displays add category form
+
+Administrator -> UI : enters new category title
+Administrator -> UI : clicks add new category button
+
+UI -> Controller : addCategory(title)
+activate Controller
+
+Controller -> Service : createCategory(title)
+activate Service
+
+Service -> Category : new Category(title)
+activate Category
+Category --> Service : category
+deactivate Category
+
+Service -> DB : save(category)
+activate DB
+DB --> Service : category saved
+deactivate DB
+
+Service --> Controller : category created
+deactivate Service
+
+Controller --> UI : success response
+deactivate Controller
+
+UI --> Administrator : displays confirmation message\n(task category successfully created)
+deactivate UI
+
+@enduml

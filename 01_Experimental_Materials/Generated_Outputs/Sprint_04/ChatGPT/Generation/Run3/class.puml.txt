@@ -1,0 +1,164 @@
+@startuml
+title Sprint 4 - Task Priority and Category Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+class Project {
+  - status
+  + updateInformation()
+  + changeStatus()
+}
+
+class Backlog
+
+class Sprint
+
+class Category {
+  - title
+  + create()
+  + modifyInformation()
+  + delete()
+}
+
+class Priority {
+  + create()
+  + modifyInformation()
+  + delete()
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + logout()
+  + displayUsersList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+  + displayCategoryMenu()
+  + displayAddCategory()
+  + displayCategoryCreationConfirmation()
+}
+
+class Keycloak {
+  + authenticate()
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+  + modifyPassword()
+  + recoverPassword()
+  + revokeAccessToken()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendAccountCreationEmail()
+  + sendProjectAssignmentEmail()
+  + sendClientAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + retrieveUserInformation()
+  + createProject()
+  + updateProjectInformation()
+  + createCategory()
+  + updateCategory()
+  + deleteCategory()
+  + createPriority()
+  + updatePriority()
+  + deletePriority()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+Administrator --> FrontEndApplication
+ProjectManager --> FrontEndApplication
+ProjectMember --> FrontEndApplication
+Client --> FrontEndApplication
+
+FrontEndApplication --> Keycloak
+FrontEndApplication --> SpringSecurity
+FrontEndApplication --> ApplicationDatabase
+
+Administrator --> Project : manages
+ProjectManager --> Project : manages
+ProjectMember --> Project : consults
+Client --> Project : assigned to
+
+ProjectManager --> ProjectMember : assigns
+ProjectManager --> Client : assigns representative
+
+Project "1" --> "1" Backlog
+Project "1" --> "0..1" Sprint
+
+Administrator --> Category : manages
+Administrator --> Priority : manages
+
+ApplicationDatabase --> Category
+ApplicationDatabase --> Priority
+ApplicationDatabase --> Project
+ApplicationDatabase --> User
+
+Keycloak --> SendGrid : email configuration
+Project --> SendGrid : notifications
+
+@enduml

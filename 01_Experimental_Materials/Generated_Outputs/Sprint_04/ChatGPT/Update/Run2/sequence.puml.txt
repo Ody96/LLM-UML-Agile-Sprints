@@ -1,0 +1,25 @@
+@startuml
+title Sprint 4 - Task Priority and Category Management - Add Category Sequence Diagram
+
+actor Administrator
+
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+Administrator -> FrontEnd : click task category menu
+FrontEnd --> Administrator : display task category menu
+
+Administrator -> FrontEnd : click add a new category tab
+FrontEnd --> Administrator : display add category tab
+
+Administrator -> FrontEnd : enter new category title
+
+Administrator -> FrontEnd : click add new category button
+FrontEnd -> BackEnd : add category(title)
+BackEnd -> Database : add category(title)
+Database --> BackEnd : category added
+BackEnd --> FrontEnd : category successfully created
+FrontEnd --> Administrator : display confirmation message
+
+@enduml

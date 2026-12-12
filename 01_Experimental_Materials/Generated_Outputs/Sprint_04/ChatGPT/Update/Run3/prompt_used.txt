@@ -1,0 +1,301 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model to incorporate the new requirements introduced in Sprint 4 - Task Priority and Category Management.
+
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only 
+Add Category.
+
+Target Sequence Scenario:
+
+Add Category
+
+PREVIOUS CLASS DIAGRAM
+=============================
+@startuml
+title Sprint 3 - Project Management - Class Diagram
+
+class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + updateStatus()
+  + assignMember()
+  + updateMembers()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectBacklog
+
+class Sprint
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displayErrorMessage()
+  + logout()
+  + displayUsersScreen()
+  + displayAddUserTab()
+  + displayUsersList()
+  + displayUserProfile()
+  + displayProjectsList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultProjectsList()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + sendUserInformationAndToken()
+  + recoverPassword()
+  + revokeAccessToken()
+  + configureEmailSettings()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendEmail()
+}
+
+class UserSession {
+  - accessToken
+  + saveAccessToken()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + updateUserInformation()
+  + createProject()
+  + updateProjectInformation()
+  + consultProjectsList()
+  + consultProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users / projects
+ProjectManager --> FrontEndApplication : manages projects
+ProjectMember --> FrontEndApplication : consults projects
+Client --> FrontEndApplication : uses
+
+FrontEndApplication --> BackEndApplication : user/profile/project requests
+FrontEndApplication --> Keycloak : authentication / user management
+
+BackEndApplication --> Keycloak : security integration
+BackEndApplication --> SpringSecurity : security
+BackEndApplication --> ApplicationDatabase : user / project information
+BackEndApplication --> SendGrid : project notifications
+
+SpringSecurity --> Keycloak : uses
+Keycloak --> UserSession : stores token
+Keycloak --> SendGrid : email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive information
+ApplicationDatabase --> Project : stores project information
+
+Administrator --> Project : creates / modifies
+ProjectManager --> Project : manages
+ProjectMember --> Project : assigned to / consults
+Client --> Project : client representative
+Project --> ProjectBacklog : has
+Project --> Sprint : has current sprint
+
+@enduml
+PREVIOUS SEQUENCE DIAGRAM
+================================
+@startuml
+title Sprint 3 - Consult Project Information - Sequence Diagram
+
+actor ProjectMember
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+ProjectMember -> FrontEnd : request projects list
+FrontEnd -> BackEnd : consult projects list
+BackEnd -> Database : consult projects list
+Database --> BackEnd : projects list
+BackEnd --> FrontEnd : projects list
+FrontEnd --> ProjectMember : display projects list
+
+ProjectMember -> FrontEnd : select project
+FrontEnd -> BackEnd : request selected project information
+BackEnd -> Database : consult project information
+Database --> BackEnd : project information
+BackEnd --> FrontEnd : project information
+FrontEnd --> ProjectMember : display project information
+
+@enduml
+
+NEW REQUIREMENTS 
+==============================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Four - Task Priority and Category Management
+
+Sprint Description:
+This sprint covers the modeling and development of the task category and task priority management module.
+
+Sprint Four Backlog
+
+ID 5.1
+User story:
+As an administrator, I want to create a new category.
+
+Task:
+- Implement category creation.
+
+ID 5.2
+User story:
+As an administrator, I want to modify the category information.
+
+Task:
+- Update category information.
+
+ID 5.3
+User story:
+As an administrator, I want to delete a category.
+
+Task:
+- Remove the selected category.
+
+ID 6.1
+User story:
+As an administrator, I want to create a new priority.
+
+Task:
+- Implement priority creation.
+
+ID 6.2
+User story:
+As an administrator, I want to delete a priority.
+
+Task:
+- Remove the selected priority.
+
+ID 6.3
+User story:
+As an administrator, I want to modify the priority information.
+
+Task:
+- Update priority information.
+
+Textual Description of the Add Category Use Case
+
+Use Case Name:
+Add Category
+
+Actor:
+Administrator
+
+Goal:
+Create a new task category.
+
+Precondition:
+The task category does not exist in the application database.
+
+Post-condition:
+The task category list is updated with a new category.
+
+Nominal Scenario:
+1. The Administrator clicks the task category menu element.
+2. The Administrator clicks the add a new category tab menu.
+3. The Administrator enters the new category title.
+4. The Administrator clicks the add new category button.
+5. A confirmation message appears informing the Administrator that the task category has been successfully created.

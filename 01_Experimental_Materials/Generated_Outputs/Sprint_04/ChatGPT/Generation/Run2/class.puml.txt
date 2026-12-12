@@ -1,0 +1,165 @@
+@startuml
+title Sprint 4 - Task Priority and Category Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + addCategory()
+  + modifyCategory()
+  + deleteCategory()
+  + addPriority()
+  + modifyPriority()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+class Project {
+  - status
+  + updateInformation()
+  + updateMembersList()
+  + changeStatus()
+  + updateClientRepresentative()
+}
+
+class Category {
+  - title
+  + create()
+  + update()
+  + delete()
+}
+
+class Priority {
+  + create()
+  + update()
+  + delete()
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + logout()
+  + displayUserList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+  + displayCategoryMenu()
+  + displayAddCategoryForm()
+  + displayCategoryConfirmationMessage()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + assignProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createCategory()
+  + modifyCategory()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriority()
+  + deletePriority()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+  + modifyPassword()
+  + recoverPassword()
+  + revokeAccessToken()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendAccountCreationEmail()
+  + sendProjectAssignmentEmail()
+  + sendClientAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+}
+
+class ApplicationDatabase
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication
+FrontEndApplication --> BackEndApplication
+BackEndApplication --> Keycloak
+BackEndApplication --> SpringSecurity
+BackEndApplication --> SendGrid
+BackEndApplication --> ApplicationDatabase
+
+Administrator --> Project : creates / modifies
+Administrator --> Category : manages
+Administrator --> Priority : manages
+
+ProjectManager --> Project : manages assigned projects
+ProjectMember --> Project : consults
+Client --> Project : assigned as representative
+
+Project "0..*" -- "0..*" ProjectMember : members
+Project "0..*" --> "0..1" ProjectManager : manager
+Project "0..*" --> "0..1" Client : client representative
+
+ApplicationDatabase --> User : stores non-sensitive information
+ApplicationDatabase --> Project : stores
+ApplicationDatabase --> Category : stores
+ApplicationDatabase --> Priority : stores
+
+@enduml

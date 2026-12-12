@@ -1,0 +1,29 @@
+@startuml
+title Sprint 4 - Add Category - Sequence Diagram
+
+actor Administrator
+participant FrontEndApplication
+participant BackEndApplication
+database ApplicationDatabase
+
+Administrator -> FrontEndApplication : click task category menu element
+FrontEndApplication -> FrontEndApplication : display category menu
+
+Administrator -> FrontEndApplication : click add a new category tab
+FrontEndApplication -> FrontEndApplication : display add category form
+
+Administrator -> FrontEndApplication : enter category title
+Administrator -> FrontEndApplication : click add new category button
+
+FrontEndApplication -> BackEndApplication : createCategory(title)
+
+BackEndApplication -> ApplicationDatabase : check category existence(title)
+ApplicationDatabase --> BackEndApplication : category does not exist
+
+BackEndApplication -> ApplicationDatabase : save category(title)
+ApplicationDatabase --> BackEndApplication : category created
+
+BackEndApplication --> FrontEndApplication : category creation successful
+FrontEndApplication --> Administrator : display confirmation message
+
+@enduml

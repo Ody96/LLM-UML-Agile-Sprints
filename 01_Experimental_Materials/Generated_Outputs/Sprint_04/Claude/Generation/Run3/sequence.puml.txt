@@ -1,0 +1,38 @@
+@startuml
+title Sequence Diagram - Add Category
+
+actor Administrator
+participant "Category UI" as UI
+participant "CategoryController" as Controller
+participant "CategoryService" as Service
+participant "Category" as Category
+database "Application\nDatabase" as DB
+
+Administrator -> UI : clicks task category menu element
+UI --> Administrator : displays task category screen
+
+Administrator -> UI : clicks add a new category tab menu
+UI --> Administrator : displays add category form
+
+Administrator -> UI : enters new category title
+Administrator -> UI : clicks add new category button
+
+UI -> Controller : createCategory(title)
+activate Controller
+Controller -> Service : createCategory(title)
+activate Service
+Service -> Category : new Category(title)
+activate Category
+Category --> Service : category
+deactivate Category
+Service -> DB : save(category)
+activate DB
+DB --> Service : category saved
+deactivate DB
+Service --> Controller : category created
+deactivate Service
+Controller --> UI : success response
+deactivate Controller
+
+UI --> Administrator : confirmation message:\ntask category successfully created
+@enduml

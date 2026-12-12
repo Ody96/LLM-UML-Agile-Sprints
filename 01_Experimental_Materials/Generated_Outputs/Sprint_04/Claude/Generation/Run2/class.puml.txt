@@ -1,0 +1,115 @@
+@startuml
+title Sprint 4 - Class Diagram (Cumulative System State)
+skinparam classAttributeIconSize 0
+
+enum RoleType {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - id : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : RoleType
+}
+
+class Project {
+  - id : String
+  - information : String
+  - status : String
+}
+
+class Sprint {
+  - id : String
+}
+
+class ProjectBacklog {
+  - id : String
+}
+
+class Category {
+  - id : String
+  - title : String
+}
+
+class Priority {
+  - id : String
+  - title : String
+}
+
+class AuthenticationService {
+  + login()
+  + logout()
+  + recoverPassword()
+}
+
+class UserService {
+  + addUser(user : User)
+  + modifyUserRole(userId : String, role : RoleType)
+  + deleteUser(userId : String)
+  + consultUser(userId : String) : User
+  + consultUserList() : List<User>
+  + consultProfile() : User
+  + modifyProfile(user : User)
+  + modifyPassword()
+}
+
+class ProjectService {
+  + createProject(project : Project)
+  + updateProject(project : Project)
+  + assignMembers(projectId : String, members : List<User>)
+  + changeStatus(projectId : String, status : String)
+  + assignClientRepresentative(projectId : String, client : User)
+  + updateClientRepresentative(projectId : String, client : User)
+  + consultProjectList() : List<Project>
+  + consultProject(projectId : String) : Project
+  + consultBacklog(projectId : String) : ProjectBacklog
+  + consultCurrentSprint(projectId : String) : Sprint
+}
+
+class CategoryService {
+  + addCategory(title : String) : Category
+  + updateCategory(categoryId : String, title : String)
+  + deleteCategory(categoryId : String)
+}
+
+class PriorityService {
+  + addPriority(title : String) : Priority
+  + updatePriority(priorityId : String, title : String)
+  + deletePriority(priorityId : String)
+}
+
+class EmailNotificationService {
+  + notifyAccountCreated(user : User)
+  + notifyMemberAssigned(project : Project, member : User)
+  + notifyClientAssigned(project : Project, client : User)
+  + notifyProjectStatusChanged(project : Project, client : User)
+}
+
+class KeycloakServer <<external>>
+class SendGridSMTP <<external>>
+
+User --> "1" RoleType
+Project "1" o-- "1" User : projectManager
+Project "1" o-- "0..1" User : clientRepresentative
+Project "1" o-- "0..*" User : members
+Project "1" *-- "1" ProjectBacklog
+Project "1" *-- "0..*" Sprint
+Project "1" --> "0..1" Sprint : currentSprint
+
+AuthenticationService ..> KeycloakServer
+UserService ..> KeycloakServer
+UserService ..> User
+UserService ..> EmailNotificationService
+ProjectService ..> Project
+ProjectService ..> EmailNotificationService
+CategoryService ..> Category
+PriorityService ..> Priority
+EmailNotificationService ..> SendGridSMTP
+@enduml

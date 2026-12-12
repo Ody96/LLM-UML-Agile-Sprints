@@ -1,0 +1,135 @@
+@startuml
+title Class Diagram - Sprint 4 (Task Priority and Category Management)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum RoleType {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum ProjectStatus {
+}
+
+' ===== Sprint 1 - Authentication =====
+class AuthenticationService {
+  +login()
+  +logout()
+  +recoverPassword()
+  +revokeAccessToken()
+}
+
+class KeycloakServer <<external>> {
+  +verifyCredentials(email, password)
+  +createUser()
+  +deleteUser()
+  +assignRole()
+  +issueToken()
+  +revokeToken()
+}
+
+class SendGridSMTP <<external>> {
+  +sendEmail(to, message)
+}
+
+' ===== Sprint 2 - User and Profile Management =====
+class User {
+  -name : String
+  -lastName : String
+  -email : String
+  -telephone : String
+  -address : String
+  -role : RoleType
+}
+
+class UserService {
+  +addUser(user)
+  +modifyUserRole(user, role)
+  +deleteUser(user)
+  +consultUser(user)
+  +consultUserList()
+  +consultProfile()
+  +modifyProfile(user)
+  +modifyPassword()
+}
+
+' ===== Sprint 3 - Project Management =====
+class Project {
+  -information
+  -status : ProjectStatus
+}
+
+class ProjectBacklog {
+}
+
+class Sprint {
+}
+
+class ProjectService {
+  +createProject(project)
+  +updateProject(project)
+  +assignMembers(project, members)
+  +changeStatus(project, status)
+  +assignClientRepresentative(project, client)
+  +consultManagerProjects()
+  +consultProject(project)
+  +consultBacklog(project)
+  +consultCurrentSprint(project)
+}
+
+class NotificationService {
+  +notifyAccountCreated(user)
+  +notifyMemberAssigned(member, project)
+  +notifyClientAssigned(client, project)
+  +notifyStatusChanged(client, project)
+}
+
+' ===== Sprint 4 - Category and Priority =====
+class Category {
+  -title : String
+}
+
+class Priority {
+  -information
+}
+
+class CategoryService {
+  +createCategory(title)
+  +updateCategory(category)
+  +deleteCategory(category)
+  +consultCategoryList()
+}
+
+class PriorityService {
+  +createPriority(priority)
+  +updatePriority(priority)
+  +deletePriority(priority)
+}
+
+' ===== Relationships =====
+User --> RoleType
+Project --> ProjectStatus
+
+Project "1" o-- "1" User : projectManager
+Project "1" o-- "1" User : clientRepresentative
+Project "1" o-- "0..*" User : members
+Project "1" *-- "1" ProjectBacklog
+Project "1" *-- "0..*" Sprint
+
+AuthenticationService ..> KeycloakServer
+UserService ..> KeycloakServer
+UserService ..> User
+UserService ..> NotificationService
+ProjectService ..> Project
+ProjectService ..> NotificationService
+NotificationService ..> SendGridSMTP
+
+CategoryService ..> Category : manages
+PriorityService ..> Priority : manages
+
+note bottom of Category
+  Managed by the Administrator only
+end note
+@enduml

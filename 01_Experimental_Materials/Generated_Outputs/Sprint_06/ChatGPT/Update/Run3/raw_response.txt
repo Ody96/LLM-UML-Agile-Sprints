@@ -1,0 +1,409 @@
+@startuml
+title Sprint 6 - Sprint Management - Class Diagram
+
+class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+  + attachDocument()
+  + consultUploadedFiles()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientPendingTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + commentOnTask()
+  + createSprint()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTime()
+  + commentOnTask()
+  + consultSprintInformation()
+  + consultSprintStatistics()
+  + consultSprintBacklog()
+  + consultAssignedSprintTasks()
+  + consultPreviousSprint()
+  + consultPlannedSprint()
+}
+
+class Client {
+  + createTask()
+  + commentOnTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+  + consultSprintInformation()
+}
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + updateStatus()
+  + assignMember()
+  + updateMembers()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectBacklog
+
+class Sprint {
+  - type
+  - title
+  - startDate
+  - endDate
+  - status
+  + updateStatus()
+  + getStatistics()
+}
+
+class Category {
+  - title
+}
+
+class Priority {
+  - priorityInformation
+}
+
+class Task {
+  - description
+  - status
+  - estimatedTime
+  - consumedTime
+  + assignMember()
+  + reassignMember()
+  + approveClientTask()
+  + validateTask()
+  + assignToSprint()
+  + changeStatus()
+  + setConsumedTime()
+  + transformDuration()
+}
+
+class Comment
+
+class Attachment {
+  - fileType
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displayErrorMessage()
+  + logout()
+  + displayUsersScreen()
+  + displayAddUserTab()
+  + displayUsersList()
+  + displayUserProfile()
+  + displayProjectsList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+  + displayTaskCategoryMenu()
+  + displayAddCategoryTab()
+  + displayCategoryList()
+  + displayPriorityList()
+  + displayTaskMenu()
+  + displayAddTaskTab()
+  + displayTaskList()
+  + displayPendingClientTasks()
+  + displayClientRelatedTasks()
+  + displayTaskComments()
+  + displayTaskDuration()
+  + displayUploadedFiles()
+  + displayConfirmationMessage()
+  + displaySprintMenu()
+  + displayCreateSprintTab()
+  + displaySprintInformation()
+  + displaySprintStatistics()
+  + displaySprintBacklog()
+  + displayAssignedSprintTasks()
+  + displayPreviousSprint()
+  + displayPlannedSprint()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultProjectsList()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientPendingTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + changeTaskStatus()
+  + setConsumedTaskDuration()
+  + transformTaskDuration()
+  + createTaskComment()
+  + consultTaskComments()
+  + uploadTaskFile()
+  + consultUploadedFiles()
+  + consultPendingClientTasks()
+  + consultClientRelatedTasks()
+  + createSprint()
+  + consultSprintInformation()
+  + getSprintStatistics()
+  + consultSprintBacklog()
+  + consultAssignedSprintTasks()
+  + consultPreviousSprint()
+  + consultPlannedSprint()
+  + updateSprintStatusAutomatically()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + sendUserInformationAndToken()
+  + recoverPassword()
+  + revokeAccessToken()
+  + configureEmailSettings()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendEmail()
+  + sendTaskStatusChangeEmail()
+  + sendTaskCommentChangeEmail()
+}
+
+class UserSession {
+  - accessToken
+  + saveAccessToken()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + updateUserInformation()
+  + createProject()
+  + updateProjectInformation()
+  + consultProjectsList()
+  + consultProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createCategory()
+  + updateCategoryInformation()
+  + removeCategory()
+  + createPriority()
+  + updatePriorityInformation()
+  + removePriority()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientPendingTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + updateTaskStatus()
+  + updateConsumedTaskDuration()
+  + createTaskComment()
+  + consultTaskComments()
+  + uploadTaskFile()
+  + consultUploadedFiles()
+  + consultPendingClientTasks()
+  + consultClientRelatedTasks()
+  + createSprint()
+  + checkSprintDateAvailability()
+  + consultSprintInformation()
+  + getSprintStatistics()
+  + consultSprintBacklog()
+  + consultAssignedSprintTasks()
+  + consultPreviousSprint()
+  + consultPlannedSprint()
+  + updateSprintStatus()
+}
+
+class SprintStatusJob {
+  + updateSprintStatusAutomatically()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users / projects / categories / priorities
+ProjectManager --> FrontEndApplication : manages projects / tasks / sprints
+ProjectMember --> FrontEndApplication : consults projects / manages tasks / consults sprints
+Client --> FrontEndApplication : manages / consults related tasks / consults sprint information
+
+FrontEndApplication --> BackEndApplication : user / profile / project / category / priority / task / sprint requests
+FrontEndApplication --> Keycloak : authentication / user management
+
+BackEndApplication --> Keycloak : security integration
+BackEndApplication --> SpringSecurity : security
+BackEndApplication --> ApplicationDatabase : user / project / category / priority / task / sprint information
+BackEndApplication --> SendGrid : project / task notifications
+
+SpringSecurity --> Keycloak : uses
+Keycloak --> UserSession : stores token
+Keycloak --> SendGrid : email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive information
+ApplicationDatabase --> Project : stores project information
+ApplicationDatabase --> Category : stores category information
+ApplicationDatabase --> Priority : stores priority information
+ApplicationDatabase --> Task : stores task information
+ApplicationDatabase --> Comment : stores task comments
+ApplicationDatabase --> Attachment : stores task file information
+ApplicationDatabase --> Sprint : stores sprint information
+
+Administrator --> Project : creates / modifies
+Administrator --> Category : creates / modifies / deletes
+Administrator --> Priority : creates / modifies / deletes
+
+ProjectManager --> Project : manages
+ProjectManager --> Sprint : creates
+ProjectMember --> Project : assigned to / consults
+ProjectMember --> Sprint : consults
+Client --> Project : client representative
+Client --> Sprint : consults information
+
+Project --> ProjectBacklog : has
+Project --> Sprint : has sprints
+Project --> Task : has tasks
+
+ProjectManager --> Task : creates / assigns / validates / manages
+ProjectMember --> Task : assigned to / updates
+Client --> Task : creates / consults
+
+Task --> Category : has category
+Task --> Priority : has priority
+Task --> Sprint : may be assigned to
+Task --> ProjectMember : assigned to
+Task --> Comment : has comments
+Task --> Attachment : has attachments
+
+Sprint --> Task : contains assigned tasks
+
+ProjectManager --> Comment : creates
+ProjectMember --> Comment : creates
+Client --> Comment : creates
+
+User --> Attachment : uploads / consults
+
+SprintStatusJob --> BackEndApplication : triggers status update
+BackEndApplication --> Sprint : manages sprint
+SprintStatusJob --> Sprint : updates status automatically
+
+@enduml
+
+@startuml
+title Sprint 6 - Add Sprint - Sequence Diagram
+
+actor "Project Manager" as ProjectManager
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+ProjectManager -> FrontEnd : click sprint menu element
+FrontEnd --> ProjectManager : display sprint menu
+
+ProjectManager -> FrontEnd : click create new sprint button
+FrontEnd --> ProjectManager : display create sprint tab
+
+ProjectManager -> FrontEnd : choose project
+
+ProjectManager -> FrontEnd : choose sprint type
+
+ProjectManager -> FrontEnd : enter sprint title
+
+ProjectManager -> FrontEnd : set sprint start and end dates
+
+opt Associate task list with sprint
+  ProjectManager -> FrontEnd : choose task list
+end
+
+ProjectManager -> FrontEnd : click create new sprint button
+
+FrontEnd -> BackEnd : createSprint(project, type, title,\nstartDate, endDate, taskList)
+
+BackEnd -> Database : checkSprintDateAvailability(project,\nstartDate, endDate)
+Database --> BackEnd : dates available
+
+BackEnd -> Database : createSprint(project, type, title,\nstartDate, endDate, taskList)
+Database --> BackEnd : sprint created
+
+BackEnd --> FrontEnd : sprint creation successful
+
+FrontEnd --> ProjectManager : display confirmation message
+
+@enduml

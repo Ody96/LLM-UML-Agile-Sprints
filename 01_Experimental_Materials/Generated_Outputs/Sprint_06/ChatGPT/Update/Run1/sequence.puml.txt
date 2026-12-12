@@ -1,0 +1,37 @@
+@startuml
+title Sprint 6 - Add Sprint - Sequence Diagram
+
+actor "Project Manager" as PM
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+database "Application Database" as DB
+
+PM -> FE : Click sprint menu element
+FE --> PM : Display sprint menu
+
+PM -> FE : Click create new sprint button
+FE --> PM : Display create sprint form
+
+PM -> FE : Choose project
+PM -> FE : Choose sprint type
+PM -> FE : Enter sprint title
+PM -> FE : Set sprint start date
+PM -> FE : Set sprint end date
+
+opt Task list is selected
+    PM -> FE : Choose task list
+end
+
+PM -> FE : Click create new sprint button
+FE -> BE : Submit sprint information
+
+BE -> DB : Check sprint during selected period
+DB --> BE : No overlapping sprint
+
+BE -> DB : Add sprint
+DB --> BE : Sprint created
+
+BE --> FE : Sprint creation successful
+FE --> PM : Display confirmation message
+
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+title Sequence Diagram - Add Sprint
+
+actor "Project Manager" as PM
+participant ":SprintUI" as UI
+participant ":SprintController" as Ctrl
+participant ":SprintService" as Svc
+participant ":Project" as Proj
+participant ":Task" as Task
+database "Application DB" as DB
+
+PM -> UI : click sprint menu element
+PM -> UI : click create new sprint button
+UI --> PM : display create sprint form
+
+PM -> UI : choose project
+PM -> UI : choose sprint type
+PM -> UI : enter sprint title
+PM -> UI : set start and end dates
+opt choose task list
+  PM -> UI : select tasks for the new sprint
+end
+
+PM -> UI : click create new sprint button
+UI -> Ctrl : createSprint(projectId, type, title, startDate, endDate, taskIds)
+Ctrl -> Svc : createSprint(projectId, type, title, startDate, endDate, taskIds)
+Svc -> DB : findProject(projectId)
+DB --> Svc : project
+Svc -> Proj : hasSprintOverlapping(startDate, endDate)
+Proj --> Svc : result
+
+alt no sprint overlaps the given dates
+  Svc -> DB : saveSprint(sprint)
+  DB --> Svc : sprint
+  opt task list selected
+    loop for each selected task
+      Svc -> Task : assignToSprint(sprint)
+      Svc -> DB : updateTask(task)
+    end
+  end
+  Svc -> Proj : addSprint(sprint)
+  Svc -> DB : updateProject(project)
+  Svc --> Ctrl : sprint created
+  Ctrl --> UI : success
+  UI --> PM : display confirmation message\n(sprint has been created)
+else project already has a sprint in that period
+  Svc --> Ctrl : error
+  Ctrl --> UI : error
+  UI --> PM : display error message
+end
+@enduml

@@ -1,0 +1,222 @@
+@startuml
+title Sprint 6 - Sprint Management - Complete Class Diagram
+
+skinparam classAttributeIconSize 0
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategory()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriority()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + createComment()
+  + createSprint()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTaskTime()
+  + createComment()
+  + attachDocument()
+  + consultUploadedFiles()
+  + consultSprintInformation()
+  + consultSprintStatistics()
+  + consultSprintBacklog()
+  + consultAssignedSprintTasks()
+  + consultPreviousSprint()
+  + consultCurrentSprint()
+  + consultPlannedSprint()
+}
+
+class Client {
+  + createTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+  + createComment()
+  + attachDocument()
+  + consultUploadedFiles()
+}
+
+class Project {
+  - name
+  - description
+  - status
+  + consultInformation()
+  + consultBacklog()
+}
+
+class Category {
+  - title
+}
+
+class Priority {
+  - title
+}
+
+class Task {
+  - description
+  - estimatedTime
+  - consumedTime
+  - status
+  + changeStatus()
+  + setConsumedTime()
+}
+
+class Comment {
+  - content
+}
+
+class Attachment {
+  - fileName
+  - fileType
+}
+
+class Sprint {
+  - title
+  - type
+  - startDate
+  - endDate
+  - status
+  + consultInformation()
+  + getStatistics()
+  + consultBacklog()
+  + consultAssignedTasks()
+}
+
+class Keycloak {
+  + authenticateUser()
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+  + modifyPassword()
+  + recoverPassword()
+  + revokeAccessToken()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendAccountCreationEmail()
+  + sendProjectAssignmentEmail()
+  + sendClientAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+  + sendTaskStatusChangeEmail()
+  + sendTaskCommentNotification()
+}
+
+class ApplicationDatabase {
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+Administrator --> Keycloak : manages users
+User --> Keycloak : authenticates
+Keycloak --> SpringSecurity : secures access
+Administrator --> SendGrid : account notification
+
+Administrator --> Project : creates / modifies
+
+Project "0..*" --> "1" ProjectManager : managed by
+Project "0..*" --> "0..1" Client : client representative
+Project "0..*" -- "0..*" ProjectMember : members
+
+Administrator --> Category : manages
+Administrator --> Priority : manages
+
+Project "1" *-- "0..*" Task : backlog
+Task "0..*" --> "1" Category : category
+Task "0..*" --> "1" Priority : priority
+Task "0..*" --> "0..1" ProjectMember : assigned to
+
+Task "1" *-- "0..*" Comment : comments
+Comment "0..*" --> "1" User : created by
+
+Task "1" *-- "0..*" Attachment : attachments
+Attachment "0..*" --> "1" User : uploaded by
+
+Project "1" *-- "0..*" Sprint : sprints
+Sprint "0..1" -- "0..*" Task : sprint tasks
+
+ProjectManager --> Task : creates / manages
+ProjectMember --> Task : updates
+Client --> Task : creates / consults
+
+ProjectManager --> Sprint : creates
+ProjectMember --> Sprint : consults
+
+Project --> SendGrid : project notifications
+Task --> SendGrid : task notifications
+
+ApplicationDatabase .. Project
+ApplicationDatabase .. Category
+ApplicationDatabase .. Priority
+ApplicationDatabase .. Task
+ApplicationDatabase .. Comment
+ApplicationDatabase .. Attachment
+ApplicationDatabase .. Sprint
+
+note right of Sprint
+A project cannot have
+multiple sprints at the
+same time.
+
+Sprint status supports:
+- Previous
+- Current
+- Planned
+
+Sprint status is changed
+automatically according
+to the sprint schedule.
+end note
+
+@enduml

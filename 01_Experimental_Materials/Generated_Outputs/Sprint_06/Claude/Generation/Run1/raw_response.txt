@@ -1,0 +1,186 @@
+@startuml
+title Class Diagram - System State through Sprint 6
+skinparam classAttributeIconSize 0
+hide empty members
+
+enum RoleType {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum ProjectStatus
+enum TaskStatus
+
+enum SprintStatus {
+  PREVIOUS
+  CURRENT
+  PLANNED
+}
+
+enum AttachmentType {
+  IMAGE
+  WORD
+  EXCEL
+  PDF
+}
+
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfile()
+  + modifyPassword()
+}
+
+class Role {
+  - type : RoleType
+}
+
+class Project {
+  - information : String
+  - status : ProjectStatus
+  + changeStatus(status : ProjectStatus)
+  + assignMembers(members : List<User>)
+  + assignClientRepresentative(client : User)
+  + consultBacklog() : List<Task>
+  + consultCurrentSprint() : Sprint
+  + addSprint(sprint : Sprint)
+}
+
+class Sprint {
+  - title : String
+  - sprintType : String
+  - startDate : Date
+  - endDate : Date
+  - status : SprintStatus
+  + consultInformation()
+  + getStatistics()
+  + consultSprintBacklog() : List<Task>
+  + consultAssignedTasks(member : User) : List<Task>
+  + updateStatus()
+}
+
+class Task {
+  - description : String
+  - estimatedTime : Duration
+  - consumedTime : Duration
+  - status : TaskStatus
+  - validated : Boolean
+  - pendingClientApproval : Boolean
+  + assignToMember(member : User)
+  + assignToSprint(sprint : Sprint)
+  + changeStatus(status : TaskStatus)
+  + setConsumedTime(duration : Duration)
+  + approve()
+  + validate()
+}
+
+class Category {
+  - title : String
+}
+
+class Priority {
+  - title : String
+}
+
+class Comment {
+  - content : String
+}
+
+class Attachment {
+  - fileName : String
+  - type : AttachmentType
+}
+
+class EmailNotification {
+  - recipient : String
+  - subject : String
+  - message : String
+  + send()
+}
+
+User "*" --> "1" Role : has
+Role ..> RoleType
+
+Project "1" o-- "0..*" Sprint : contains
+Project "*" --> "1" User : projectManager
+Project "*" --> "0..1" User : clientRepresentative
+Project "*" -- "*" User : members
+Project ..> ProjectStatus
+
+Project "1" o-- "0..*" Task : contains
+Sprint "0..1" o-- "0..*" Task : sprint backlog
+Sprint ..> SprintStatus
+
+Task "*" --> "1" Category
+Task "*" --> "1" Priority
+Task "*" --> "0..1" User : assignedTo
+Task ..> TaskStatus
+
+Task "1" *-- "0..*" Comment
+Comment "*" --> "1" User : author
+Task "1" *-- "0..*" Attachment
+Attachment ..> AttachmentType
+
+EmailNotification "*" ..> "1" User : notifies
+@enduml
+
+@startuml
+title Sequence Diagram - Add Sprint
+
+actor "Project Manager" as PM
+participant ":SprintUI" as UI
+participant ":SprintController" as Ctrl
+participant ":SprintService" as Svc
+participant ":Project" as Proj
+participant ":Task" as Task
+database "Application DB" as DB
+
+PM -> UI : click sprint menu element
+PM -> UI : click create new sprint button
+UI --> PM : display create sprint form
+
+PM -> UI : choose project
+PM -> UI : choose sprint type
+PM -> UI : enter sprint title
+PM -> UI : set start and end dates
+opt choose task list
+  PM -> UI : select tasks for the new sprint
+end
+
+PM -> UI : click create new sprint button
+UI -> Ctrl : createSprint(projectId, type, title, startDate, endDate, taskIds)
+Ctrl -> Svc : createSprint(projectId, type, title, startDate, endDate, taskIds)
+Svc -> DB : findProject(projectId)
+DB --> Svc : project
+Svc -> Proj : hasSprintOverlapping(startDate, endDate)
+Proj --> Svc : result
+
+alt no sprint overlaps the given dates
+  Svc -> DB : saveSprint(sprint)
+  DB --> Svc : sprint
+  opt task list selected
+    loop for each selected task
+      Svc -> Task : assignToSprint(sprint)
+      Svc -> DB : updateTask(task)
+    end
+  end
+  Svc -> Proj : addSprint(sprint)
+  Svc -> DB : updateProject(project)
+  Svc --> Ctrl : sprint created
+  Ctrl --> UI : success
+  UI --> PM : display confirmation message\n(sprint has been created)
+else project already has a sprint in that period
+  Svc --> Ctrl : error
+  Ctrl --> UI : error
+  UI --> PM : display error message
+end
+@enduml

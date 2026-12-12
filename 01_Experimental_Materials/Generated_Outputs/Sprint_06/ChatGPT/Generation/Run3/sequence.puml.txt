@@ -1,0 +1,53 @@
+@startuml
+title Sprint 6 - Add Sprint - Sequence Diagram
+
+actor "Project Manager" as PM
+boundary "Sprint Screen" as UI
+control "Sprint Controller" as Controller
+entity "Project" as Project
+entity "Sprint" as Sprint
+entity "Task" as Task
+database "Application Database" as DB
+
+PM -> UI : Click sprint menu
+UI --> PM : Display sprint screen
+
+PM -> UI : Click create new sprint
+UI --> PM : Display create sprint form
+
+PM -> UI : Choose project
+PM -> UI : Choose sprint type
+PM -> UI : Enter sprint title
+PM -> UI : Set start date and end date
+
+opt Task list is selected
+  PM -> UI : Choose task list
+end
+
+PM -> UI : Click create new sprint
+UI -> Controller : createSprint(project, type, title,\nstartDate, endDate, taskList)
+
+Controller -> DB : Check project sprint dates
+DB --> Controller : Existing sprint information
+
+alt No overlapping sprint exists
+  Controller -> Sprint : create(title, type,\nstartDate, endDate)
+
+  Sprint -> DB : Save sprint
+  DB --> Sprint : Sprint saved
+
+  opt Task list was selected
+    Controller -> Task : Associate selected tasks with sprint
+    Task -> DB : Update sprint-task associations
+    DB --> Task : Associations updated
+  end
+
+  Controller --> UI : Sprint created successfully
+  UI --> PM : Display confirmation message
+
+else Project has another sprint at the same time
+  Controller --> UI : Sprint cannot be created
+  UI --> PM : Display error message
+end
+
+@enduml

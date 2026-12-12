@@ -1,0 +1,143 @@
+@startuml Sprint6_ClassDiagram
+title Class Diagram - Project Monitoring Application (through Sprint 6)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum SprintStatus {
+  PREVIOUS
+  CURRENT
+  PLANNED
+}
+
+enum AttachmentType {
+  IMAGE
+  WORD
+  EXCEL
+  PDF
+}
+
+enum ProjectStatus
+enum TaskStatus
+enum SprintType
+
+class User {
+  - id : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfile()
+  + modifyPassword()
+}
+
+class Project {
+  - id : Long
+  - name : String
+  - description : String
+  - status : ProjectStatus
+  + updateInformation()
+  + assignMembers(members : List<User>)
+  + assignClientRepresentative(client : User)
+  + changeStatus(status : ProjectStatus)
+  + getBacklog() : List<Task>
+  + getCurrentSprint() : Sprint
+  + hasSprintOverlapping(start : Date, end : Date) : boolean
+}
+
+class Category {
+  - id : Long
+  - title : String
+  + updateInformation()
+}
+
+class Priority {
+  - id : Long
+  - title : String
+  + updateInformation()
+}
+
+class Task {
+  - id : Long
+  - description : String
+  - estimatedTime : Duration
+  - consumedTime : Duration
+  - status : TaskStatus
+  - pendingClientApproval : boolean
+  - validated : boolean
+  + assignToMember(member : User)
+  + assignToSprint(sprint : Sprint)
+  + approve()
+  + validate()
+  + changeStatus(status : TaskStatus)
+  + setConsumedTime(time : Duration)
+}
+
+class Comment {
+  - id : Long
+  - content : String
+  - createdAt : DateTime
+}
+
+class Attachment {
+  - id : Long
+  - fileName : String
+  - type : AttachmentType
+}
+
+class Sprint {
+  - id : Long
+  - title : String
+  - type : SprintType
+  - startDate : Date
+  - endDate : Date
+  - status : SprintStatus
+  + getInformation()
+  + getStatistics() : SprintStatistics
+  + getBacklog() : List<Task>
+  + getAssignedTasks(member : User) : List<Task>
+  + addTasks(tasks : List<Task>)
+  + updateStatus()
+}
+
+class SprintStatistics {
+  - totalTasks : int
+  - completedTasks : int
+}
+
+User --> Role
+
+' Project relationships
+Project "0..*" -- "1" User : managed by >
+Project "0..*" -- "0..1" User : client representative >
+Project "0..*" -- "0..*" User : members >
+Project "1" *-- "0..*" Sprint : contains >
+Project "1" o-- "0..*" Task : backlog >
+
+' Task relationships
+Task "0..*" --> "1" Category
+Task "0..*" --> "1" Priority
+Task "0..*" --> "0..1" User : assigned to
+Task "0..*" --> "0..1" User : created by
+Task "0..*" --> "0..1" Sprint
+Task "1" *-- "0..*" Comment
+Task "1" *-- "0..*" Attachment
+Comment "0..*" --> "1" User : author
+Attachment "0..*" --> "1" User : uploaded by
+
+' Sprint relationships
+Sprint --> SprintStatus
+Sprint ..> SprintStatistics : computes
+@enduml

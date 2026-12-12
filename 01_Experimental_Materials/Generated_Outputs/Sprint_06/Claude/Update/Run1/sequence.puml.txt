@@ -1,0 +1,68 @@
+@startuml Sprint6_AddSprint_SequenceDiagram
+title Add Sprint Use Case
+autonumber
+
+actor "Project Manager" as PM
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Application Database" as DB
+
+note over PM, FE : Precondition: the project manager is authenticated\nand a new sprint is to be created
+
+PM -> FE : click sprint menu element
+FE -> BE : consultSprintList(token)
+BE -> BE : validate token
+BE -> DB : find all sprints
+DB --> BE : sprints list
+BE --> FE : sprints list
+FE --> PM : display sprints list screen
+
+PM -> FE : click create new sprint button
+FE -> BE : consultAssignedProjects(email, token)
+BE -> BE : validate token
+BE -> DB : find projects of the project manager
+DB --> BE : projects list
+BE --> FE : projects list
+FE -> BE : consultSprintTypeList(token)
+BE -> DB : find all sprint types
+DB --> BE : sprint types list
+BE --> FE : sprint types list
+FE --> PM : display create sprint form\n(projects and sprint types drop-down lists)
+
+PM -> FE : choose the project from the drop-down list
+FE -> BE : consultAvailableTasks(projectId, token)
+BE -> DB : find tasks of the project without sprint
+DB --> BE : available tasks list
+BE --> FE : available tasks list
+FE --> PM : display available tasks list
+
+PM -> FE : choose the sprint type
+PM -> FE : enter the sprint title
+PM -> FE : set the sprint start date and end date
+opt the project manager chooses the tasks of the new sprint
+  PM -> FE : select tasks from the available tasks list
+end
+PM -> FE : click create new sprint button
+
+FE -> BE : createSprint(sprint, projectId, sprintTypeId, taskIds, token)
+BE -> BE : validate token
+BE -> DB : check existing sprint of the project\nover the same period
+DB --> BE : overlap result
+
+alt the project already has a sprint over the same period
+  BE --> FE : sprint not created (period conflict)
+  FE --> PM : display error message\n(a project cannot have multiple sprints at the same time)
+else no sprint over the same period
+  BE -> DB : save new sprint
+  DB --> BE : sprint saved
+  opt tasks were selected
+    BE -> DB : associate selected tasks with the sprint
+    DB --> BE : tasks updated
+  end
+  BE --> FE : sprint created
+  FE --> PM : display confirmation message\n(sprint successfully created)
+end
+
+note over PM, FE : Post-condition: the project-associated sprint has been updated
+
+@enduml

@@ -1,0 +1,227 @@
+@startuml Sprint6_ClassDiagram
+title Sprint 6 - Sprint Management : Class Diagram (cumulative)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum RoleName {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum SprintStatus {
+  PREVIOUS
+  CURRENT
+  PLANNED
+}
+
+enum FileType {
+  IMAGE
+  WORD
+  EXCEL
+  PDF
+}
+
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfile()
+  + modifyPassword()
+}
+
+class Role {
+  - name : RoleName
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUser()
+  + consultUserList()
+  + createProject()
+  + modifyProject()
+  + createCategory()
+  + modifyCategory()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriority()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + assignMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + createTask()
+  + assignTask()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + createSprint()
+}
+
+class ProjectMember {
+  + consultProject()
+  + consultProjectBacklog()
+  + changeTaskStatus()
+  + setConsumedTime()
+  + consultSprint()
+  + consultSprintStatistics()
+  + consultSprintBacklog()
+  + consultMyAssignedSprintTasks()
+  + consultSprintsByStatus()
+}
+
+class Client {
+  + createTask()
+  + consultPendingTasks()
+  + consultRelatedTasks()
+}
+
+class Project {
+  - title : String
+  - description : String
+  - status : String
+}
+
+class Sprint {
+  - title : String
+  - type : String
+  - startDate : Date
+  - endDate : Date
+  - status : SprintStatus
+  + getStatistics()
+  + getBacklog()
+  + updateStatus()
+}
+
+class Task {
+  - description : String
+  - status : String
+  - estimatedTime : Duration
+  - consumedTime : Duration
+  - validated : Boolean
+  - pendingClientApproval : Boolean
+}
+
+class Category {
+  - title : String
+}
+
+class Priority {
+  - title : String
+}
+
+class Comment {
+  - content : String
+  - date : Date
+}
+
+class Attachment {
+  - fileName : String
+  - fileType : FileType
+}
+
+class EmailNotification {
+  - recipient : String
+  - subject : String
+  - content : String
+  + send()
+}
+
+User "1" --> "1" Role
+Role ..> RoleName
+Administrator --|> User
+ProjectManager --|> User
+ProjectMember --|> User
+Client --|> User
+
+Project "*" --> "1" ProjectManager : managed by
+Project "*" --> "1" Client : client representative
+Project "*" o-- "*" ProjectMember : members
+
+Project "1" *-- "*" Sprint : sprints
+Project "1" *-- "*" Task : backlog
+Sprint "0..1" o-- "*" Task : sprint tasks
+Sprint ..> SprintStatus
+
+Task "*" --> "1" Category : issue type
+Task "*" --> "1" Priority
+Task "*" --> "0..1" ProjectMember : assigned to
+Task "*" --> "1" User : created by
+Task "1" *-- "*" Comment
+Task "1" *-- "*" Attachment
+Comment "*" --> "1" User : author
+Attachment "*" --> "1" User : uploaded by
+Attachment ..> FileType
+
+EmailNotification ..> User : notifies
+Project ..> EmailNotification : member/client assignment,\nstatus change
+Task ..> EmailNotification : status change,\nnew comment
+
+note bottom of Sprint
+  A project cannot have
+  multiple sprints at the same time.
+end note
+@enduml
+
+@startuml Sprint6_AddSprint_Sequence
+title Sprint 6 - Add Sprint : Sequence Diagram
+autonumber
+
+actor "Project Manager" as PM
+participant ":Mobile Application" as UI
+participant ":Sprint Management" as SM
+participant ":Project" as P
+participant ":Sprint" as S
+participant ":Task" as T
+
+PM -> UI : click sprint menu element
+PM -> UI : click create new sprint button
+UI -> SM : getProjects()
+SM --> UI : project list
+UI --> PM : display create sprint form
+
+PM -> UI : choose project
+UI -> SM : getProjectTasks(projectId)
+SM --> UI : project task list
+PM -> UI : choose sprint type
+PM -> UI : enter sprint title
+PM -> UI : set start date and end date
+
+opt choose task list for the sprint
+  PM -> UI : select tasks
+end
+
+PM -> UI : click create new sprint button
+UI -> SM : createSprint(projectId, type, title, startDate, endDate, taskIds)
+
+SM -> P : hasSprintOverlapping(startDate, endDate)
+P --> SM : result
+
+alt no sprint in the same period
+  SM -> S : create(type, title, startDate, endDate)
+  S --> SM : sprint
+  SM -> P : addSprint(sprint)
+  opt tasks selected
+    loop for each selected task
+      SM -> T : assignToSprint(sprint)
+      T --> SM : updated task
+    end
+  end
+  SM --> UI : sprint created
+  UI --> PM : display confirmation message
+else project already has a sprint in the period
+  SM --> UI : sprint creation rejected
+  UI --> PM : display error message
+end
+@enduml

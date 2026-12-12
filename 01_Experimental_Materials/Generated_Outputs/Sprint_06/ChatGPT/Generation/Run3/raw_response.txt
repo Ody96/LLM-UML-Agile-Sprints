@@ -1,0 +1,291 @@
+@startuml
+title Sprint 6 - Sprint Management - Class Diagram
+
+skinparam classAttributeIconSize 0
+
+' =========================
+' USERS
+' =========================
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + createComment()
+  + createSprint()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTime()
+  + createComment()
+  + attachDocument()
+  + consultUploadedFiles()
+  + consultSprintInformation()
+  + consultSprintStatistics()
+  + consultSprintBacklog()
+  + consultAssignedSprintTasks()
+  + consultPreviousSprint()
+  + consultCurrentSprint()
+  + consultPlannedSprint()
+}
+
+class Client {
+  + createTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+  + createComment()
+  + attachDocument()
+  + consultUploadedFiles()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+
+' =========================
+' PROJECT MANAGEMENT
+' =========================
+
+class Project {
+  - title
+  - status
+  + updateInformation()
+  + changeStatus()
+  + consultInformation()
+  + consultBacklog()
+}
+
+Administrator "1" -- "0..*" Project : creates >
+ProjectManager "0..*" -- "0..*" Project : manages >
+ProjectMember "0..*" -- "0..*" Project : assigned to >
+Client "0..1" -- "0..*" Project : represents >
+
+
+' =========================
+' CATEGORY AND PRIORITY
+' =========================
+
+class Category {
+  - title
+  + create()
+  + updateInformation()
+  + delete()
+}
+
+class Priority {
+  - information
+  + create()
+  + updateInformation()
+  + delete()
+}
+
+Administrator "1" -- "0..*" Category : manages >
+Administrator "1" -- "0..*" Priority : manages >
+
+
+' =========================
+' TASK MANAGEMENT
+' =========================
+
+class Task {
+  - description
+  - estimatedTime
+  - consumedTime
+  - status
+  + create()
+  + assign()
+  + reassign()
+  + approve()
+  + validate()
+  + changeStatus()
+  + setConsumedTime()
+}
+
+class Comment {
+  - content
+  + create()
+}
+
+class Attachment {
+  - file
+  + upload()
+  + consult()
+}
+
+Project "1" -- "0..*" Task : contains >
+Task "0..*" --> "1" Category : category >
+Task "0..*" --> "1" Priority : priority >
+Task "0..*" --> "0..1" ProjectMember : assigned to >
+
+Task "1" -- "0..*" Comment : has >
+User "1" -- "0..*" Comment : creates >
+
+Task "1" -- "0..*" Attachment : has >
+User "1" -- "0..*" Attachment : uploads >
+
+
+' =========================
+' SPRINT MANAGEMENT
+' =========================
+
+class Sprint {
+  - title
+  - type
+  - startDate
+  - endDate
+  - status
+  + create()
+  + consultInformation()
+  + getStatistics()
+  + consultBacklog()
+}
+
+Project "1" -- "0..*" Sprint : has >
+ProjectManager "1" -- "0..*" Sprint : creates >
+
+Sprint "0..1" -- "0..*" Task : contains >
+
+note right of Sprint
+A project cannot have multiple
+sprints at the same time.
+end note
+
+
+' =========================
+' AUTHENTICATION / EXTERNAL SERVICES
+' =========================
+
+class Keycloak {
+  + authenticateUser()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + deleteUser()
+  + recoverPassword()
+  + revokeAccessToken()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendAccountCreationEmail()
+  + sendProjectAssignmentEmail()
+  + sendClientAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+  + sendTaskStatusChangeEmail()
+  + sendTaskCommentChangeEmail()
+}
+
+User ..> Keycloak : authentication >
+Administrator ..> Keycloak : user management >
+SpringSecurity ..> Keycloak : security >
+Administrator ..> SendGrid : account notification >
+Project ..> SendGrid : project notifications >
+Task ..> SendGrid : task notifications >
+
+@enduml
+
+
+@startuml
+title Sprint 6 - Add Sprint - Sequence Diagram
+
+actor "Project Manager" as PM
+boundary "Sprint Screen" as UI
+control "Sprint Controller" as Controller
+entity "Project" as Project
+entity "Sprint" as Sprint
+entity "Task" as Task
+database "Application Database" as DB
+
+PM -> UI : Click sprint menu
+UI --> PM : Display sprint screen
+
+PM -> UI : Click create new sprint
+UI --> PM : Display create sprint form
+
+PM -> UI : Choose project
+PM -> UI : Choose sprint type
+PM -> UI : Enter sprint title
+PM -> UI : Set start date and end date
+
+opt Task list is selected
+  PM -> UI : Choose task list
+end
+
+PM -> UI : Click create new sprint
+UI -> Controller : createSprint(project, type, title,\nstartDate, endDate, taskList)
+
+Controller -> DB : Check project sprint dates
+DB --> Controller : Existing sprint information
+
+alt No overlapping sprint exists
+  Controller -> Sprint : create(title, type,\nstartDate, endDate)
+
+  Sprint -> DB : Save sprint
+  DB --> Sprint : Sprint saved
+
+  opt Task list was selected
+    Controller -> Task : Associate selected tasks with sprint
+    Task -> DB : Update sprint-task associations
+    DB --> Task : Associations updated
+  end
+
+  Controller --> UI : Sprint created successfully
+  UI --> PM : Display confirmation message
+
+else Project has another sprint at the same time
+  Controller --> UI : Sprint cannot be created
+  UI --> PM : Display error message
+end
+
+@enduml

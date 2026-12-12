@@ -1,0 +1,38 @@
+@startuml
+title Sprint 6 - Add Sprint - Sequence Diagram
+
+actor "Project Manager" as ProjectManager
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+ProjectManager -> FrontEnd : Click sprint menu element
+FrontEnd --> ProjectManager : Display sprint menu
+
+ProjectManager -> FrontEnd : Click create new sprint button
+FrontEnd --> ProjectManager : Display create sprint form
+
+ProjectManager -> FrontEnd : Choose project
+ProjectManager -> FrontEnd : Choose sprint type
+ProjectManager -> FrontEnd : Enter sprint title
+ProjectManager -> FrontEnd : Set sprint start date
+ProjectManager -> FrontEnd : Set sprint end date
+
+opt Choose task list associated with the new sprint
+  ProjectManager -> FrontEnd : Choose task list
+end
+
+ProjectManager -> FrontEnd : Click create new sprint button
+
+FrontEnd -> BackEnd : Submit sprint information
+
+BackEnd -> Database : Check sprint availability for selected period
+Database --> BackEnd : No overlapping sprint
+
+BackEnd -> Database : Add sprint
+Database --> BackEnd : Sprint created
+
+BackEnd --> FrontEnd : Sprint creation successful
+FrontEnd --> ProjectManager : Display confirmation message
+
+@enduml

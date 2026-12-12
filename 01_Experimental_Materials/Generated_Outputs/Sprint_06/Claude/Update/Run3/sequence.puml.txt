@@ -1,0 +1,63 @@
+@startuml
+title Sprint 6 - Sequence Diagram : Add Sprint
+
+actor "Project Manager" as PM
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Keycloak Server" as KC
+participant "Application Database" as DB
+
+note over PM, FE : Precondition: the project manager is logged in and a new sprint is to be created
+
+PM -> FE : 1. click sprint menu element
+FE -> BE : get sprint list request (access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve sprints
+DB --> BE : sprint list
+BE --> FE : sprint list
+FE --> PM : display sprint list screen
+
+PM -> FE : 2. click create new sprint button
+FE -> BE : get sprint form data request (access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve projects and sprint types
+DB --> BE : projects, sprint types
+BE --> FE : projects, sprint types
+FE --> PM : display create sprint form
+
+PM -> FE : 3. choose the project to which the new sprint will be added
+FE -> BE : get project tasks request (project, access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve project tasks
+DB --> BE : project tasks
+BE --> FE : project tasks
+FE --> PM : display project task list
+
+PM -> FE : 4. choose the sprint type
+PM -> FE : 5. enter the sprint title
+PM -> FE : 6. set the start and end dates of the sprint
+opt optional
+    PM -> FE : 7. choose the task list associated with the new sprint
+end
+PM -> FE : 8. click create new sprint button
+FE -> BE : create sprint request (project, type, title, start date, end date, task list, access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : check the project has no other sprint during the dates
+DB --> BE : check result
+
+alt sprint data valid (nominal)
+    BE -> DB : save new sprint (and associate the chosen tasks)
+    DB --> BE : sprint saved
+    BE --> FE : sprint created
+    FE --> PM : 9. display confirmation message (sprint successfully created)
+    note over PM, DB : Post-condition: the project-associated sprint has been updated
+else sprint data invalid (alternative)
+    BE --> FE : error: the project already has a sprint during these dates
+    FE --> PM : display error message
+end
+
+@enduml

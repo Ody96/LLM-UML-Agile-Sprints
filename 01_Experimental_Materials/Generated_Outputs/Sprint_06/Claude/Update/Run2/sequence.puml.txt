@@ -1,0 +1,62 @@
+@startuml Sprint6_AddSprint_SequenceDiagram
+title Add Sprint Use Case
+autonumber
+
+actor "Project Manager" as PM
+participant "Front-end\nApplication" as FE
+participant "Back-end\nApplication" as BE
+participant "Keycloak\nServer" as KC
+database "Application\nDatabase" as DB
+
+note over PM : Precondition: the project manager is authenticated\nand a new sprint is to be created
+
+PM -> FE : clickSprintsMenu()
+FE --> PM : display sprint screen
+
+PM -> FE : clickCreateSprintTab()
+FE -> BE : request projects with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+BE -> DB : find projects
+DB --> BE : projects
+BE --> FE : projects
+FE --> PM : display create sprint form
+
+PM -> FE : selectProject(projectName)
+FE -> BE : request project tasks with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+BE -> DB : find project tasks
+DB --> BE : project tasks
+BE --> FE : project tasks
+FE --> PM : display project task list
+
+PM -> FE : selectSprintType(sprintType)
+PM -> FE : fillTitle(title)
+PM -> FE : setDates(startDate, endDate)
+opt Optional task list selection
+  PM -> FE : selectTasks(taskIds)
+end
+PM -> FE : clickCreateSprint()
+
+FE -> BE : createSprint(sprint, projectName, taskIds) with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+BE -> DB : check for sprints of the project overlapping the dates
+DB --> BE : overlapping sprint result
+
+alt No overlapping sprint
+  BE -> DB : save sprint
+  DB --> BE : sprint saved
+  opt Tasks selected
+    BE -> DB : assign selected tasks to sprint
+    DB --> BE : tasks updated
+  end
+  BE --> FE : sprint created
+  FE --> PM : display confirmation message:\nsprint successfully created
+else Project already has a sprint in the period
+  BE --> FE : error: project cannot have multiple sprints at the same time
+  FE --> PM : display error message
+end
+
+@enduml

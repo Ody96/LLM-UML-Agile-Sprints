@@ -1,0 +1,605 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model to incorporate the new requirements introduced in Sprint6 - sprint management.
+
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only 
+Add Sprint.
+
+Target Sequence Scenario:
+Add Sprint
+
+
+PREVIOUS CLASS DIAGRAM
+=============================
+@startuml Sprint5_TaskManagement_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum TaskStatus {
+  TO_DO
+  IN_PROGRESS
+  DONE
+}
+
+enum AttachmentType {
+  IMAGE
+  WORD
+  EXCEL
+  PDF
+}
+
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - password : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class Project {
+  - projectId : String
+  - name : String
+  - description : String
+  - status : ProjectStatus
+}
+
+class ProductBacklog {
+  - backlogId : String
+}
+
+class Sprint {
+  - sprintId : String
+  - name : String
+  - isCurrent : Boolean
+}
+
+class TaskCategory {
+  - categoryId : String
+  - title : String
+}
+
+class TaskPriority {
+  - priorityId : String
+  - title : String
+}
+
+class Task {
+  - taskId : String
+  - description : String
+  - estimatedTime : Duration
+  - consumedTime : Duration
+  - status : TaskStatus
+  - isApproved : Boolean
+  - isValidated : Boolean
+}
+
+class TaskComment {
+  - commentId : String
+  - content : String
+  - createdAt : DateTime
+}
+
+class TaskAttachment {
+  - attachmentId : String
+  - fileName : String
+  - fileType : AttachmentType
+}
+
+class AccessToken {
+  - tokenValue : String
+  - isRevoked : Boolean
+  + revoke() : void
+}
+
+class UserSession {
+  - sessionId : String
+  - userInformation : String
+  - accessToken : AccessToken
+  + save(userInfo : String, token : AccessToken) : void
+  + clear() : void
+}
+
+class FrontEndApplication {
+  + displayLoginButton() : void
+  + redirectToKeycloakLogin() : void
+  + redirectToHomePage() : void
+  + displayLogoutMenu() : void
+  + logout() : void
+  + saveSession(userInfo : String, token : AccessToken) : void
+  + displayApplicationMenu() : void
+}
+
+class UsersScreen {
+  + displayUsersList(users : List<User>) : void
+  + displayAddUserTab() : void
+  + displayUserInformation(user : User) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class ProfileScreen {
+  + displayProfile(user : User) : void
+  + displayEditProfileForm() : void
+  + displayChangePasswordForm() : void
+}
+
+class ProjectsScreen {
+  + displayProjectsList(projects : List<Project>) : void
+  + displayCreateProjectForm() : void
+  + displayEditProjectForm(project : Project) : void
+  + displayProjectInformation(project : Project) : void
+  + displayAssignMembersForm() : void
+  + displayChangeStatusForm() : void
+  + displayAssignClientRepresentativeForm() : void
+  + displayProjectBacklog(backlog : ProductBacklog) : void
+  + displayCurrentSprint(sprint : Sprint) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class TaskCategoriesScreen {
+  + displayCategoriesList(categories : List<TaskCategory>) : void
+  + displayAddCategoryTab() : void
+  + displayEditCategoryForm(category : TaskCategory) : void
+  + displaySuccessMessage(message : String) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class TaskPrioritiesScreen {
+  + displayPrioritiesList(priorities : List<TaskPriority>) : void
+  + displayAddPriorityTab() : void
+  + displayEditPriorityForm(priority : TaskPriority) : void
+  + displaySuccessMessage(message : String) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class TasksScreen {
+  + displayTasksList(tasks : List<Task>) : void
+  + displayAddTaskTab(projects : List<Project>, categories : List<TaskCategory>, priorities : List<TaskPriority>) : void
+  + displayProjectMembersAndSprints(members : List<User>, sprints : List<Sprint>) : void
+  + displayTaskInformation(task : Task) : void
+  + displayAssignTaskForm() : void
+  + displayAssignSprintForm() : void
+  + displayChangeStatusForm() : void
+  + displayConsumedTimeSection() : void
+  + displayTaskDuration(task : Task) : void
+  + displayCommentSection() : void
+  + displayTaskComments(comments : List<TaskComment>) : void
+  + displayAttachments(attachments : List<TaskAttachment>) : void
+  + displayPendingClientTasks(tasks : List<Task>) : void
+  + displayClientRelatedTasks(tasks : List<Task>) : void
+  + displaySuccessMessage(message : String) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class BackEndApplication {
+  + validateToken(token : AccessToken) : Boolean
+  + protectPrivateInformation() : void
+}
+
+class UserManagementController {
+  + addUser(user : User, role : Role) : Boolean
+  + modifyUserRole(email : String, newRole : Role) : void
+  + deleteUser(email : String) : void
+  + consultUser(email : String) : User
+  + consultUserList() : List<User>
+  + consultProfile(email : String) : User
+  + modifyProfile(email : String, user : User) : void
+  + modifyPassword(email : String, newPassword : String) : void
+}
+
+class ProjectManagementController {
+  + createProject(project : Project, clientEmail : String, managerEmail : String) : Boolean
+  + modifyProject(projectId : String, project : Project) : void
+  + assignMembers(projectId : String, memberEmails : List<String>) : void
+  + changeProjectStatus(projectId : String, newStatus : ProjectStatus) : void
+  + assignClientRepresentative(projectId : String, clientEmail : String) : void
+  + consultAssignedProjects(email : String) : List<Project>
+  + consultProject(projectId : String) : Project
+  + consultProjectBacklog(projectId : String) : ProductBacklog
+  + consultCurrentSprint(projectId : String) : Sprint
+  + consultProjectMembers(projectId : String) : List<User>
+  + consultProjectSprints(projectId : String) : List<Sprint>
+}
+
+class TaskCategoryController {
+  + addCategory(category : TaskCategory) : Boolean
+  + modifyCategory(categoryId : String, category : TaskCategory) : void
+  + deleteCategory(categoryId : String) : void
+  + consultCategoryList() : List<TaskCategory>
+}
+
+class TaskPriorityController {
+  + addPriority(priority : TaskPriority) : Boolean
+  + modifyPriority(priorityId : String, priority : TaskPriority) : void
+  + deletePriority(priorityId : String) : void
+  + consultPriorityList() : List<TaskPriority>
+}
+
+class TaskController {
+  + createTask(task : Task, projectId : String, categoryId : String, priorityId : String, memberEmail : String, sprintId : String) : Boolean
+  + assignTask(taskId : String, memberEmail : String) : void
+  + approveClientTask(taskId : String) : void
+  + validateTask(taskId : String) : void
+  + assignTaskToSprint(taskId : String, sprintId : String) : void
+  + changeTaskStatus(taskId : String, newStatus : TaskStatus) : void
+  + setConsumedTime(taskId : String, consumedTime : Duration) : void
+  + addComment(taskId : String, comment : TaskComment) : void
+  + consultComments(taskId : String) : List<TaskComment>
+  + attachFile(taskId : String, attachment : TaskAttachment) : void
+  + consultAttachments(taskId : String) : List<TaskAttachment>
+  + consultTaskList() : List<Task>
+  + consultPendingClientTasks(clientEmail : String) : List<Task>
+  + consultClientTasks(clientEmail : String) : List<Task>
+}
+
+class ProjectNotificationService {
+  + notifyMemberAssigned(memberEmail : String, project : Project) : void
+  + notifyClientAssigned(clientEmail : String, project : Project) : void
+  + notifyStatusChanged(clientEmail : String, project : Project) : void
+}
+
+class TaskNotificationService {
+  + notifyTaskStatusChanged(managerEmail : String, task : Task) : void
+  + notifyCommentCreated(recipientEmails : List<String>, task : Task, comment : TaskComment) : void
+}
+
+class UserRepository {
+  + existsByEmail(email : String) : Boolean
+  + save(user : User) : void
+  + findByEmail(email : String) : User
+  + findAll() : List<User>
+  + updateRole(email : String, role : Role) : void
+  + update(user : User) : void
+  + delete(email : String) : void
+}
+
+class ProjectRepository {
+  + save(project : Project) : void
+  + update(project : Project) : void
+  + findById(projectId : String) : Project
+  + findByUserEmail(email : String) : List<Project>
+  + findBacklogByProjectId(projectId : String) : ProductBacklog
+  + findCurrentSprintByProjectId(projectId : String) : Sprint
+  + findMembersByProjectId(projectId : String) : List<User>
+  + findSprintsByProjectId(projectId : String) : List<Sprint>
+}
+
+class TaskCategoryRepository {
+  + existsByTitle(title : String) : Boolean
+  + save(category : TaskCategory) : void
+  + update(category : TaskCategory) : void
+  + findById(categoryId : String) : TaskCategory
+  + findAll() : List<TaskCategory>
+  + delete(categoryId : String) : void
+}
+
+class TaskPriorityRepository {
+  + existsByTitle(title : String) : Boolean
+  + save(priority : TaskPriority) : void
+  + update(priority : TaskPriority) : void
+  + findById(priorityId : String) : TaskPriority
+  + findAll() : List<TaskPriority>
+  + delete(priorityId : String) : void
+}
+
+class TaskRepository {
+  + save(task : Task) : void
+  + update(task : Task) : void
+  + findById(taskId : String) : Task
+  + findAll() : List<Task>
+  + findPendingByClientEmail(email : String) : List<Task>
+  + findByClientEmail(email : String) : List<Task>
+  + saveComment(taskId : String, comment : TaskComment) : void
+  + findCommentsByTaskId(taskId : String) : List<TaskComment>
+  + saveAttachment(taskId : String, attachment : TaskAttachment) : void
+  + findAttachmentsByTaskId(taskId : String) : List<TaskAttachment>
+}
+
+class ApplicationDatabase {
+}
+
+class SecurityConfiguration <<Spring Security>> {
+  + configureKeycloakSecurity() : void
+  + secureEndpoints() : void
+}
+
+class KeycloakServer {
+  + authenticate(email : String, password : String) : Boolean
+  + issueToken(user : User) : AccessToken
+  + revokeToken(token : AccessToken) : void
+  + displaySignInForm() : void
+  + displayError(message : String) : void
+  + sendPasswordRecoveryEmail(email : String) : void
+  + sendAccountCreatedNotification(email : String) : void
+  + createUser(user : User) : void
+  + assignRole(email : String, role : Role) : void
+  + updateRole(email : String, role : Role) : void
+  + deleteUser(email : String) : void
+  + updatePassword(email : String, newPassword : String) : void
+}
+
+class AuthenticationFlow {
+  + execute(email : String, password : String) : Boolean
+}
+
+class PasswordRecoveryFlow {
+  + execute(email : String) : void
+}
+
+class SignInFormTheme {
+  - themeName : String
+}
+
+class EmailSettings {
+  - apiKey : String
+  - password : String
+}
+
+class SendGridSMTP {
+  + sendEmail(recipient : String, content : String) : void
+}
+
+User "1" --> "1" Role
+User "1" --> "0..*" UserSession : has
+UserSession "1" *-- "0..1" AccessToken
+AccessToken "0..*" --> "1" User : issued to
+
+Project "1" --> "1" ProjectStatus
+Project "0..*" --> "1" User : managed by (project manager)
+Project "0..*" --> "1" User : client representative
+Project "0..*" --> "0..*" User : members
+Project "1" *-- "1" ProductBacklog
+Project "1" *-- "0..*" Sprint
+Project "1" *-- "0..*" Task
+
+Task "0..*" --> "1" TaskCategory : issue type
+Task "0..*" --> "1" TaskPriority : issue priority
+Task "0..*" --> "0..1" User : assigned to (member)
+Task "0..*" --> "1" User : created by
+Task "0..*" --> "0..1" Sprint : belongs to
+Task "1" --> "1" TaskStatus
+Task "1" *-- "0..*" TaskComment
+Task "1" *-- "0..*" TaskAttachment
+TaskComment "0..*" --> "1" User : written by
+TaskAttachment "1" --> "1" AttachmentType
+
+FrontEndApplication ..> KeycloakServer : redirects to / logs out via
+FrontEndApplication --> UserSession : stores
+FrontEndApplication ..> BackEndApplication : requests with token
+FrontEndApplication *-- UsersScreen
+FrontEndApplication *-- ProfileScreen
+FrontEndApplication *-- ProjectsScreen
+FrontEndApplication *-- TaskCategoriesScreen
+FrontEndApplication *-- TaskPrioritiesScreen
+FrontEndApplication *-- TasksScreen
+UsersScreen ..> UserManagementController : requests
+ProfileScreen ..> UserManagementController : requests
+ProjectsScreen ..> ProjectManagementController : requests
+TaskCategoriesScreen ..> TaskCategoryController : requests
+TaskPrioritiesScreen ..> TaskPriorityController : requests
+TasksScreen ..> TaskController : requests
+TasksScreen ..> ProjectManagementController : requests projects, members and sprints
+TasksScreen ..> TaskCategoryController : requests categories
+TasksScreen ..> TaskPriorityController : requests priorities
+
+BackEndApplication ..> KeycloakServer : verifies token with
+BackEndApplication --> SecurityConfiguration : secured by
+BackEndApplication *-- UserManagementController
+BackEndApplication *-- ProjectManagementController
+BackEndApplication *-- TaskCategoryController
+BackEndApplication *-- TaskPriorityController
+BackEndApplication *-- TaskController
+BackEndApplication *-- ProjectNotificationService
+BackEndApplication *-- TaskNotificationService
+SecurityConfiguration ..> KeycloakServer : integrates
+
+UserManagementController --> UserRepository : uses
+UserManagementController ..> KeycloakServer : creates / updates / deletes users via
+ProjectManagementController --> ProjectRepository : uses
+ProjectManagementController --> UserRepository : uses
+ProjectManagementController ..> ProjectNotificationService : notifies via
+TaskCategoryController --> TaskCategoryRepository : uses
+TaskPriorityController --> TaskPriorityRepository : uses
+TaskController --> TaskRepository : uses
+TaskController --> ProjectRepository : uses
+TaskController --> UserRepository : uses
+TaskController --> TaskCategoryRepository : uses
+TaskController --> TaskPriorityRepository : uses
+TaskController ..> TaskNotificationService : notifies via
+ProjectNotificationService ..> SendGridSMTP : sends emails via
+TaskNotificationService ..> SendGridSMTP : sends emails via
+UserRepository ..> ApplicationDatabase : persists in
+ProjectRepository ..> ApplicationDatabase : persists in
+TaskCategoryRepository ..> ApplicationDatabase : persists in
+TaskPriorityRepository ..> ApplicationDatabase : persists in
+TaskRepository ..> ApplicationDatabase : persists in
+UserRepository "1" --> "0..*" User : manages
+ProjectRepository "1" --> "0..*" Project : manages
+TaskCategoryRepository "1" --> "0..*" TaskCategory : manages
+TaskPriorityRepository "1" --> "0..*" TaskPriority : manages
+TaskRepository "1" --> "0..*" Task : manages
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- EmailSettings
+KeycloakServer ..> AccessToken : issues / revokes
+KeycloakServer ..> SendGridSMTP : sends emails via
+EmailSettings ..> SendGridSMTP : configures
+
+@enduml
+
+PREVIOUS SEQUENCE DIAGRAM
+================================
+@startuml Sprint5_CreateTask_SequenceDiagram
+title Create Task Use Case
+autonumber
+
+actor "Project Manager" as PM
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Application Database" as DB
+
+note over PM, FE : Precondition: the project manager is authenticated\nand a new task is to be created
+
+PM -> FE : click task menu element
+FE -> BE : consultTaskList(token)
+BE -> BE : validate token
+BE -> DB : find all tasks
+DB --> BE : tasks list
+BE --> FE : tasks list
+FE --> PM : display tasks list screen
+
+PM -> FE : click add a new task tab menu
+FE -> BE : consultAssignedProjects(email, token)
+BE -> BE : validate token
+BE -> DB : find projects of the project manager
+DB --> BE : projects list
+BE --> FE : projects list
+FE -> BE : consultCategoryList(token)
+BE -> DB : find all task categories
+DB --> BE : categories list
+BE --> FE : categories list
+FE -> BE : consultPriorityList(token)
+BE -> DB : find all task priorities
+DB --> BE : priorities list
+BE --> FE : priorities list
+FE --> PM : display add task tab\n(projects, issue types and priorities drop-down lists)
+
+PM -> FE : choose the project from the drop-down list
+FE -> BE : consultProjectMembers(projectId, token)
+BE -> DB : find members of the project
+DB --> BE : project members list
+BE --> FE : project members list
+FE -> BE : consultProjectSprints(projectId, token)
+BE -> DB : find sprints of the project
+DB --> BE : project sprints list
+BE --> FE : project sprints list
+FE --> PM : display project members and sprints drop-down lists
+
+PM -> FE : choose the issue type (task category)
+PM -> FE : choose the issue priority
+PM -> FE : enter the task description
+PM -> FE : assign the task to a project member from the drop-down list
+opt the project manager assigns the task to a sprint
+  PM -> FE : choose a sprint from the drop-down list
+end
+PM -> FE : set the estimated time of the task
+PM -> FE : click create a new task button
+
+FE -> BE : createTask(task, projectId, categoryId, priorityId, memberEmail, sprintId, token)
+BE -> BE : validate token
+BE -> DB : save new task
+DB --> BE : task saved
+BE --> FE : task created
+FE --> PM : display confirmation message\n(task successfully created)
+
+note over PM, FE : Post-condition: the task list is updated
+
+@enduml
+NEW REQUIREMENTS 
+==============================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Six - Sprint Management
+
+Sprint Description:
+This sprint covers the implementation and analysis of the sprint management module. The module provides project managers, project members, and clients with sprint information and supports monitoring sprint progress and status.
+
+Sprint Six Backlog
+
+ID 8.1
+User story:
+As a project manager, I want to create a new sprint.
+
+Task:
+- Implement sprint creation.
+
+ID 8.2
+User story:
+As a project member, I want to consult the sprint information.
+
+Task:
+- Consult selected sprint information.
+
+ID 8.3
+User story:
+As a project member, I want to consult the latest sprint statistics.
+
+Task:
+- Get selected sprint statistics.
+
+ID 8.4
+User story:
+As a project member, I want to consult the sprint backlog.
+
+Task:
+- Consult sprint backlog.
+
+ID 8.5
+User story:
+As a project member, I want to consult my assigned tasks for the sprint.
+
+Task:
+- Add my assigned sprint task section.
+
+ID 8.6
+User story:
+As a project member, I want to consult the previous, planned, and current sprint by project.
+
+Tasks:
+- Implement an automatic job to change the sprint status.
+- Add previous sprint screen.
+- Add current sprint screen.
+- Add planned sprint screen.
+
+Textual Description of the Add Sprint Use Case
+
+Use Case Name:
+Add Sprint
+
+Actor:
+Project Manager
+
+Goal:
+Create a new sprint.
+
+Precondition:
+A new sprint is to be created.
+
+Post-condition:
+The project-associated sprint has been updated.
+
+Nominal Scenario:
+1. The Project Manager clicks the sprint menu element.
+2. The Project Manager clicks the create new sprint button.
+3. The Project Manager chooses the project to which the new sprint will be added.
+4. The Project Manager chooses the sprint type.
+5. The Project Manager enters the title of the sprint.
+6. The Project Manager sets the start and end dates of the sprint. A project cannot have multiple sprints at the same time.
+7. The Project Manager may choose the task list associated with the new sprint.
+8. The Project Manager clicks the create new sprint button.
+9. A confirmation message appears indicating that the sprint has been created.

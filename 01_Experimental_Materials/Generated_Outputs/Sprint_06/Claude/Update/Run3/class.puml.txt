@@ -1,0 +1,763 @@
+@startuml
+title Sprint 6 - Sprint Management : Class Diagram
+
+skinparam classAttributeIconSize 0
+scale max 4096 width
+
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - password : String
+  - telephone : String
+  - address : String
+  + login() : void
+  + logout() : void
+  + recoverPassword() : void
+  + consultProfile() : UserInformation
+  + modifyProfile(info : UserInformation) : void
+  + modifyPassword(newPassword : String) : void
+  + addComment(taskId : String, content : String) : void
+  + consultComments(taskId : String) : List
+  + attachFile(taskId : String, file : AttachmentInformation) : void
+  + consultAttachments(taskId : String) : List
+}
+
+class Administrator {
+  + addUser(info : UserInformation, role : Role) : void
+  + modifyUserRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + consultUser(userId : String) : UserInformation
+  + consultUserList() : List
+  + createProject(info : ProjectInformation, managerId : String) : void
+  + modifyProject(projectId : String, info : ProjectInformation) : void
+  + addCategory(info : CategoryInformation) : void
+  + modifyCategory(categoryId : String, info : CategoryInformation) : void
+  + deleteCategory(categoryId : String) : void
+  + consultCategoryList() : List
+  + addPriority(info : PriorityInformation) : void
+  + modifyPriority(priorityId : String, info : PriorityInformation) : void
+  + deletePriority(priorityId : String) : void
+  + consultPriorityList() : List
+}
+
+class ProjectManager {
+  + assignMembers(projectId : String, memberIds : List) : void
+  + changeProjectStatus(projectId : String, status : ProjectStatus) : void
+  + assignClientRepresentative(projectId : String, clientId : String) : void
+  + consultProjectList() : List
+  + consultProject(projectId : String) : ProjectInformation
+  + consultProjectBacklog(projectId : String) : ProjectBacklog
+  + consultCurrentSprint(projectId : String) : Sprint
+  + createTask(info : TaskInformation) : void
+  + assignTaskToMember(taskId : String, memberId : String) : void
+  + approveClientTask(taskId : String) : void
+  + validateTask(taskId : String) : void
+  + assignTaskToSprint(taskId : String, sprintId : String) : void
+  + consultTaskList() : List
+  + createSprint(info : Sprint, taskIds : List) : void
+  + consultSprintList() : List
+}
+
+class ProjectMember {
+  + consultProjectList() : List
+  + consultProject(projectId : String) : ProjectInformation
+  + consultProjectBacklog(projectId : String) : ProjectBacklog
+  + consultCurrentSprint(projectId : String) : Sprint
+  + changeTaskStatus(taskId : String, status : TaskStatus) : void
+  + setConsumedTime(taskId : String, duration : String) : void
+  + consultConsumedTime(taskId : String) : String
+  + consultSprintInformation(sprintId : String) : Sprint
+  + consultSprintStatistics(sprintId : String) : SprintStatistics
+  + consultSprintBacklog(sprintId : String) : List
+  + consultMySprintTasks(sprintId : String) : List
+  + consultSprintsByStatus(projectId : String, status : SprintStatus) : List
+}
+
+class Client {
+  + createTask(info : TaskInformation) : void
+  + consultPendingTasks() : List
+  + consultProjectTasks() : List
+}
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+User "1" --> "1" Role : has
+
+class UserInformation {
+  - userId : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+}
+
+enum TaskStatus {
+  PENDING_APPROVAL
+  TO_DO
+  IN_PROGRESS
+  DONE
+  VALIDATED
+}
+
+enum SprintStatus {
+  PREVIOUS
+  CURRENT
+  PLANNED
+}
+
+enum FileType {
+  IMAGE
+  WORD
+  EXCEL
+  PDF
+}
+
+class ProjectInformation {
+  - projectId : String
+  - name : String
+  - description : String
+  - startDate : Date
+  - endDate : Date
+  - status : ProjectStatus
+  - projectManagerId : String
+  - clientRepresentativeId : String
+  - memberIds : List
+}
+
+class ProjectBacklog {
+  - backlogId : String
+}
+
+class BacklogItem {
+  - itemId : String
+  - title : String
+  - description : String
+}
+
+class Sprint {
+  - sprintId : String
+  - projectId : String
+  - title : String
+  - typeId : String
+  - startDate : Date
+  - endDate : Date
+  - status : SprintStatus
+}
+
+class SprintTypeInformation {
+  - typeId : String
+  - title : String
+}
+
+class SprintStatistics {
+  - sprintId : String
+  - totalTasks : int
+  - completedTasks : int
+  - estimatedTime : String
+  - consumedTime : String
+}
+
+class CategoryInformation {
+  - categoryId : String
+  - title : String
+}
+
+class PriorityInformation {
+  - priorityId : String
+  - title : String
+}
+
+class TaskInformation {
+  - taskId : String
+  - projectId : String
+  - categoryId : String
+  - priorityId : String
+  - description : String
+  - assigneeId : String
+  - sprintId : String
+  - estimatedTime : String
+  - consumedTime : String
+  - status : TaskStatus
+  - creatorId : String
+}
+
+class CommentInformation {
+  - commentId : String
+  - taskId : String
+  - authorId : String
+  - content : String
+  - creationDate : Date
+}
+
+class AttachmentInformation {
+  - attachmentId : String
+  - taskId : String
+  - fileName : String
+  - fileType : FileType
+  - uploaderId : String
+}
+
+ProjectInformation "1" --> "1" ProjectStatus : has
+ProjectInformation "1" *-- "1" ProjectBacklog : has
+ProjectBacklog "1" *-- "0..*" BacklogItem : contains
+ProjectInformation "1" *-- "0..*" Sprint : has
+ProjectInformation "1" --> "1" ProjectManager : managed by
+ProjectInformation "1" --> "0..1" Client : client representative
+ProjectInformation "1" --> "0..*" ProjectMember : members
+ProjectInformation "1" o-- "0..*" TaskInformation : has tasks
+Sprint "1" --> "1" SprintStatus : has
+Sprint "0..*" --> "1" SprintTypeInformation : typed by
+Sprint "1" ..> "0..*" TaskInformation : sprint backlog
+Sprint "1" ..> "1" SprintStatistics : summarized by
+TaskInformation "1" --> "1" TaskStatus : has
+TaskInformation "0..*" --> "1" CategoryInformation : categorized by
+TaskInformation "0..*" --> "1" PriorityInformation : prioritized by
+TaskInformation "0..*" --> "0..1" ProjectMember : assigned to
+TaskInformation "0..*" --> "0..1" Sprint : planned in
+TaskInformation "1" *-- "0..*" CommentInformation : has
+TaskInformation "1" *-- "0..*" AttachmentInformation : has
+AttachmentInformation "1" --> "1" FileType : has
+
+class FrontEndApplication {
+  + showLoginButton() : void
+  + redirectToKeycloak() : void
+  + showLogoutMenu() : void
+  + redirectToHomePage() : void
+  + displayError(message : String) : void
+  + showApplicationMenu() : void
+  + showHomeScreen() : void
+}
+
+class UsersScreen {
+  + showUserList(users : List) : void
+  + showAddUserTab() : void
+  + showUserDetails(info : UserInformation) : void
+  + submitNewUser(info : UserInformation, role : Role) : void
+  + selectRole(role : Role) : void
+  + confirmDeleteUser(userId : String) : void
+}
+
+class ProfileScreen {
+  + showProfile(info : UserInformation) : void
+  + submitProfileChanges(info : UserInformation) : void
+  + submitPasswordChange(newPassword : String) : void
+}
+
+class ProjectsScreen {
+  + showProjectList(projects : List) : void
+  + selectProject(projectId : String) : void
+  + showProjectInformation(info : ProjectInformation) : void
+  + showCreateProjectForm() : void
+  + submitNewProject(info : ProjectInformation, managerId : String) : void
+  + submitProjectChanges(projectId : String, info : ProjectInformation) : void
+  + submitMembers(projectId : String, memberIds : List) : void
+  + submitStatusChange(projectId : String, status : ProjectStatus) : void
+  + submitClientRepresentative(projectId : String, clientId : String) : void
+  + showProjectBacklog(backlog : ProjectBacklog) : void
+  + showCurrentSprint(sprint : Sprint) : void
+}
+
+class CategoriesScreen {
+  + showCategoryList(categories : List) : void
+  + showAddCategoryTab() : void
+  + submitNewCategory(info : CategoryInformation) : void
+  + showCategoryDetails(info : CategoryInformation) : void
+  + submitCategoryChanges(categoryId : String, info : CategoryInformation) : void
+  + confirmDeleteCategory(categoryId : String) : void
+  + showConfirmationMessage(message : String) : void
+}
+
+class PrioritiesScreen {
+  + showPriorityList(priorities : List) : void
+  + showAddPriorityTab() : void
+  + submitNewPriority(info : PriorityInformation) : void
+  + showPriorityDetails(info : PriorityInformation) : void
+  + submitPriorityChanges(priorityId : String, info : PriorityInformation) : void
+  + confirmDeletePriority(priorityId : String) : void
+  + showConfirmationMessage(message : String) : void
+}
+
+class TasksScreen {
+  + showTaskList(tasks : List) : void
+  + showAddTaskTab(projects : List, categories : List, priorities : List) : void
+  + selectProject(projectId : String) : void
+  + showProjectMembersAndSprints(members : List, sprints : List) : void
+  + submitNewTask(info : TaskInformation) : void
+  + showTaskDetails(info : TaskInformation) : void
+  + submitAssignment(taskId : String, memberId : String) : void
+  + submitSprintAssignment(taskId : String, sprintId : String) : void
+  + confirmApproveTask(taskId : String) : void
+  + confirmValidateTask(taskId : String) : void
+  + submitStatusChange(taskId : String, status : TaskStatus) : void
+  + submitConsumedTime(taskId : String, duration : String) : void
+  + showConsumedTime(duration : String) : void
+  + submitComment(taskId : String, content : String) : void
+  + showComments(comments : List) : void
+  + uploadFile(taskId : String, file : AttachmentInformation) : void
+  + showAttachments(files : List) : void
+  + showConfirmationMessage(message : String) : void
+}
+
+class ClientTasksScreen {
+  + showCreateTaskForm() : void
+  + submitNewTask(info : TaskInformation) : void
+  + showPendingTaskList(tasks : List) : void
+  + showProjectTaskList(tasks : List) : void
+}
+
+class SprintsScreen {
+  + showSprintList(sprints : List) : void
+  + showCreateSprintForm(projects : List, sprintTypes : List) : void
+  + selectProject(projectId : String) : void
+  + showProjectTasks(tasks : List) : void
+  + submitNewSprint(info : Sprint, taskIds : List) : void
+  + selectSprint(sprintId : String) : void
+  + showSprintInformation(info : Sprint) : void
+  + showSprintStatistics(statistics : SprintStatistics) : void
+  + showSprintBacklog(tasks : List) : void
+  + showMyAssignedTasks(tasks : List) : void
+  + showPreviousSprints(sprints : List) : void
+  + showCurrentSprint(sprint : Sprint) : void
+  + showPlannedSprints(sprints : List) : void
+  + showConfirmationMessage(message : String) : void
+}
+
+class BackEndApplication {
+  + protectPrivateInformation() : void
+  + validateToken(token : AccessToken) : boolean
+}
+
+class SpringSecurityConfig {
+  + configureSecurity() : void
+}
+
+class UserManagementController {
+  + addUser(info : UserInformation, role : Role) : void
+  + modifyUserRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + getUser(userId : String) : UserInformation
+  + getUserList() : List
+}
+
+class ProfileController {
+  + getProfile() : UserInformation
+  + updateProfile(info : UserInformation) : void
+  + updatePassword(newPassword : String) : void
+}
+
+class ProjectController {
+  + createProject(info : ProjectInformation, managerId : String) : void
+  + updateProject(projectId : String, info : ProjectInformation) : void
+  + assignMembers(projectId : String, memberIds : List) : void
+  + updateStatus(projectId : String, status : ProjectStatus) : void
+  + assignClientRepresentative(projectId : String, clientId : String) : void
+  + getProjectList() : List
+  + getProject(projectId : String) : ProjectInformation
+  + getProjectBacklog(projectId : String) : ProjectBacklog
+  + getCurrentSprint(projectId : String) : Sprint
+  + getProjectMembers(projectId : String) : List
+  + getProjectSprints(projectId : String) : List
+}
+
+class CategoryController {
+  + addCategory(info : CategoryInformation) : void
+  + updateCategory(categoryId : String, info : CategoryInformation) : void
+  + deleteCategory(categoryId : String) : void
+  + getCategoryList() : List
+}
+
+class PriorityController {
+  + addPriority(info : PriorityInformation) : void
+  + updatePriority(priorityId : String, info : PriorityInformation) : void
+  + deletePriority(priorityId : String) : void
+  + getPriorityList() : List
+}
+
+class TaskController {
+  + createTask(info : TaskInformation) : void
+  + assignTask(taskId : String, memberId : String) : void
+  + approveTask(taskId : String) : void
+  + validateTask(taskId : String) : void
+  + assignTaskToSprint(taskId : String, sprintId : String) : void
+  + updateStatus(taskId : String, status : TaskStatus) : void
+  + updateConsumedTime(taskId : String, duration : String) : void
+  + addComment(taskId : String, content : String) : void
+  + getComments(taskId : String) : List
+  + uploadAttachment(taskId : String, file : AttachmentInformation) : void
+  + getAttachments(taskId : String) : List
+  + getTaskList() : List
+  + getPendingTasks() : List
+  + getClientProjectTasks() : List
+  + getTask(taskId : String) : TaskInformation
+  + getProjectTasks(projectId : String) : List
+}
+
+class SprintController {
+  + createSprint(info : Sprint, taskIds : List) : void
+  + getSprintList() : List
+  + getSprintTypes() : List
+  + getSprint(sprintId : String) : Sprint
+  + getSprintStatistics(sprintId : String) : SprintStatistics
+  + getSprintBacklog(sprintId : String) : List
+  + getMyAssignedTasks(sprintId : String) : List
+  + getSprintsByStatus(projectId : String, status : SprintStatus) : List
+}
+
+class UserService {
+  + createUser(info : UserInformation, role : Role) : void
+  + changeRole(userId : String, role : Role) : void
+  + removeUser(userId : String) : void
+  + findUser(userId : String) : UserInformation
+  + findAllUsers() : List
+  + isEmailUsed(email : String) : boolean
+}
+
+class ProjectService {
+  + createProject(info : ProjectInformation, managerId : String) : void
+  + modifyProject(projectId : String, info : ProjectInformation) : void
+  + assignMembers(projectId : String, memberIds : List) : void
+  + changeStatus(projectId : String, status : ProjectStatus) : void
+  + assignClientRepresentative(projectId : String, clientId : String) : void
+  + findProjectsOfUser(userId : String) : List
+  + findProject(projectId : String) : ProjectInformation
+  + isUserAssignedToProject(userId : String, projectId : String) : boolean
+  + findBacklog(projectId : String) : ProjectBacklog
+  + findCurrentSprint(projectId : String) : Sprint
+  + findMembers(projectId : String) : List
+  + findSprints(projectId : String) : List
+  + isSprintInProject(sprintId : String, projectId : String) : boolean
+}
+
+class CategoryService {
+  + createCategory(info : CategoryInformation) : void
+  + modifyCategory(categoryId : String, info : CategoryInformation) : void
+  + removeCategory(categoryId : String) : void
+  + findAllCategories() : List
+  + isCategoryTitleUsed(title : String) : boolean
+}
+
+class PriorityService {
+  + createPriority(info : PriorityInformation) : void
+  + modifyPriority(priorityId : String, info : PriorityInformation) : void
+  + removePriority(priorityId : String) : void
+  + findAllPriorities() : List
+  + isPriorityTitleUsed(title : String) : boolean
+}
+
+class TaskService {
+  + createTask(info : TaskInformation) : void
+  + assignTask(taskId : String, memberId : String) : void
+  + approveClientTask(taskId : String) : void
+  + validateTask(taskId : String) : void
+  + assignToSprint(taskId : String, sprintId : String) : void
+  + changeStatus(taskId : String, status : TaskStatus) : void
+  + setConsumedTime(taskId : String, duration : String) : void
+  + transformDuration(duration : String) : String
+  + addComment(taskId : String, content : String) : void
+  + findComments(taskId : String) : List
+  + addAttachment(taskId : String, file : AttachmentInformation) : void
+  + findAttachments(taskId : String) : List
+  + findTasks() : List
+  + findPendingTasksOfClient(clientId : String) : List
+  + findTasksOfClientProjects(clientId : String) : List
+  + findTask(taskId : String) : TaskInformation
+  + findTasksOfProject(projectId : String) : List
+}
+
+class SprintService {
+  + createSprint(info : Sprint, taskIds : List) : void
+  + hasOverlappingSprint(projectId : String, startDate : Date, endDate : Date) : boolean
+  + findSprintList(userId : String) : List
+  + findSprintTypes() : List
+  + findSprint(sprintId : String) : Sprint
+  + computeStatistics(sprintId : String) : SprintStatistics
+  + findSprintBacklog(sprintId : String) : List
+  + findMemberTasksInSprint(sprintId : String, memberId : String) : List
+  + findSprintsByStatus(projectId : String, status : SprintStatus) : List
+  + updateSprintStatuses() : void
+}
+
+class NotificationService {
+  + notifyMemberAssigned(email : String, projectName : String) : void
+  + notifyClientAssigned(email : String, projectName : String) : void
+  + notifyStatusChanged(email : String, projectName : String, status : ProjectStatus) : void
+  + notifyTaskStatusChanged(email : String, taskId : String, status : TaskStatus) : void
+  + notifyCommentCreated(email : String, taskId : String) : void
+}
+
+class SprintStatusJob {
+  + run() : void
+}
+
+class UserRepository {
+  + save(info : UserInformation) : void
+  + update(info : UserInformation) : void
+  + delete(userId : String) : void
+  + findById(userId : String) : UserInformation
+  + findAll() : List
+}
+
+class ProjectRepository {
+  + save(info : ProjectInformation) : void
+  + update(info : ProjectInformation) : void
+  + findById(projectId : String) : ProjectInformation
+  + findByUserId(userId : String) : List
+  + findBacklogByProjectId(projectId : String) : ProjectBacklog
+  + findCurrentSprintByProjectId(projectId : String) : Sprint
+  + findSprintsByProjectId(projectId : String) : List
+}
+
+class CategoryRepository {
+  + save(info : CategoryInformation) : void
+  + update(info : CategoryInformation) : void
+  + delete(categoryId : String) : void
+  + findAll() : List
+  + existsByTitle(title : String) : boolean
+}
+
+class PriorityRepository {
+  + save(info : PriorityInformation) : void
+  + update(info : PriorityInformation) : void
+  + delete(priorityId : String) : void
+  + findAll() : List
+  + existsByTitle(title : String) : boolean
+}
+
+class TaskRepository {
+  + save(info : TaskInformation) : void
+  + update(info : TaskInformation) : void
+  + findById(taskId : String) : TaskInformation
+  + findAll() : List
+  + findPendingByClientId(clientId : String) : List
+  + findByClientProjects(clientId : String) : List
+  + saveComment(comment : CommentInformation) : void
+  + findCommentsByTaskId(taskId : String) : List
+  + saveAttachment(file : AttachmentInformation) : void
+  + findAttachmentsByTaskId(taskId : String) : List
+  + findByProjectId(projectId : String) : List
+}
+
+class SprintRepository {
+  + save(sprint : Sprint) : void
+  + update(sprint : Sprint) : void
+  + findById(sprintId : String) : Sprint
+  + findByUserId(userId : String) : List
+  + findByProjectIdAndStatus(projectId : String, status : SprintStatus) : List
+  + existsOverlapping(projectId : String, startDate : Date, endDate : Date) : boolean
+  + findAllTypes() : List
+  + findTasksBySprintId(sprintId : String) : List
+  + findTasksBySprintIdAndAssignee(sprintId : String, memberId : String) : List
+  + findAll() : List
+}
+
+class ApplicationDatabase
+
+class KeycloakServer {
+  + authenticate(email : String, password : String) : AuthenticationResult
+  + issueToken(user : User) : AccessToken
+  + revokeToken(token : AccessToken) : void
+  + sendAccountCreatedNotification(email : String) : void
+  + triggerPasswordRecovery(email : String) : void
+  + createUser(info : UserInformation) : String
+  + emailExists(email : String) : boolean
+  + assignRole(userId : String, role : Role) : void
+  + updateRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + updateUserPassword(userId : String, newPassword : String) : void
+}
+
+class AuthenticationFlow {
+  + execute(email : String, password : String) : AuthenticationResult
+}
+
+class PasswordRecoveryFlow {
+  + execute(email : String) : void
+}
+
+class SignInFormTheme
+
+class KeycloakEmailSettings {
+  - apiKey : String
+  - password : String
+}
+
+class SendGridSMTP {
+  + sendEmail(to : String, content : String) : void
+}
+
+class AccessToken {
+  - value : String
+}
+
+class UserSession {
+  - userInformation : String
+  + saveToken(token : AccessToken) : void
+  + clear() : void
+}
+
+class AuthenticationResult {
+  - success : boolean
+  - errorMessage : String
+}
+
+User "1" --> "1" FrontEndApplication : uses
+FrontEndApplication --> KeycloakServer : redirects to login / logout
+FrontEndApplication --> BackEndApplication : sends requests with token
+BackEndApplication --> SpringSecurityConfig : secured by
+BackEndApplication --> KeycloakServer : verifies token
+SpringSecurityConfig ..> KeycloakServer : integrates
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- KeycloakEmailSettings
+KeycloakServer ..> AccessToken : issues / revokes
+KeycloakServer ..> AuthenticationResult : returns
+AuthenticationFlow ..> AuthenticationResult : produces
+
+KeycloakEmailSettings --> SendGridSMTP : configured with API key
+KeycloakServer --> SendGridSMTP : sends emails via
+
+User "1" --> "0..1" UserSession : has
+UserSession "1" --> "0..1" AccessToken : stores
+FrontEndApplication --> UserSession : reads / saves
+
+FrontEndApplication *-- UsersScreen
+FrontEndApplication *-- ProfileScreen
+Administrator "1" --> "1" UsersScreen : manages users through
+User "1" --> "1" ProfileScreen : manages own profile through
+
+UsersScreen --> UserManagementController : sends requests with token
+ProfileScreen --> ProfileController : sends requests with token
+BackEndApplication *-- UserManagementController
+BackEndApplication *-- ProfileController
+
+UserManagementController --> UserService : uses
+ProfileController --> UserService : uses
+UserService --> UserRepository : persists via
+UserService --> KeycloakServer : creates / updates / deletes accounts
+UserRepository --> ApplicationDatabase : reads / writes
+UserRepository ..> UserInformation : stores
+UserService ..> UserInformation : handles
+UsersScreen ..> UserInformation : displays
+ProfileScreen ..> UserInformation : displays
+ApplicationDatabase "1" o-- "0..*" UserInformation : contains
+
+FrontEndApplication *-- ProjectsScreen
+Administrator "1" --> "1" ProjectsScreen : creates / modifies projects through
+ProjectManager "1" --> "1" ProjectsScreen : manages and consults projects through
+ProjectMember "1" --> "1" ProjectsScreen : consults projects through
+
+ProjectsScreen --> ProjectController : sends requests with token
+BackEndApplication *-- ProjectController
+ProjectController --> ProjectService : uses
+ProjectService --> ProjectRepository : persists via
+ProjectService --> NotificationService : notifies via
+NotificationService --> SendGridSMTP : sends emails via
+ProjectRepository --> ApplicationDatabase : reads / writes
+ProjectRepository ..> ProjectInformation : stores
+ProjectService ..> ProjectInformation : handles
+ProjectService ..> UserInformation : reads assignee e-mail
+ProjectsScreen ..> ProjectInformation : displays
+ProjectsScreen ..> ProjectBacklog : displays
+ProjectsScreen ..> Sprint : displays
+ApplicationDatabase "1" o-- "0..*" ProjectInformation : contains
+
+FrontEndApplication *-- CategoriesScreen
+Administrator "1" --> "1" CategoriesScreen : manages task categories through
+CategoriesScreen --> CategoryController : sends requests with token
+BackEndApplication *-- CategoryController
+CategoryController --> CategoryService : uses
+CategoryService --> CategoryRepository : persists via
+CategoryRepository --> ApplicationDatabase : reads / writes
+CategoryRepository ..> CategoryInformation : stores
+CategoryService ..> CategoryInformation : handles
+CategoriesScreen ..> CategoryInformation : displays
+ApplicationDatabase "1" o-- "0..*" CategoryInformation : contains
+
+FrontEndApplication *-- PrioritiesScreen
+Administrator "1" --> "1" PrioritiesScreen : manages task priorities through
+PrioritiesScreen --> PriorityController : sends requests with token
+BackEndApplication *-- PriorityController
+PriorityController --> PriorityService : uses
+PriorityService --> PriorityRepository : persists via
+PriorityRepository --> ApplicationDatabase : reads / writes
+PriorityRepository ..> PriorityInformation : stores
+PriorityService ..> PriorityInformation : handles
+PrioritiesScreen ..> PriorityInformation : displays
+ApplicationDatabase "1" o-- "0..*" PriorityInformation : contains
+
+FrontEndApplication *-- TasksScreen
+FrontEndApplication *-- ClientTasksScreen
+ProjectManager "1" --> "1" TasksScreen : creates / assigns / approves / validates tasks through
+ProjectMember "1" --> "1" TasksScreen : updates status and time, comments through
+Client "1" --> "1" ClientTasksScreen : creates and consults tasks through
+Client "1" --> "1" TasksScreen : comments on tasks through
+TasksScreen --> TaskController : sends requests with token
+ClientTasksScreen --> TaskController : sends requests with token
+BackEndApplication *-- TaskController
+TaskController --> TaskService : uses
+TaskController --> ProjectService : reads project members and sprints
+TaskController --> CategoryService : reads task categories
+TaskController --> PriorityService : reads task priorities
+TaskService --> TaskRepository : persists via
+TaskService --> ProjectService : checks assignee and sprint belong to project
+TaskService --> NotificationService : notifies via
+TaskRepository --> ApplicationDatabase : reads / writes
+TaskRepository ..> TaskInformation : stores
+TaskRepository ..> CommentInformation : stores
+TaskRepository ..> AttachmentInformation : stores
+TaskService ..> TaskInformation : handles
+TaskService ..> UserInformation : reads recipient e-mail
+TasksScreen ..> TaskInformation : displays
+TasksScreen ..> CommentInformation : displays
+TasksScreen ..> AttachmentInformation : displays
+ClientTasksScreen ..> TaskInformation : displays
+ApplicationDatabase "1" o-- "0..*" TaskInformation : contains
+
+FrontEndApplication *-- SprintsScreen
+ProjectManager "1" --> "1" SprintsScreen : creates and consults sprints through
+ProjectMember "1" --> "1" SprintsScreen : consults sprints, statistics, backlog and own tasks through
+SprintsScreen --> SprintController : sends requests with token
+SprintsScreen --> TaskController : requests project tasks with token
+BackEndApplication *-- SprintController
+SprintController --> SprintService : uses
+SprintController --> ProjectService : reads user projects
+SprintService --> SprintRepository : persists via
+SprintService --> TaskService : associates selected tasks with the sprint
+SprintService --> ProjectService : checks tasks belong to project
+SprintStatusJob --> SprintService : triggers automatic status change
+BackEndApplication *-- SprintStatusJob
+SprintRepository --> ApplicationDatabase : reads / writes
+SprintRepository ..> Sprint : stores
+SprintRepository ..> SprintTypeInformation : reads
+SprintService ..> Sprint : handles
+SprintService ..> SprintStatistics : computes
+SprintService ..> TaskInformation : reads sprint tasks
+SprintsScreen ..> Sprint : displays
+SprintsScreen ..> SprintStatistics : displays
+SprintsScreen ..> SprintTypeInformation : displays
+SprintsScreen ..> TaskInformation : displays
+ApplicationDatabase "1" o-- "0..*" Sprint : contains
+ApplicationDatabase "1" o-- "0..*" SprintTypeInformation : contains
+
+@enduml

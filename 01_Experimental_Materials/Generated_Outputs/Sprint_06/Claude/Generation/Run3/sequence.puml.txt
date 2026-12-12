@@ -1,0 +1,51 @@
+@startuml Sprint6_AddSprint_Sequence
+title Sprint 6 - Add Sprint : Sequence Diagram
+autonumber
+
+actor "Project Manager" as PM
+participant ":Mobile Application" as UI
+participant ":Sprint Management" as SM
+participant ":Project" as P
+participant ":Sprint" as S
+participant ":Task" as T
+
+PM -> UI : click sprint menu element
+PM -> UI : click create new sprint button
+UI -> SM : getProjects()
+SM --> UI : project list
+UI --> PM : display create sprint form
+
+PM -> UI : choose project
+UI -> SM : getProjectTasks(projectId)
+SM --> UI : project task list
+PM -> UI : choose sprint type
+PM -> UI : enter sprint title
+PM -> UI : set start date and end date
+
+opt choose task list for the sprint
+  PM -> UI : select tasks
+end
+
+PM -> UI : click create new sprint button
+UI -> SM : createSprint(projectId, type, title, startDate, endDate, taskIds)
+
+SM -> P : hasSprintOverlapping(startDate, endDate)
+P --> SM : result
+
+alt no sprint in the same period
+  SM -> S : create(type, title, startDate, endDate)
+  S --> SM : sprint
+  SM -> P : addSprint(sprint)
+  opt tasks selected
+    loop for each selected task
+      SM -> T : assignToSprint(sprint)
+      T --> SM : updated task
+    end
+  end
+  SM --> UI : sprint created
+  UI --> PM : display confirmation message
+else project already has a sprint in the period
+  SM --> UI : sprint creation rejected
+  UI --> PM : display error message
+end
+@enduml

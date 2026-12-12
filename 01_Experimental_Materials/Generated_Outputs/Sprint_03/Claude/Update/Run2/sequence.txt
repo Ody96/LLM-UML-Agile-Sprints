@@ -1,0 +1,39 @@
+@startuml Sprint3_ConsultProjectInformation_SequenceDiagram
+title Consult Project Information Use Case
+autonumber
+
+actor "Project Member" as PM
+participant "Front-end\nApplication" as FE
+participant "Back-end\nApplication" as BE
+participant "Keycloak\nServer" as KC
+database "Application\nDatabase" as DB
+
+note over PM : Precondition: the project member is authenticated\nand assigned to at least one project
+
+PM -> FE : clickProjectsMenu()
+FE -> BE : getProjectList() with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+BE -> DB : find projects of the user
+DB --> BE : projects list
+BE --> FE : projects list
+FE --> PM : display projects list
+
+PM -> FE : selectProject(projectName)
+FE -> BE : getProject(projectName) with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+
+alt Project found (nominal)
+  BE -> DB : find project by name
+  DB --> BE : project information
+  BE --> FE : project information
+  FE --> PM : display selected project information
+else Project not found (alternative)
+  BE -> DB : find project by name
+  DB --> BE : no project found
+  BE --> FE : error: project not found
+  FE --> PM : display error message
+end
+
+@enduml

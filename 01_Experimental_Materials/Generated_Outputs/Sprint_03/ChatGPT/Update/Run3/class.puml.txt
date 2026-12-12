@@ -1,0 +1,177 @@
+@startuml
+title Sprint 3 - Project Management - Class Diagram
+
+class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + updateStatus()
+  + assignMember()
+  + updateMembers()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectBacklog
+
+class Sprint
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displayErrorMessage()
+  + logout()
+  + displayUsersScreen()
+  + displayAddUserTab()
+  + displayUsersList()
+  + displayUserProfile()
+  + displayProjectsList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultProjectsList()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + sendUserInformationAndToken()
+  + recoverPassword()
+  + revokeAccessToken()
+  + configureEmailSettings()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendEmail()
+}
+
+class UserSession {
+  - accessToken
+  + saveAccessToken()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + updateUserInformation()
+  + createProject()
+  + updateProjectInformation()
+  + consultProjectsList()
+  + consultProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users / projects
+ProjectManager --> FrontEndApplication : manages projects
+ProjectMember --> FrontEndApplication : consults projects
+Client --> FrontEndApplication : uses
+
+FrontEndApplication --> BackEndApplication : user/profile/project requests
+FrontEndApplication --> Keycloak : authentication / user management
+
+BackEndApplication --> Keycloak : security integration
+BackEndApplication --> SpringSecurity : security
+BackEndApplication --> ApplicationDatabase : user / project information
+BackEndApplication --> SendGrid : project notifications
+
+SpringSecurity --> Keycloak : uses
+Keycloak --> UserSession : stores token
+Keycloak --> SendGrid : email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive information
+ApplicationDatabase --> Project : stores project information
+
+Administrator --> Project : creates / modifies
+ProjectManager --> Project : manages
+ProjectMember --> Project : assigned to / consults
+Client --> Project : client representative
+Project --> ProjectBacklog : has
+Project --> Sprint : has current sprint
+
+@enduml

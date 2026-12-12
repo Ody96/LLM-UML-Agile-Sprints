@@ -1,0 +1,232 @@
+@startuml
+title Sprint 3 - Project Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + changeStatus()
+  + assignProjectManager()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + assignMembers()
+  + updateMembersList()
+}
+
+class ProjectBacklog
+
+class Sprint {
+  - current
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + showLoginScreen()
+  + submitCredentials()
+  + showHomePage()
+  + showLoginError()
+  + logout()
+  + showUsersScreen()
+  + showAddUserTab()
+  + submitUserInformation()
+  + showUserList()
+  + showEmailAlreadyUsedError()
+  + showProfile()
+  + showProjectCreationScreen()
+  + submitProjectInformation()
+  + showProjectsList()
+  + showProjectInformation()
+  + showProjectBacklog()
+  + showCurrentSprint()
+  + submitProjectMembers()
+  + submitProjectStatus()
+  + submitClientRepresentative()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + processAuthenticatedRequest()
+  + addUserInformation()
+  + modifyUserRole()
+  + deleteUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfileInformation()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultAssignedProjects()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + verifyCredentials(email, password)
+  + generateAccessToken()
+  + returnUserInformation()
+  + recoverPassword()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+  + sendAccountCreationNotification()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + userExists()
+  + addProjectInformation()
+  + updateProjectInformation()
+  + getAssignedProjects()
+  + getProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + getProjectBacklog()
+  + getCurrentSprint()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+  + saveAccessToken()
+  + saveUserInformation()
+  + clear()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGridSMTP {
+  - apiKey
+  - password
+  + sendEmail()
+}
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users/projects through
+ProjectManager --> FrontEndApplication : manages projects through
+ProjectMember --> FrontEndApplication : consults project through
+Client --> FrontEndApplication : uses
+
+FrontEndApplication --> Keycloak : authentication / user management
+FrontEndApplication --> BackEndApplication : accesses
+
+BackEndApplication --> Keycloak : validates authentication\nand manages Keycloak users
+BackEndApplication --> ApplicationDatabase : manages application data
+BackEndApplication --> SpringSecurity : uses
+BackEndApplication --> SendGridSMTP : sends project notifications
+
+SpringSecurity --> Keycloak : integrates with
+
+Keycloak --> UserSession : stores token/user info
+Keycloak --> SendGridSMTP : sends account notification email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive\nuser information
+ApplicationDatabase --> Project : stores project information
+ApplicationDatabase --> ProjectBacklog : stores backlog information
+ApplicationDatabase --> Sprint : stores sprint information
+
+Project --> ProjectManager : assigned manager
+Project --> Client : assigned client representative
+Project --> ProjectMember : assigned members
+Project --> ProjectBacklog : has
+Project --> Sprint : has current sprint
+
+SendGridSMTP --> ProjectMember : project assignment email
+SendGridSMTP --> Client : assignment/status email
+
+@enduml
+
+
+@startuml
+title Sprint 3 - Consult Project Information - Sequence Diagram
+
+actor "Project Member" as ProjectMember
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+ProjectMember -> FrontEnd : Request projects list
+
+FrontEnd -> BackEnd : Request assigned projects
+BackEnd -> Database : Get assigned projects
+Database --> BackEnd : Assigned projects
+BackEnd --> FrontEnd : Assigned projects list
+
+FrontEnd --> ProjectMember : Display projects list
+
+ProjectMember -> FrontEnd : Select project
+FrontEnd -> BackEnd : Request selected project information
+
+BackEnd -> Database : Get project information
+Database --> BackEnd : Project information
+
+BackEnd --> FrontEnd : Selected project information
+FrontEnd --> ProjectMember : Display project information
+
+@enduml

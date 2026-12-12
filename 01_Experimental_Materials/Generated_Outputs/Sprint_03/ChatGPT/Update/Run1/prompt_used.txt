@@ -1,0 +1,292 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model to incorporate the new requirements introduced in Sprint 3 - Project Management.
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only Add User.
+
+Target Sequence Scenario:
+
+Consult Project Information
+
+PREVIOUS CLASS DIAGRAM
+=============================
+@startuml
+title Sprint 2 - User and Profile Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+}
+
+class ProjectManager
+class ProjectMember
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class FrontEndApplication {
+  + loginToProceed()
+  + showLoginScreen()
+  + submitCredentials()
+  + showHomePage()
+  + showLoginError()
+  + logout()
+  + showUsersScreen()
+  + showAddUserTab()
+  + submitUserInformation()
+  + showUserList()
+  + showEmailAlreadyUsedError()
+  + showProfile()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + processAuthenticatedRequest()
+  + addUserInformation()
+  + modifyUserRole()
+  + deleteUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfileInformation()
+  + modifyProfileInformation()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + verifyCredentials(email, password)
+  + generateAccessToken()
+  + returnUserInformation()
+  + recoverPassword()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+  + sendAccountCreationNotification()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + userExists()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+  + saveAccessToken()
+  + saveUserInformation()
+  + clear()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGridSMTP {
+  - apiKey
+  - password
+  + sendEmail()
+}
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users through
+
+FrontEndApplication --> Keycloak : authentication / user management
+FrontEndApplication --> BackEndApplication : accesses
+
+BackEndApplication --> Keycloak : validates authentication\nand manages Keycloak users
+BackEndApplication --> ApplicationDatabase : manages non-sensitive\nuser information
+BackEndApplication --> SpringSecurity : uses
+
+SpringSecurity --> Keycloak : integrates with
+
+Keycloak --> UserSession : stores token/user info
+Keycloak --> SendGridSMTP : sends notification email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive\nuser information
+
+@enduml
+
+PREVIOUS SEQUENCE DIAGRAM
+================================
+@startuml
+title Sprint 2 - Add User - Sequence Diagram
+
+actor Administrator
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+participant "Keycloak" as Keycloak
+participant "SendGrid SMTP" as SendGrid
+
+Administrator -> FrontEnd : Click users menu element
+FrontEnd --> Administrator : Display users screen
+
+Administrator -> FrontEnd : Click add user tab
+FrontEnd --> Administrator : Display add user form
+
+Administrator -> FrontEnd : Enter name, last name,\nemail, telephone and address
+Administrator -> FrontEnd : Assign role
+Administrator -> FrontEnd : Submit user information
+
+FrontEnd -> BackEnd : Add user information and role
+BackEnd -> Database : Check whether user exists
+
+alt Email is not used by another account
+    Database --> BackEnd : User does not exist
+
+    BackEnd -> Keycloak : Create user
+    Keycloak -> Keycloak : Check email availability
+    Keycloak -> Keycloak : Create user account
+
+    BackEnd -> Keycloak : Assign role
+    Keycloak -> Keycloak : Assign selected role
+
+    BackEnd -> Database : Add non-sensitive user information
+    Database --> BackEnd : User information added
+
+    BackEnd -> Keycloak : Send account creation notification
+    Keycloak -> SendGrid : Send email
+    SendGrid --> Keycloak : Email sent
+
+    BackEnd --> FrontEnd : User created successfully
+    FrontEnd -> BackEnd : Request user list
+    BackEnd -> Database : Get user list
+    Database --> BackEnd : User list
+    BackEnd --> FrontEnd : User list
+    FrontEnd --> Administrator : Display users list\nwith new user
+
+else Email is used by another account
+    Database --> BackEnd : User already exists
+    BackEnd --> FrontEnd : Email already used error
+    FrontEnd --> Administrator : Display error message
+end
+
+@enduml
+
+NEW REQUIREMENTS 
+==============================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Three - Project Management
+
+Sprint Description:
+This sprint covers the design and implementation of the project management module. The administrator can create projects and assign a client representative and a project manager. The project manager can consult assigned projects, assign members to projects, change project status, and consult the project backlog and current sprint.
+
+Sprint Three Backlog
+
+ID 4.1
+User story:
+As an administrator, I want to create a new project.
+
+Task:
+- Implement project creation.
+
+ID 4.2
+User story:
+As an administrator, I want to modify the project information.
+
+Task:
+- Update project information.
+
+ID 4.3
+User story:
+As a project manager, I want to assign members to the project.
+
+Task:
+- Assign and update the project members list.
+
+ID 4.4
+User story:
+As a project manager, I want to change the status of the project.
+
+Task:
+- Implement the project status change feature.
+
+ID 4.5
+User story:
+As a project manager, I want to assign a client representative to the project.
+
+Tasks:
+- Assign a client representative.
+- Update the client representative.
+
+ID 4.6
+User story:
+As a project member, I want to consult the project information.
+
+Tasks:
+- Consult the manager's projects list.
+- Consult selected project information.
+
+ID 4.7
+User story:
+As a project member, I want to consult the project backlog.
+
+Task:
+- Consult the project backlog.
+
+ID 4.8
+User story:
+As a project member, I want to consult the current sprint of the project.
+
+Task:
+- Consult the selected project's sprint.
+
+ID 4.9
+User story:
+As a project member, I want to be notified by email when I am assigned to a project.
+
+Task:
+- Implement project-member email notification.
+
+ID 4.10
+User story:
+As a client, I want to be notified by email when I am assigned to a project.
+
+Task:
+- Implement client email notification.
+
+ID 4.11
+User story:
+As a client, I want to be notified by email when the project status changes.
+
+Task:
+- Implement project-status-change email notification.

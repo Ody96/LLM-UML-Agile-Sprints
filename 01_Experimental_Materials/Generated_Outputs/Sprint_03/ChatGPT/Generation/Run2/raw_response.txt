@@ -1,0 +1,186 @@
+@startuml
+title Sprint 3 - Project Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+class Project {
+  - status
+  + updateInformation()
+  + updateStatus()
+}
+
+class ProjectBacklog
+
+class Sprint
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + logout()
+  + displayUserList()
+  + displayUserInformation()
+  + displayProfileInformation()
+  + displayProjectList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfile()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjects()
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + recoverPassword()
+  + logout()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+}
+
+class UserSession {
+  - accessToken
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + retrieveUserInformation()
+  + retrieveUserList()
+  + updateUserInformation()
+  + createProject()
+  + updateProjectInformation()
+  + retrieveProjects()
+  + retrieveProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + retrieveProjectBacklog()
+  + retrieveCurrentSprint()
+}
+
+class EmailService {
+  + sendAccountCreatedNotification()
+  + sendProjectAssignmentNotification()
+  + sendClientAssignmentNotification()
+  + sendProjectStatusChangeNotification()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User "1" -- "0..1" UserSession
+
+Administrator --> FrontEndApplication
+ProjectManager --> FrontEndApplication
+ProjectMember --> FrontEndApplication
+Client --> FrontEndApplication
+
+FrontEndApplication --> BackEndApplication
+FrontEndApplication --> Keycloak : authentication
+
+BackEndApplication --> Keycloak
+BackEndApplication --> ApplicationDatabase
+BackEndApplication --> EmailService
+
+Administrator --> Project : creates / modifies
+ProjectManager "1" <-- "0..*" Project : managed by
+ProjectMember "0..*" -- "0..*" Project : assigned to
+Client "0..1" <-- "0..*" Project : client representative
+
+Project "1" *-- "1" ProjectBacklog
+Project "1" *-- "0..*" Sprint
+Project --> Sprint : current sprint
+
+@enduml
+
+@startuml
+title Sprint 3 - Consult Project Information - Sequence Diagram
+
+actor ProjectMember
+participant FrontEndApplication
+participant BackEndApplication
+database ApplicationDatabase
+
+ProjectMember -> FrontEndApplication : open projects
+FrontEndApplication -> BackEndApplication : consultProjects()
+BackEndApplication -> ApplicationDatabase : retrieveProjects()
+ApplicationDatabase --> BackEndApplication : projects list
+BackEndApplication --> FrontEndApplication : projects list
+FrontEndApplication --> ProjectMember : displayProjectList()
+
+ProjectMember -> FrontEndApplication : select project
+FrontEndApplication -> BackEndApplication : consultProjectInformation()
+BackEndApplication -> ApplicationDatabase : retrieveProjectInformation()
+ApplicationDatabase --> BackEndApplication : project information
+BackEndApplication --> FrontEndApplication : project information
+FrontEndApplication --> ProjectMember : displayProjectInformation()
+
+@enduml

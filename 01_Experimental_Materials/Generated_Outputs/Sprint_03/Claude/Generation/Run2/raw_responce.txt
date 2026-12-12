@@ -1,0 +1,177 @@
+@startuml Sprint3_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+title Class Diagram - Project Monitoring Application (through Sprint 3)
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum ProjectStatus {
+}
+note right of ProjectStatus
+  Status values are not
+  specified in the requirements
+end note
+
+class User {
+  - id : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+  + consultProfile() : User
+  + modifyProfile(name, lastName, telephone, address) : void
+  + modifyPassword(newPassword : String) : void
+}
+
+class Project {
+  - id : String
+  - name : String
+  - description : String
+  - status : ProjectStatus
+  + updateInformation(info) : void
+  + changeStatus(status : ProjectStatus) : void
+  + assignMembers(members : List<User>) : void
+  + assignClientRepresentative(client : User) : void
+}
+
+class ProjectBacklog {
+  - id : String
+}
+
+class Sprint {
+  - id : String
+  - current : boolean
+}
+
+' ---------- Services ----------
+class AuthenticationService {
+  + login() : Token
+  + logout() : void
+  + recoverPassword(email : String) : void
+  + validateToken(token : String) : boolean
+}
+
+class KeycloakService {
+  + createUser(user : User) : void
+  + assignRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + revokeToken(token : String) : void
+}
+
+class UserService {
+  + addUser(user : User) : void
+  + modifyUserRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + consultUser(userId : String) : User
+  + consultUserList() : List<User>
+}
+
+class ProjectService {
+  + createProject(info) : Project
+  + updateProject(projectId : String, info) : Project
+  + assignMembers(projectId : String, members : List<User>) : void
+  + assignClientRepresentative(projectId : String, clientId : String) : void
+  + changeStatus(projectId : String, status : ProjectStatus) : void
+  + consultManagerProjects(managerId : String) : List<Project>
+  + consultProject(projectId : String) : Project
+  + consultProjectBacklog(projectId : String) : ProjectBacklog
+  + consultCurrentSprint(projectId : String) : Sprint
+}
+
+class EmailNotificationService {
+  + notifyAccountCreated(user : User) : void
+  + notifyMemberAssigned(member : User, project : Project) : void
+  + notifyClientAssigned(client : User, project : Project) : void
+  + notifyProjectStatusChanged(client : User, project : Project) : void
+}
+
+' ---------- Relationships ----------
+User --> Role
+
+Project --> ProjectStatus
+Project "0..*" -- "1" User : managed by >
+Project "0..*" -- "0..1" User : client representative >
+Project "0..*" -- "0..*" User : members >
+Project "1" *-- "1" ProjectBacklog
+Project "1" *-- "0..*" Sprint
+
+UserService ..> User
+UserService ..> KeycloakService
+UserService ..> EmailNotificationService
+AuthenticationService ..> KeycloakService
+
+ProjectService ..> Project
+ProjectService ..> ProjectBacklog
+ProjectService ..> Sprint
+ProjectService ..> EmailNotificationService
+
+@enduml
+
+@startuml Sprint3_Sequence_ConsultProjectInformation
+title Sequence Diagram - Consult Project Information
+
+actor "Project Member" as PM
+participant "Mobile App\n(Front-end)" as UI
+participant "ProjectController" as PC
+participant "AuthenticationService\n(Keycloak / Spring Security)" as Auth
+participant "ProjectService" as PS
+database "Application\nDatabase" as DB
+
+PM -> UI : Click projects menu element
+activate UI
+
+UI -> PC : getProjects(accessToken)
+activate PC
+
+PC -> Auth : validateToken(accessToken)
+activate Auth
+Auth --> PC : token valid, user identity
+deactivate Auth
+
+alt token valid
+  PC -> PS : consultManagerProjects(managerId)
+  activate PS
+  PS -> DB : findProjects(managerId)
+  activate DB
+  DB --> PS : projects
+  deactivate DB
+  PS --> PC : List<Project>
+  deactivate PS
+  PC --> UI : projects list
+  UI --> PM : Display projects list
+
+  PM -> UI : Select a project
+  UI -> PC : getProject(projectId, accessToken)
+
+  PC -> Auth : validateToken(accessToken)
+  activate Auth
+  Auth --> PC : token valid
+  deactivate Auth
+
+  PC -> PS : consultProject(projectId)
+  activate PS
+  PS -> DB : findProjectById(projectId)
+  activate DB
+  DB --> PS : project information
+  deactivate DB
+  PS --> PC : Project
+  deactivate PS
+
+  PC --> UI : project information
+  UI --> PM : Display selected project information
+else token invalid or expired
+  PC --> UI : unauthorized
+  UI --> PM : Redirect to login screen
+end
+
+deactivate PC
+deactivate UI
+@enduml

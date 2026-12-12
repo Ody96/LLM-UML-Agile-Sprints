@@ -1,0 +1,168 @@
+@startuml
+title Class Diagram - Mobile Project Monitoring Application (through Sprint 3)
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ===================== ENUMERATIONS =====================
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum ProjectStatus {
+}
+
+' ===================== DOMAIN CLASSES =====================
+class User {
+  - id : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class Project {
+  - id : String
+  - name : String
+  - description : String
+  - status : ProjectStatus
+}
+
+class ProjectBacklog {
+}
+
+class Sprint {
+}
+
+' ===================== SECURITY / EXTERNAL SYSTEMS =====================
+class KeycloakServer <<external>> {
+  + authenticate(email, password) : AccessToken
+  + createUser(user : User) : void
+  + assignRole(userId, role : Role) : void
+  + deleteUser(userId) : void
+  + recoverPassword(email) : void
+  + revokeToken(token : AccessToken) : void
+}
+
+class AccessToken {
+  - tokenValue : String
+}
+
+class EmailService <<external SendGrid SMTP>> {
+  + sendEmail(recipientEmail, subject, content) : void
+}
+
+' ===================== SERVICES =====================
+class AuthenticationService {
+  + login() : AccessToken
+  + logout(token : AccessToken) : void
+  + recoverPassword(email : String) : void
+}
+
+class UserService {
+  + addUser(user : User) : void
+  + modifyUserRole(userId, role : Role) : void
+  + deleteUser(userId) : void
+  + consultUser(userId) : User
+  + consultUserList() : List<User>
+  + consultProfile() : User
+  + modifyProfile(user : User) : void
+  + modifyPassword(newPassword : String) : void
+}
+
+class ProjectService {
+  + createProject(project : Project) : void
+  + updateProject(project : Project) : void
+  + assignMembers(projectId, members : List<User>) : void
+  + updateMembers(projectId, members : List<User>) : void
+  + changeStatus(projectId, status : ProjectStatus) : void
+  + assignClientRepresentative(projectId, client : User) : void
+  + updateClientRepresentative(projectId, client : User) : void
+  + consultManagerProjects(managerId) : List<Project>
+  + consultProject(projectId) : Project
+  + consultBacklog(projectId) : ProjectBacklog
+  + consultCurrentSprint(projectId) : Sprint
+}
+
+class NotificationService {
+  + notifyAccountCreated(user : User) : void
+  + notifyMemberAssigned(member : User, project : Project) : void
+  + notifyClientAssigned(client : User, project : Project) : void
+  + notifyStatusChanged(client : User, project : Project) : void
+}
+
+' ===================== RELATIONSHIPS =====================
+User "1" --> "1" Role : has
+Project "1" --> "1" ProjectStatus : has
+Project "0..*" --> "1" User : managedBy\n(Project Manager)
+Project "0..*" --> "0..1" User : clientRepresentative\n(Client)
+Project "0..*" --> "0..*" User : members\n(Project Members)
+Project "1" *-- "1" ProjectBacklog : has
+Project "1" o-- "0..1" Sprint : currentSprint
+
+AuthenticationService ..> KeycloakServer : uses
+AuthenticationService ..> AccessToken : creates / revokes
+
+KeycloakServer ..> AccessToken : issues
+
+UserService ..> User
+UserService ..> KeycloakServer : uses
+UserService ..> NotificationService : uses
+
+ProjectService ..> Project
+ProjectService ..> User
+ProjectService ..> ProjectBacklog
+ProjectService ..> Sprint
+ProjectService ..> NotificationService : uses
+
+NotificationService ..> EmailService : uses
+
+@enduml
+
+
+@startuml
+title Sequence Diagram - Consult Project Information
+
+actor "Project Member" as PM
+participant "Mobile App\n(Front-end)" as FE
+participant "ProjectController\n(Back-end)" as PC
+participant "Spring Security /\nKeycloak" as SEC
+participant "ProjectService" as PS
+database "Application\nDatabase" as DB
+
+== Consult the manager's projects list ==
+PM -> FE : clicks the projects menu element
+FE -> PC : getManagerProjects(managerId, accessToken)
+PC -> SEC : validate(accessToken)
+SEC --> PC : token valid / user role
+PC -> PS : consultManagerProjects(managerId)
+PS -> DB : findProjectsByManager(managerId)
+DB --> PS : List<Project>
+PS --> PC : List<Project>
+PC --> FE : projects list
+FE --> PM : displays the projects list
+
+== Consult selected project information ==
+PM -> FE : selects a project
+FE -> PC : getProject(projectId, accessToken)
+PC -> SEC : validate(accessToken)
+SEC --> PC : token valid / user role
+PC -> PS : consultProject(projectId)
+PS -> DB : findProjectById(projectId)
+DB --> PS : Project
+PS --> PC : Project
+PC --> FE : project information
+FE --> PM : displays the project information
+
+alt token invalid or expired
+  SEC --> PC : token rejected
+  PC --> FE : access denied
+  FE --> PM : redirects to the Keycloak login screen
+end
+
+@enduml

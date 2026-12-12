@@ -1,0 +1,359 @@
+@startuml
+ Sprint3_ProjectManagement_ClassDiagram
+title Sprint 3 - Project Management : Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ---------- Users & roles ----------
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - password : String
+  - telephone : String
+  - address : String
+  + login() : void
+  + logout() : void
+  + recoverPassword() : void
+  + consultProfile() : UserInformation
+  + modifyProfile(info : UserInformation) : void
+  + modifyPassword(newPassword : String) : void
+}
+
+class Administrator {
+  + addUser(info : UserInformation, role : Role) : void
+  + modifyUserRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + consultUser(userId : String) : UserInformation
+  + consultUserList() : List
+  + createProject(info : ProjectInformation, managerId : String) : void
+  + modifyProject(projectId : String, info : ProjectInformation) : void
+}
+class ProjectManager {
+  + assignMembers(projectId : String, memberIds : List) : void
+  + changeProjectStatus(projectId : String, status : ProjectStatus) : void
+  + assignClientRepresentative(projectId : String, clientId : String) : void
+  + consultProjectList() : List
+  + consultProject(projectId : String) : ProjectInformation
+  + consultProjectBacklog(projectId : String) : ProjectBacklog
+  + consultCurrentSprint(projectId : String) : Sprint
+}
+class ProjectMember {
+  + consultProjectList() : List
+  + consultProject(projectId : String) : ProjectInformation
+  + consultProjectBacklog(projectId : String) : ProjectBacklog
+  + consultCurrentSprint(projectId : String) : Sprint
+}
+class Client
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+User "1" --> "1" Role : has
+
+' ---------- Non-sensitive user data ----------
+class UserInformation {
+  - userId : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+' ---------- Project domain (Sprint 3) ----------
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+}
+
+class ProjectInformation {
+  - projectId : String
+  - name : String
+  - description : String
+  - startDate : Date
+  - endDate : Date
+  - status : ProjectStatus
+  - projectManagerId : String
+  - clientRepresentativeId : String
+  - memberIds : List
+}
+
+class ProjectBacklog {
+  - backlogId : String
+}
+
+class BacklogItem {
+  - itemId : String
+  - title : String
+  - description : String
+}
+
+class Sprint {
+  - sprintId : String
+  - name : String
+  - startDate : Date
+  - endDate : Date
+}
+
+ProjectInformation "1" --> "1" ProjectStatus : has
+ProjectInformation "1" *-- "1" ProjectBacklog : has
+ProjectBacklog "1" *-- "0..*" BacklogItem : contains
+ProjectInformation "1" *-- "0..*" Sprint : has
+ProjectInformation "1" --> "1" ProjectManager : managed by
+ProjectInformation "1" --> "0..1" Client : client representative
+ProjectInformation "1" --> "0..*" ProjectMember : members
+
+' ---------- Front-end ----------
+class FrontEndApplication {
+  + showLoginButton() : void
+  + redirectToKeycloak() : void
+  + showLogoutMenu() : void
+  + redirectToHomePage() : void
+  + displayError(message : String) : void
+  + showApplicationMenu() : void
+  + showHomeScreen() : void
+}
+
+class UsersScreen {
+  + showUserList(users : List) : void
+  + showAddUserTab() : void
+  + showUserDetails(info : UserInformation) : void
+  + submitNewUser(info : UserInformation, role : Role) : void
+  + selectRole(role : Role) : void
+  + confirmDeleteUser(userId : String) : void
+}
+
+class ProfileScreen {
+  + showProfile(info : UserInformation) : void
+  + submitProfileChanges(info : UserInformation) : void
+  + submitPasswordChange(newPassword : String) : void
+}
+
+class ProjectsScreen {
+  + showProjectList(projects : List) : void
+  + selectProject(projectId : String) : void
+  + showProjectInformation(info : ProjectInformation) : void
+  + showCreateProjectForm() : void
+  + submitNewProject(info : ProjectInformation, managerId : String) : void
+  + submitProjectChanges(projectId : String, info : ProjectInformation) : void
+  + submitMembers(projectId : String, memberIds : List) : void
+  + submitStatusChange(projectId : String, status : ProjectStatus) : void
+  + submitClientRepresentative(projectId : String, clientId : String) : void
+  + showProjectBacklog(backlog : ProjectBacklog) : void
+  + showCurrentSprint(sprint : Sprint) : void
+}
+
+' ---------- Back-end ----------
+class BackEndApplication {
+  + protectPrivateInformation() : void
+  + validateToken(token : AccessToken) : boolean
+}
+
+class SpringSecurityConfig {
+  + configureSecurity() : void
+}
+
+class UserManagementController {
+  + addUser(info : UserInformation, role : Role) : void
+  + modifyUserRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + getUser(userId : String) : UserInformation
+  + getUserList() : List
+}
+
+class ProfileController {
+  + getProfile() : UserInformation
+  + updateProfile(info : UserInformation) : void
+  + updatePassword(newPassword : String) : void
+}
+
+class ProjectController {
+  + createProject(info : ProjectInformation, managerId : String) : void
+  + updateProject(projectId : String, info : ProjectInformation) : void
+  + assignMembers(projectId : String, memberIds : List) : void
+  + updateStatus(projectId : String, status : ProjectStatus) : void
+  + assignClientRepresentative(projectId : String, clientId : String) : void
+  + getProjectList() : List
+  + getProject(projectId : String) : ProjectInformation
+  + getProjectBacklog(projectId : String) : ProjectBacklog
+  + getCurrentSprint(projectId : String) : Sprint
+}
+
+class UserService {
+  + createUser(info : UserInformation, role : Role) : void
+  + changeRole(userId : String, role : Role) : void
+  + removeUser(userId : String) : void
+  + findUser(userId : String) : UserInformation
+  + findAllUsers() : List
+  + isEmailUsed(email : String) : boolean
+}
+
+class ProjectService {
+  + createProject(info : ProjectInformation, managerId : String) : void
+  + modifyProject(projectId : String, info : ProjectInformation) : void
+  + assignMembers(projectId : String, memberIds : List) : void
+  + changeStatus(projectId : String, status : ProjectStatus) : void
+  + assignClientRepresentative(projectId : String, clientId : String) : void
+  + findProjectsOfUser(userId : String) : List
+  + findProject(projectId : String) : ProjectInformation
+  + isUserAssignedToProject(userId : String, projectId : String) : boolean
+  + findBacklog(projectId : String) : ProjectBacklog
+  + findCurrentSprint(projectId : String) : Sprint
+}
+
+class NotificationService {
+  + notifyMemberAssigned(email : String, projectName : String) : void
+  + notifyClientAssigned(email : String, projectName : String) : void
+  + notifyStatusChanged(email : String, projectName : String, status : ProjectStatus) : void
+}
+
+class UserRepository {
+  + save(info : UserInformation) : void
+  + update(info : UserInformation) : void
+  + delete(userId : String) : void
+  + findById(userId : String) : UserInformation
+  + findAll() : List
+}
+
+class ProjectRepository {
+  + save(info : ProjectInformation) : void
+  + update(info : ProjectInformation) : void
+  + findById(projectId : String) : ProjectInformation
+  + findByUserId(userId : String) : List
+  + findBacklogByProjectId(projectId : String) : ProjectBacklog
+  + findCurrentSprintByProjectId(projectId : String) : Sprint
+}
+
+class ApplicationDatabase
+
+' ---------- Keycloak ----------
+class KeycloakServer {
+  + authenticate(email : String, password : String) : AuthenticationResult
+  + issueToken(user : User) : AccessToken
+  + revokeToken(token : AccessToken) : void
+  + sendAccountCreatedNotification(email : String) : void
+  + triggerPasswordRecovery(email : String) : void
+  + createUser(info : UserInformation) : String
+  + emailExists(email : String) : boolean
+  + assignRole(userId : String, role : Role) : void
+  + updateRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + updateUserPassword(userId : String, newPassword : String) : void
+}
+
+class AuthenticationFlow {
+  + execute(email : String, password : String) : AuthenticationResult
+}
+
+class PasswordRecoveryFlow {
+  + execute(email : String) : void
+}
+
+class SignInFormTheme
+
+class KeycloakEmailSettings {
+  - apiKey : String
+  - password : String
+}
+
+' ---------- SendGrid ----------
+class SendGridSMTP {
+  + sendEmail(to : String, content : String) : void
+}
+
+' ---------- Token / session ----------
+class AccessToken {
+  - value : String
+}
+
+class UserSession {
+  - userInformation : String
+  + saveToken(token : AccessToken) : void
+  + clear() : void
+}
+
+class AuthenticationResult {
+  - success : boolean
+  - errorMessage : String
+}
+
+' ---------- Sprint 1 relationships ----------
+User "1" --> "1" FrontEndApplication : uses
+FrontEndApplication --> KeycloakServer : redirects to login / logout
+FrontEndApplication --> BackEndApplication : sends requests with token
+BackEndApplication --> SpringSecurityConfig : secured by
+BackEndApplication --> KeycloakServer : verifies token
+SpringSecurityConfig ..> KeycloakServer : integrates
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- KeycloakEmailSettings
+KeycloakServer ..> AccessToken : issues / revokes
+KeycloakServer ..> AuthenticationResult : returns
+AuthenticationFlow ..> AuthenticationResult : produces
+
+KeycloakEmailSettings --> SendGridSMTP : configured with API key
+KeycloakServer --> SendGridSMTP : sends emails via
+
+User "1" --> "0..1" UserSession : has
+UserSession "1" --> "0..1" AccessToken : stores
+FrontEndApplication --> UserSession : reads / saves
+
+' ---------- Sprint 2 relationships ----------
+FrontEndApplication *-- UsersScreen
+FrontEndApplication *-- ProfileScreen
+Administrator "1" --> "1" UsersScreen : manages users through
+User "1" --> "1" ProfileScreen : manages own profile through
+
+UsersScreen --> UserManagementController : sends requests with token
+ProfileScreen --> ProfileController : sends requests with token
+BackEndApplication *-- UserManagementController
+BackEndApplication *-- ProfileController
+
+UserManagementController --> UserService : uses
+ProfileController --> UserService : uses
+UserService --> UserRepository : persists via
+UserService --> KeycloakServer : creates / updates / deletes accounts
+UserRepository --> ApplicationDatabase : reads / writes
+UserRepository ..> UserInformation : stores
+UserService ..> UserInformation : handles
+UsersScreen ..> UserInformation : displays
+ProfileScreen ..> UserInformation : displays
+ApplicationDatabase "1" o-- "0..*" UserInformation : contains
+
+' ---------- Sprint 3 relationships ----------
+FrontEndApplication *-- ProjectsScreen
+Administrator "1" --> "1" ProjectsScreen : creates / modifies projects through
+ProjectManager "1" --> "1" ProjectsScreen : manages and consults projects through
+ProjectMember "1" --> "1" ProjectsScreen : consults projects through
+
+ProjectsScreen --> ProjectController : sends requests with token
+BackEndApplication *-- ProjectController
+ProjectController --> ProjectService : uses
+ProjectService --> ProjectRepository : persists via
+ProjectService --> NotificationService : notifies via
+NotificationService --> SendGridSMTP : sends emails via
+ProjectRepository --> ApplicationDatabase : reads / writes
+ProjectRepository ..> ProjectInformation : stores
+ProjectService ..> ProjectInformation : handles
+ProjectService ..> UserInformation : reads assignee e-mail
+ProjectsScreen ..> ProjectInformation : displays
+ProjectsScreen ..> ProjectBacklog : displays
+ProjectsScreen ..> Sprint : displays
+ApplicationDatabase "1" o-- "0..*" ProjectInformation : contains
+
+@enduml

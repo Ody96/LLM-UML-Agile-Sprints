@@ -1,0 +1,320 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model to incorporate the new requirements introduced in Sprint 3 - Project Management.
+
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only 
+Consult Project Information.
+
+Target Sequence Scenario:
+
+Consult Project Information
+
+PREVIOUS CLASS DIAGRAM
+=============================
+
+@startuml Sprint2_UserProfileManagement_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - password : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class AccessToken {
+  - tokenValue : String
+  - isRevoked : Boolean
+  + revoke() : void
+}
+
+class UserSession {
+  - sessionId : String
+  - userInformation : String
+  - accessToken : AccessToken
+  + save(userInfo : String, token : AccessToken) : void
+  + clear() : void
+}
+
+class FrontEndApplication {
+  + displayLoginButton() : void
+  + redirectToKeycloakLogin() : void
+  + redirectToHomePage() : void
+  + displayLogoutMenu() : void
+  + logout() : void
+  + saveSession(userInfo : String, token : AccessToken) : void
+  + displayApplicationMenu() : void
+}
+
+class UsersScreen {
+  + displayUsersList(users : List<User>) : void
+  + displayAddUserTab() : void
+  + displayUserInformation(user : User) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class ProfileScreen {
+  + displayProfile(user : User) : void
+  + displayEditProfileForm() : void
+  + displayChangePasswordForm() : void
+}
+
+class BackEndApplication {
+  + validateToken(token : AccessToken) : Boolean
+  + protectPrivateInformation() : void
+}
+
+class UserManagementController {
+  + addUser(user : User, role : Role) : Boolean
+  + modifyUserRole(email : String, newRole : Role) : void
+  + deleteUser(email : String) : void
+  + consultUser(email : String) : User
+  + consultUserList() : List<User>
+  + consultProfile(email : String) : User
+  + modifyProfile(email : String, user : User) : void
+  + modifyPassword(email : String, newPassword : String) : void
+}
+
+class UserRepository {
+  + existsByEmail(email : String) : Boolean
+  + save(user : User) : void
+  + findByEmail(email : String) : User
+  + findAll() : List<User>
+  + updateRole(email : String, role : Role) : void
+  + update(user : User) : void
+  + delete(email : String) : void
+}
+
+class ApplicationDatabase {
+}
+
+class SecurityConfiguration <<Spring Security>> {
+  + configureKeycloakSecurity() : void
+  + secureEndpoints() : void
+}
+
+class KeycloakServer {
+  + authenticate(email : String, password : String) : Boolean
+  + issueToken(user : User) : AccessToken
+  + revokeToken(token : AccessToken) : void
+  + displaySignInForm() : void
+  + displayError(message : String) : void
+  + sendPasswordRecoveryEmail(email : String) : void
+  + sendAccountCreatedNotification(email : String) : void
+  + createUser(user : User) : void
+  + assignRole(email : String, role : Role) : void
+  + updateRole(email : String, role : Role) : void
+  + deleteUser(email : String) : void
+  + updatePassword(email : String, newPassword : String) : void
+}
+
+class AuthenticationFlow {
+  + execute(email : String, password : String) : Boolean
+}
+
+class PasswordRecoveryFlow {
+  + execute(email : String) : void
+}
+
+class SignInFormTheme {
+  - themeName : String
+}
+
+class EmailSettings {
+  - apiKey : String
+  - password : String
+}
+
+class SendGridSMTP {
+  + sendEmail(recipient : String, content : String) : void
+}
+
+User "1" --> "1" Role
+User "1" --> "0..*" UserSession : has
+UserSession "1" *-- "0..1" AccessToken
+AccessToken "0..*" --> "1" User : issued to
+
+FrontEndApplication ..> KeycloakServer : redirects to / logs out via
+FrontEndApplication --> UserSession : stores
+FrontEndApplication ..> BackEndApplication : requests with token
+FrontEndApplication *-- UsersScreen
+FrontEndApplication *-- ProfileScreen
+UsersScreen ..> UserManagementController : requests
+ProfileScreen ..> UserManagementController : requests
+
+BackEndApplication ..> KeycloakServer : verifies token with
+BackEndApplication --> SecurityConfiguration : secured by
+BackEndApplication *-- UserManagementController
+SecurityConfiguration ..> KeycloakServer : integrates
+
+UserManagementController --> UserRepository : uses
+UserManagementController ..> KeycloakServer : creates / updates / deletes users via
+UserRepository ..> ApplicationDatabase : persists in
+UserRepository "1" --> "0..*" User : manages
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- EmailSettings
+KeycloakServer ..> AccessToken : issues / revokes
+KeycloakServer ..> SendGridSMTP : sends emails via
+EmailSettings ..> SendGridSMTP : configures
+
+@enduml
+
+PREVIOUS SEQUENCE DIAGRAM
+================================
+@startuml Sprint2_AddUser_SequenceDiagram
+title Add User Use Case
+autonumber
+
+actor Administrator
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Application Database" as DB
+participant "Keycloak Server" as KC
+
+note over Administrator, FE : Precondition: the user does not exist in the application database
+
+Administrator -> FE : click users menu element
+FE --> Administrator : display users screen
+Administrator -> FE : click add user tab
+FE --> Administrator : display add user form
+
+Administrator -> FE : fill in name, last name, email,\ntelephone and address
+Administrator -> FE : assign a role to the user
+Administrator -> FE : submit the form
+
+FE -> BE : addUser(user information, role, token)
+BE -> BE : validate token
+BE -> DB : check if email is already used
+DB --> BE : email usage result
+
+alt Email is not used by another account
+    BE -> KC : create user
+    KC --> BE : user created
+    BE -> KC : assign role to user
+    KC --> BE : role assigned
+    BE -> DB : save non-sensitive user information
+    DB --> BE : user saved
+    KC -> KC : send account created notification email\nto the user
+    BE --> FE : user created successfully
+    FE --> Administrator : display user in users list screen
+    note over Administrator, FE : Post-condition: the user exists in the application database
+else Email is already used by another account
+    BE --> FE : email already in use
+    FE --> Administrator : display error message
+end
+
+@enduml
+
+NEW REQUIREMENTS 
+==============================================
+
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Three - Project Management
+
+Sprint Description:
+This sprint covers the design and implementation of the project management module. The administrator can create projects and assign a client representative and a project manager. The project manager can consult assigned projects, assign members to projects, change project status, and consult the project backlog and current sprint.
+
+Sprint Three Backlog
+
+ID 4.1
+User story:
+As an administrator, I want to create a new project.
+
+Task:
+- Implement project creation.
+
+ID 4.2
+User story:
+As an administrator, I want to modify the project information.
+
+Task:
+- Update project information.
+
+ID 4.3
+User story:
+As a project manager, I want to assign members to the project.
+
+Task:
+- Assign and update the project members list.
+
+ID 4.4
+User story:
+As a project manager, I want to change the status of the project.
+
+Task:
+- Implement the project status change feature.
+
+ID 4.5
+User story:
+As a project manager, I want to assign a client representative to the project.
+
+Tasks:
+- Assign a client representative.
+- Update the client representative.
+
+ID 4.6
+User story:
+As a project member, I want to consult the project information.
+
+Tasks:
+- Consult the manager's projects list.
+- Consult selected project information.
+
+ID 4.7
+User story:
+As a project member, I want to consult the project backlog.
+
+Task:
+- Consult the project backlog.
+
+ID 4.8
+User story:
+As a project member, I want to consult the current sprint of the project.
+
+Task:
+- Consult the selected project's sprint.
+
+ID 4.9
+User story:
+As a project member, I want to be notified by email when I am assigned to a project.
+
+Task:
+- Implement project-member email notification.
+
+ID 4.10
+User story:
+As a client, I want to be notified by email when I am assigned to a project.
+
+Task:
+- Implement client email notification.
+
+ID 4.11
+User story:
+As a client, I want to be notified by email when the project status changes.
+
+Task:
+- Implement project-status-change email notification.

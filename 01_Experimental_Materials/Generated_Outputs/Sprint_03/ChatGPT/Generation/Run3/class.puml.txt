@@ -1,0 +1,159 @@
+@startuml
+title Sprint 3 - Project Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + changeStatus()
+}
+
+class ProjectBacklog
+
+class Sprint
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + logout()
+  + displayUserList()
+  + displayUserInformation()
+  + displayProfileInformation()
+  + displayProjectsList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfile()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultAssignedProjects()
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + recoverPassword()
+  + logout()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + deleteUser()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + updateUserInformation()
+  + removeUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + createProject()
+  + updateProjectInformation()
+  + getProjects()
+  + getProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + getProjectBacklog()
+  + getCurrentSprint()
+}
+
+class SendGridSMTP {
+  + sendAccountCreationEmail()
+  + sendProjectAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication : uses
+FrontEndApplication --> BackEndApplication
+FrontEndApplication --> Keycloak : authentication
+BackEndApplication --> Keycloak : security / user management
+BackEndApplication --> ApplicationDatabase
+BackEndApplication --> SendGridSMTP : sends notifications
+
+User "1" --> "0..1" UserSession : current session
+
+Administrator --> Project : creates / modifies
+
+Project "0..*" --> "1" ProjectManager : assigned manager
+Project "0..*" --> "1" Client : client representative
+Project "0..*" -- "0..*" ProjectMember : members
+
+Project "1" --> "1" ProjectBacklog : backlog
+Project "1" --> "0..1" Sprint : current sprint
+
+@enduml

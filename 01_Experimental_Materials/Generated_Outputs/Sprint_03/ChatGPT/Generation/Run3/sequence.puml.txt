@@ -1,0 +1,23 @@
+@startuml
+title Sprint 3 - Consult Project Information - Sequence Diagram
+
+actor ProjectMember
+participant FrontEndApplication
+participant BackEndApplication
+database ApplicationDatabase
+
+ProjectMember -> FrontEndApplication : requestProjectsList()
+FrontEndApplication -> BackEndApplication : consultAssignedProjects()
+BackEndApplication -> ApplicationDatabase : getProjects(ProjectMember)
+ApplicationDatabase --> BackEndApplication : projectsList
+BackEndApplication --> FrontEndApplication : projectsList
+FrontEndApplication --> ProjectMember : displayProjectsList()
+
+ProjectMember -> FrontEndApplication : selectProject(project)
+FrontEndApplication -> BackEndApplication : consultProjectInformation(project)
+BackEndApplication -> ApplicationDatabase : getProjectInformation(project)
+ApplicationDatabase --> BackEndApplication : projectInformation
+BackEndApplication --> FrontEndApplication : projectInformation
+FrontEndApplication --> ProjectMember : displayProjectInformation()
+
+@enduml

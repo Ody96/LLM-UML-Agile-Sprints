@@ -1,0 +1,60 @@
+@startuml Sprint3_Sequence_ConsultProjectInformation
+title Sequence Diagram - Consult Project Information
+
+actor "Project Member" as PM
+participant "Mobile App\n(Front-end)" as UI
+participant "ProjectController" as PC
+participant "AuthenticationService\n(Keycloak / Spring Security)" as Auth
+participant "ProjectService" as PS
+database "Application\nDatabase" as DB
+
+PM -> UI : Click projects menu element
+activate UI
+
+UI -> PC : getProjects(accessToken)
+activate PC
+
+PC -> Auth : validateToken(accessToken)
+activate Auth
+Auth --> PC : token valid, user identity
+deactivate Auth
+
+alt token valid
+  PC -> PS : consultManagerProjects(managerId)
+  activate PS
+  PS -> DB : findProjects(managerId)
+  activate DB
+  DB --> PS : projects
+  deactivate DB
+  PS --> PC : List<Project>
+  deactivate PS
+  PC --> UI : projects list
+  UI --> PM : Display projects list
+
+  PM -> UI : Select a project
+  UI -> PC : getProject(projectId, accessToken)
+
+  PC -> Auth : validateToken(accessToken)
+  activate Auth
+  Auth --> PC : token valid
+  deactivate Auth
+
+  PC -> PS : consultProject(projectId)
+  activate PS
+  PS -> DB : findProjectById(projectId)
+  activate DB
+  DB --> PS : project information
+  deactivate DB
+  PS --> PC : Project
+  deactivate PS
+
+  PC --> UI : project information
+  UI --> PM : Display selected project information
+else token invalid or expired
+  PC --> UI : unauthorized
+  UI --> PM : Redirect to login screen
+end
+
+deactivate PC
+deactivate UI
+@enduml

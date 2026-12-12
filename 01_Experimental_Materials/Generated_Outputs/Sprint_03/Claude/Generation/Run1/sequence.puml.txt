@@ -1,0 +1,33 @@
+@startuml
+title Sprint 3 - Consult Project Information - Sequence Diagram
+
+actor "Project Member" as PM
+participant "Mobile Application" as UI
+participant "ProjectController" as PC
+participant "ProjectService" as PS
+database "Application Database" as DB
+participant "KeycloakServer" as KC
+
+PM -> UI : clicks projects menu element
+UI -> PC : getManagerProjects(accessToken)
+PC -> KC : validate access token
+KC --> PC : token valid
+PC -> PS : consultManagerProjects(managerId)
+PS -> DB : find projects of the manager
+DB --> PS : projects
+PS --> PC : List<Project>
+PC --> UI : projects list
+UI --> PM : displays projects list
+
+PM -> UI : selects a project
+UI -> PC : getProject(projectId, accessToken)
+PC -> KC : validate access token
+KC --> PC : token valid
+PC -> PS : consultProject(projectId)
+PS -> DB : find project by id
+DB --> PS : project
+PS --> PC : Project
+PC --> UI : project information
+UI --> PM : displays project information
+
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+title Sprint 3 - Sequence Diagram : Consult Project Information
+
+actor "Project Member" as PM
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Keycloak Server" as KC
+participant "Application Database" as DB
+
+note over PM, FE : Precondition: the project member is logged in and assigned to at least one project
+
+PM -> FE : 1. click projects menu element
+FE -> BE : get project list request (access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve projects assigned to the user
+DB --> BE : project list
+BE --> FE : project list
+FE --> PM : 2. display projects list screen
+
+PM -> FE : 3. select a project
+FE -> BE : get project information request (project id, access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : check the user is assigned to the project
+DB --> BE : assignment result
+
+alt project exists and user is assigned (nominal)
+    BE -> DB : retrieve project information
+    DB --> BE : project information
+    BE --> FE : project information
+    FE --> PM : 4. display project information
+    note over PM, DB : Post-condition: the project information is displayed to the project member
+else project not found or user not assigned (alternative)
+    BE --> FE : error: project not available
+    FE --> PM : 4. display error message
+end
+
+@enduml

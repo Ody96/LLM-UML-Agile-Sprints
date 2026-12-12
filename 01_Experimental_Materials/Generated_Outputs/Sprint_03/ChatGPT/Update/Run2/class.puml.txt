@@ -1,0 +1,180 @@
+@startuml
+title Sprint 3 - Project Management - Class Diagram
+
+class User {
+  +email
+  +password
+  +name
+  +lastName
+  +telephone
+  +address
+  +role
+  +consultProfile()
+  +modifyProfileInformation()
+  +modifyPassword()
+}
+
+class Administrator {
+  +addUser()
+  +modifyUserRole()
+  +deleteUser()
+  +consultUserInformation()
+  +consultUserList()
+  +createProject()
+  +modifyProjectInformation()
+}
+
+class ProjectManager {
+  +consultAssignedProjects()
+  +assignProjectMembers()
+  +updateProjectMembers()
+  +changeProjectStatus()
+  +assignClientRepresentative()
+  +updateClientRepresentative()
+}
+
+class ProjectMember {
+  +consultProjectInformation()
+  +consultProjectBacklog()
+  +consultCurrentSprint()
+}
+
+class Client {
+}
+
+class Project {
+  +projectInformation
+  +status
+}
+
+class ProjectBacklog {
+}
+
+class Sprint {
+}
+
+class FrontEndApplication {
+  +loginToProceed()
+  +displayHomePage()
+  +displaySignInPage()
+  +displayErrorMessage()
+  +logout()
+  +displayUsersScreen()
+  +displayAddUserTab()
+  +displayUsersList()
+  +displayUserInformation()
+  +displayUserProfile()
+  +displayProjectsList()
+  +displayProjectInformation()
+  +displayProjectBacklog()
+  +displayCurrentSprint()
+}
+
+class BackEndApplication {
+  +addUser()
+  +modifyUserRole()
+  +deleteUser()
+  +consultUserInformation()
+  +consultUserList()
+  +consultProfile()
+  +modifyProfileInformation()
+  +modifyPassword()
+  +createProject()
+  +modifyProjectInformation()
+  +consultAssignedProjects()
+  +assignProjectMembers()
+  +updateProjectMembers()
+  +changeProjectStatus()
+  +assignClientRepresentative()
+  +updateClientRepresentative()
+  +consultProjectInformation()
+  +consultProjectBacklog()
+  +consultCurrentSprint()
+}
+
+class Keycloak {
+  +authenticate(email, password)
+  +recoverPassword()
+  +logout()
+  +revokeAccessToken()
+  +sendUserInformationAndToken()
+  +createUser()
+  +assignRole()
+  +changeUserRole()
+  +removeUser()
+  +modifyPassword()
+}
+
+class UserSession {
+  +accessToken
+}
+
+class SendGridSMTP {
+  +apiKey
+  +password
+  +sendAccountCreatedEmail()
+  +sendProjectAssignmentEmail()
+  +sendClientAssignmentEmail()
+  +sendProjectStatusChangeEmail()
+}
+
+class ApplicationSecurity {
+}
+
+class ApplicationDatabase {
+  +addUserInformation()
+  +removeUserInformation()
+  +getUserInformation()
+  +getUserList()
+  +updateProfileInformation()
+  +addProjectInformation()
+  +updateProjectInformation()
+  +getProjectInformation()
+  +getAssignedProjects()
+  +updateProjectMembers()
+  +updateProjectStatus()
+  +updateClientRepresentative()
+  +getProjectBacklog()
+  +getCurrentSprint()
+}
+
+Administrator --|> User
+ProjectManager --|> User
+ProjectMember --|> User
+Client --|> User
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users/projects
+ProjectManager --> FrontEndApplication : manages projects
+ProjectMember --> FrontEndApplication : consults projects
+Client --> FrontEndApplication : uses
+
+FrontEndApplication --> Keycloak : redirects/authenticates
+FrontEndApplication --> BackEndApplication : sends requests
+
+Keycloak --> BackEndApplication : integrated with
+BackEndApplication --> ApplicationSecurity : uses
+ApplicationSecurity --> Keycloak : Keycloak security
+
+Keycloak --> UserSession : stores access token
+Keycloak --> SendGridSMTP : uses email settings
+Keycloak --> User : protects information
+
+BackEndApplication --> ApplicationDatabase : manages application information
+BackEndApplication --> Keycloak : manages users and roles
+Keycloak --> SendGridSMTP : sends account creation email
+
+Administrator --> Project : creates/modifies
+ProjectManager --> Project : manages
+ProjectMember --> Project : consults
+Client --> Project : assigned to
+
+Project --> ProjectManager : assigned manager
+Project --> ProjectMember : assigned members
+Project --> Client : client representative
+Project --> ProjectBacklog : has
+Project --> Sprint : current sprint
+
+BackEndApplication --> SendGridSMTP : sends project notifications
+
+@enduml

@@ -1,0 +1,26 @@
+@startuml
+title Sprint 3 - Project Management - Consult Project Information Sequence Diagram
+
+actor ProjectMember
+
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+ProjectMember -> FrontEnd : open projects
+
+FrontEnd -> BackEnd : request manager's projects list
+BackEnd -> Database : get assigned projects
+Database --> BackEnd : projects list
+BackEnd --> FrontEnd : projects list
+FrontEnd --> ProjectMember : display projects list
+
+ProjectMember -> FrontEnd : select project
+
+FrontEnd -> BackEnd : request selected project information
+BackEnd -> Database : get project information
+Database --> BackEnd : project information
+BackEnd --> FrontEnd : project information
+FrontEnd --> ProjectMember : display project information
+
+@enduml

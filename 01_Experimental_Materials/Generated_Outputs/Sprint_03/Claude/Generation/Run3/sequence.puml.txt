@@ -1,0 +1,41 @@
+@startuml
+title Sequence Diagram - Consult Project Information
+
+actor "Project Member" as PM
+participant "Mobile App\n(Front-end)" as FE
+participant "ProjectController\n(Back-end)" as PC
+participant "Spring Security /\nKeycloak" as SEC
+participant "ProjectService" as PS
+database "Application\nDatabase" as DB
+
+== Consult the manager's projects list ==
+PM -> FE : clicks the projects menu element
+FE -> PC : getManagerProjects(managerId, accessToken)
+PC -> SEC : validate(accessToken)
+SEC --> PC : token valid / user role
+PC -> PS : consultManagerProjects(managerId)
+PS -> DB : findProjectsByManager(managerId)
+DB --> PS : List<Project>
+PS --> PC : List<Project>
+PC --> FE : projects list
+FE --> PM : displays the projects list
+
+== Consult selected project information ==
+PM -> FE : selects a project
+FE -> PC : getProject(projectId, accessToken)
+PC -> SEC : validate(accessToken)
+SEC --> PC : token valid / user role
+PC -> PS : consultProject(projectId)
+PS -> DB : findProjectById(projectId)
+DB --> PS : Project
+PS --> PC : Project
+PC --> FE : project information
+FE --> PM : displays the project information
+
+alt token invalid or expired
+  SEC --> PC : token rejected
+  PC --> FE : access denied
+  FE --> PM : redirects to the Keycloak login screen
+end
+
+@enduml

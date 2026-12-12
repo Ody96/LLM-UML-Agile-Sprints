@@ -1,0 +1,209 @@
+@startuml
+title Sprint 3 - Project Management - Class Diagram
+
+' =========================
+' USERS
+' =========================
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectsList()
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+
+' =========================
+' PROJECT MANAGEMENT
+' =========================
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + changeStatus()
+  + assignMembers()
+  + updateMembers()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectBacklog
+
+class Sprint {
+  - current
+}
+
+Project "0..*" --> "1" ProjectManager : manager
+Project "0..*" --> "1" Client : client representative
+Project "0..*" -- "0..*" ProjectMember : members
+Project "1" *-- "1" ProjectBacklog : backlog
+Project "1" *-- "0..*" Sprint : sprints
+
+
+' =========================
+' APPLICATION
+' =========================
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + logout()
+  + displayUserList()
+  + displayUserInformation()
+  + displayProfile()
+  + displayProjectsList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + createUser()
+  + modifyUserRole()
+  + deleteUser()
+  + getUserInformation()
+  + getUserList()
+  + getProfileInformation()
+  + updateProfileInformation()
+  + createProject()
+  + updateProjectInformation()
+  + getProjectsList()
+  + getProjectInformation()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + updateClientRepresentative()
+  + getProjectBacklog()
+  + getCurrentSprint()
+}
+
+User --> FrontEndApplication : uses
+FrontEndApplication --> BackEndApplication
+
+
+' =========================
+' AUTHENTICATION
+' =========================
+
+class Keycloak {
+  + authenticate(email, password)
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+  + modifyPassword()
+  + recoverPassword()
+  + logout()
+  + revokeAccessToken()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+}
+
+BackEndApplication --> Keycloak
+User --> UserSession
+Keycloak --> UserSession : provides token
+
+
+' =========================
+' DATA STORAGE
+' =========================
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + updateUserInformation()
+  + deleteUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + getProjectInformation()
+  + getProjectsList()
+  + saveProject()
+  + updateProject()
+  + getProjectBacklog()
+  + getCurrentSprint()
+}
+
+BackEndApplication --> ApplicationDatabase
+ApplicationDatabase --> User
+ApplicationDatabase --> Project
+
+
+' =========================
+' EMAIL NOTIFICATION
+' =========================
+
+class EmailService {
+  + sendAccountCreatedNotification()
+  + sendProjectAssignmentNotification()
+  + sendProjectStatusChangeNotification()
+}
+
+BackEndApplication --> EmailService
+
+EmailService ..> User : account created
+EmailService ..> ProjectMember : project assignment
+EmailService ..> Client : project assignment
+EmailService ..> Client : project status change
+
+
+' =========================
+' USER / PROJECT ACTIONS
+' =========================
+
+Administrator ..> Project : creates / modifies
+ProjectManager ..> Project : manages
+ProjectMember ..> Project : consults
+ProjectMember ..> ProjectBacklog : consults
+ProjectMember ..> Sprint : consults
+
+@enduml
+

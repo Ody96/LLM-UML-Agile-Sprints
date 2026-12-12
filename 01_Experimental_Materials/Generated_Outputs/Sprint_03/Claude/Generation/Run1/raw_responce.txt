@@ -1,0 +1,148 @@
+@startuml
+title Sprint 3 - Project Management - Class Diagram
+
+skinparam classAttributeIconSize 0
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum ProjectStatus {
+}
+
+class User {
+  - id : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class Project {
+  - id : String
+  - name : String
+  - description : String
+  - status : ProjectStatus
+}
+
+class ProjectBacklog {
+  - id : String
+}
+
+class Sprint {
+  - id : String
+}
+
+class AuthenticationService {
+  + login() : Token
+  + logout() : void
+  + recoverPassword(email : String) : void
+}
+
+class Token {
+  - accessToken : String
+}
+
+class KeycloakServer <<external>> {
+  + authenticate(email : String, password : String) : Token
+  + createUser(user : User) : void
+  + deleteUser(userId : String) : void
+  + assignRole(userId : String, role : Role) : void
+  + revokeToken(token : Token) : void
+  + sendPasswordRecovery(email : String) : void
+}
+
+class EmailService <<SendGrid SMTP>> {
+  + sendAccountCreatedEmail(user : User) : void
+  + sendProjectAssignmentEmail(user : User, project : Project) : void
+  + sendProjectStatusChangeEmail(client : User, project : Project) : void
+}
+
+class UserService {
+  + addUser(user : User, role : Role) : User
+  + modifyUserRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + consultUser(userId : String) : User
+  + consultUserList() : List<User>
+}
+
+class ProfileService {
+  + consultProfile() : User
+  + modifyProfile(user : User) : void
+  + modifyPassword(newPassword : String) : void
+}
+
+class ProjectService {
+  + createProject(project : Project) : Project
+  + updateProject(project : Project) : void
+  + assignMembers(projectId : String, members : List<User>) : void
+  + changeStatus(projectId : String, status : ProjectStatus) : void
+  + assignClientRepresentative(projectId : String, client : User) : void
+  + consultManagerProjects(managerId : String) : List<Project>
+  + consultProject(projectId : String) : Project
+  + consultBacklog(projectId : String) : ProjectBacklog
+  + consultCurrentSprint(projectId : String) : Sprint
+}
+
+User "1" -- "1" Role : has >
+
+Project "0..*" -- "1" User : managed by >
+Project "0..*" -- "0..1" User : client representative >
+Project "0..*" -- "0..*" User : members >
+Project --> ProjectStatus
+Project "1" *-- "1" ProjectBacklog
+Project "1" o-- "0..*" Sprint : sprints
+Project "1" -- "0..1" Sprint : current sprint
+
+AuthenticationService ..> KeycloakServer
+AuthenticationService ..> Token
+UserService ..> KeycloakServer
+UserService ..> EmailService
+UserService ..> User
+ProfileService ..> KeycloakServer
+ProfileService ..> User
+ProjectService ..> Project
+ProjectService ..> EmailService
+ProjectService ..> User
+
+@enduml
+
+
+@startuml
+title Sprint 3 - Consult Project Information - Sequence Diagram
+
+actor "Project Member" as PM
+participant "Mobile Application" as UI
+participant "ProjectController" as PC
+participant "ProjectService" as PS
+database "Application Database" as DB
+participant "KeycloakServer" as KC
+
+PM -> UI : clicks projects menu element
+UI -> PC : getManagerProjects(accessToken)
+PC -> KC : validate access token
+KC --> PC : token valid
+PC -> PS : consultManagerProjects(managerId)
+PS -> DB : find projects of the manager
+DB --> PS : projects
+PS --> PC : List<Project>
+PC --> UI : projects list
+UI --> PM : displays projects list
+
+PM -> UI : selects a project
+UI -> PC : getProject(projectId, accessToken)
+PC -> KC : validate access token
+KC --> PC : token valid
+PC -> PS : consultProject(projectId)
+PS -> DB : find project by id
+DB --> PS : project
+PS --> PC : Project
+PC --> UI : project information
+UI --> PM : displays project information
+
+@enduml

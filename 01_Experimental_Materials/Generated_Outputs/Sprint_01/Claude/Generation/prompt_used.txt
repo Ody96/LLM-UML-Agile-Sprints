@@ -1,0 +1,101 @@
+You are a UML modeling expert.
+
+Task:
+Generate two UML diagrams for Sprint 1 - Authentication.
+
+1. A UML Class Diagram representing the complete system state through this sprint.
+2. A UML Sequence Diagram for Authenticate.
+
+Rules:
+- Base both diagrams ONLY on the cumulative requirements provided below.
+- Do not use any previous generated UML diagram.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return complete PlantUML code for the Class Diagram.
+- Return complete PlantUML code for the Sequence Diagram.
+
+Target Sequence Scenario:
+Authenticat
+
+CUMULATIVE REQUIREMENTS
+=======================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint One - Authentication
+
+Sprint Description:
+Authentication: This sprint covers the implementation and integration of the Keycloak system with the front-end and back-end applications.
+
+Sprint Backlog:
+
+ID 1.1
+User story:
+As a user, I want my private information to be protected through the use of Keycloak.
+
+Task:
+- Protect private user information.
+
+ID 1.2
+User story:
+As a user, I want to login.
+
+Tasks:
+- Run and configure the Keycloak server.
+- Configure the authentication flow in Keycloak.
+- Change the Keycloak sign-in form theme.
+- Integrate Keycloak on the front-end and back-end.
+- Configure and develop the application security using Keycloak security and Spring Security.
+
+ID 1.3
+User story:
+As a user, I want to be notified when an account has been created with my email address.
+
+Tasks:
+- Create and configure a SendGrid SMTP account.
+- Retrieve the access token and save its information in the current user session.
+- Configure the Keycloak email settings using the API key and password retrieved from SendGrid.
+
+ID 1.4
+User story:
+As a user, I want to recover my password.
+
+Task:
+- Configure the password recovery flow.
+
+ID 1.5
+User story:
+As a user, I want to log out.
+
+Tasks:
+- Create the logout menu in the front-end application.
+- Log out the user and revoke the access token.
+
+Textual Description of the Authenticate Use Case
+
+Use Case Name:
+Authenticate
+
+Actors:
+Administrator, Project Manager, Project Member, Client
+
+Goal:
+Authenticate the user and log the user into the application.
+
+Precondition:
+The user is logged out of the application.
+
+Post-condition:
+The user is logged into the application.
+
+Nominal Scenario:
+1. The user clicks the login-to-proceed button.
+2. The system redirects the user to the Keycloak login screen.
+3. The user enters the account email and password.
+4. The user clicks the Sign In button.
+5. The system verifies the provided email and password.
+6. The system sends the user information and the token.
+7. The system redirects the user to the application home page.
+
+Alternative Scenario:
+5. If the provided email and password combination is incorrect, the system aborts the login process.
+6. The system redirects the user to the sign-in page and displays an error message.

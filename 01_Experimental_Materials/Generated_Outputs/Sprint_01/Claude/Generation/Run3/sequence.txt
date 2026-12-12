@@ -1,0 +1,33 @@
+
+@startuml 
+Sprint1_Authenticate_SequenceDiagram
+title Sprint 1 - Sequence Diagram : Authenticate
+
+actor "User\n(Administrator / Project Manager /\nProject Member / Client)" as User
+participant "Front-End Application" as FE
+participant "Keycloak Server" as KC
+participant "Back-End Application" as BE
+
+note over User, FE : Precondition: the user is logged out
+
+User -> FE : 1. click "login to proceed" button
+FE -> KC : 2. redirect to Keycloak login screen
+KC --> User : display sign-in form
+
+User -> KC : 3. enter email and password
+User -> KC : 4. click "Sign In"
+KC -> KC : 5. verify email and password
+
+alt valid email/password combination (nominal)
+    KC --> FE : 6. send user information and access token
+    FE -> FE : save token and user information\nin current user session
+    FE -> BE : request with access token
+    BE -> KC : validate token
+    KC --> BE : token valid
+    BE --> FE : authorized response
+    FE --> User : 7. redirect to application home page
+    note over User, FE : Post-condition: the user is logged in
+else incorrect email/password combination (alternative)
+    KC -> KC : 5. abort login process
+    KC --> User : 6. redirect to sign-in page\nand display error message
+end

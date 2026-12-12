@@ -1,0 +1,30 @@
+@startuml Sprint1_Authenticate_SequenceDiagram
+title Authenticate Use Case
+autonumber
+
+actor User as "User\n(Administrator, Project Manager,\nProject Member, Client)"
+participant "Front-End Application" as FE
+participant "Keycloak Server" as KC
+participant "Back-End Application" as BE
+
+note over User, FE : Precondition: the user is logged out
+
+User -> FE : click "login to proceed" button
+FE -> KC : redirect to Keycloak login screen
+KC --> User : display sign-in form
+
+User -> KC : enter email and password
+User -> KC : click "Sign In"
+KC -> KC : verify email and password
+
+alt Valid email and password
+    KC --> FE : send user information and token
+    FE -> FE : save user information and token\nin current user session
+    FE --> User : redirect to application home page
+    note over User, FE : Post-condition: the user is logged in
+else Incorrect email/password combination
+    KC -> KC : abort login process
+    KC --> User : redirect to sign-in page\nand display error message
+end
+
+@enduml

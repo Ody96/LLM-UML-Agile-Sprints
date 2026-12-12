@@ -1,0 +1,75 @@
+@startuml
+title Sprint 1 - Authentication - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  + login()
+  + logout()
+  + recoverPassword()
+}
+
+class Administrator
+class ProjectManager
+class ProjectMember
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class FrontEndApplication {
+  + loginToProceed()
+  + showLoginScreen()
+  + submitCredentials()
+  + showHomePage()
+  + showLoginError()
+  + logout()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + processAuthenticatedRequest()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + verifyCredentials(email, password)
+  + generateAccessToken()
+  + returnUserInformation()
+  + recoverPassword()
+  + revokeAccessToken()
+  + sendAccountCreationNotification()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+  + saveAccessToken()
+  + saveUserInformation()
+  + clear()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGridSMTP {
+  - apiKey
+  - password
+  + sendEmail()
+}
+
+User --> FrontEndApplication : uses
+FrontEndApplication --> Keycloak : authentication
+FrontEndApplication --> BackEndApplication : accesses
+BackEndApplication --> Keycloak : validates authentication
+BackEndApplication --> SpringSecurity : uses
+SpringSecurity --> Keycloak : integrates with
+Keycloak --> UserSession : stores token/user info
+Keycloak --> SendGridSMTP : sends notification email
+Keycloak --> User : authenticates / logs out / recovers password
+
+@enduml

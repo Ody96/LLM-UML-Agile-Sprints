@@ -1,0 +1,102 @@
+@startuml Sprint1_Authentication_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - email : String
+  - password : String
+  - role : Role
+}
+
+class AccessToken {
+  - tokenValue : String
+  - isRevoked : Boolean
+  + revoke() : void
+}
+
+class UserSession {
+  - sessionId : String
+  - userInformation : String
+  - accessToken : AccessToken
+  + save(userInfo : String, token : AccessToken) : void
+  + clear() : void
+}
+
+class FrontEndApplication {
+  + displayLoginButton() : void
+  + redirectToKeycloakLogin() : void
+  + redirectToHomePage() : void
+  + displayLogoutMenu() : void
+  + logout() : void
+  + saveSession(userInfo : String, token : AccessToken) : void
+}
+
+class BackEndApplication {
+  + validateToken(token : AccessToken) : Boolean
+  + protectPrivateInformation() : void
+}
+
+class SecurityConfiguration <<Spring Security>> {
+  + configureKeycloakSecurity() : void
+  + secureEndpoints() : void
+}
+
+class KeycloakServer {
+  + authenticate(email : String, password : String) : Boolean
+  + issueToken(user : User) : AccessToken
+  + revokeToken(token : AccessToken) : void
+  + displaySignInForm() : void
+  + displayError(message : String) : void
+  + sendPasswordRecoveryEmail(email : String) : void
+  + sendAccountCreatedNotification(email : String) : void
+}
+
+class AuthenticationFlow {
+  + execute(email : String, password : String) : Boolean
+}
+
+class PasswordRecoveryFlow {
+  + execute(email : String) : void
+}
+
+class SignInFormTheme {
+  - themeName : String
+}
+
+class EmailSettings {
+  - apiKey : String
+  - password : String
+}
+
+class SendGridSMTP {
+  + sendEmail(recipient : String, content : String) : void
+}
+
+User "1" --> "1" Role
+User "1" --> "0..*" UserSession : has
+UserSession "1" *-- "0..1" AccessToken
+AccessToken "0..*" --> "1" User : issued to
+
+FrontEndApplication ..> KeycloakServer : redirects to / logs out via
+FrontEndApplication --> UserSession : stores
+FrontEndApplication ..> BackEndApplication : requests with token
+BackEndApplication ..> KeycloakServer : verifies token with
+BackEndApplication --> SecurityConfiguration : secured by
+SecurityConfiguration ..> KeycloakServer : integrates
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- EmailSettings
+KeycloakServer ..> AccessToken : issues / revokes
+KeycloakServer ..> SendGridSMTP : sends emails via
+EmailSettings ..> SendGridSMTP : configures
+
+@enduml

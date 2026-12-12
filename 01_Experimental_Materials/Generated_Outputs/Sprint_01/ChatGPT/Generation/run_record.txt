@@ -1,0 +1,17 @@
+Model: ChatGPT
+Sprint: Sprint 1
+Strategy: Regenerate
+Run: R1
+
+Date:
+Start Time:
+End Time:
+Response Time:
+Attempt Number: 1
+
+Technical Validity:
+Class Diagram Produced:
+Sequence Diagram Produced:
+PlantUML Rendered:
+Target Scenario Correct:
+Notes:

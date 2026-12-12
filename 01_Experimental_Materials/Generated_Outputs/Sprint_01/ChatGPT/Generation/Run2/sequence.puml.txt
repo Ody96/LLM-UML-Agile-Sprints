@@ -1,0 +1,44 @@
+@startuml
+title Sprint 1 - Authentication - Authenticate Sequence Diagram
+
+actor Administrator
+actor "Project Manager" as ProjectManager
+actor "Project Member" as ProjectMember
+actor Client
+
+participant "Front-End Application" as FrontEnd
+participant Keycloak
+
+Administrator -> FrontEnd : login-to-proceed
+ProjectManager -> FrontEnd : login-to-proceed
+ProjectMember -> FrontEnd : login-to-proceed
+Client -> FrontEnd : login-to-proceed
+
+FrontEnd -> Keycloak : redirect to login screen
+Keycloak --> Administrator : display login screen
+Keycloak --> ProjectManager : display login screen
+Keycloak --> ProjectMember : display login screen
+Keycloak --> Client : display login screen
+
+Administrator -> Keycloak : enter email and password\nclick Sign In
+ProjectManager -> Keycloak : enter email and password\nclick Sign In
+ProjectMember -> Keycloak : enter email and password\nclick Sign In
+Client -> Keycloak : enter email and password\nclick Sign In
+
+Keycloak -> Keycloak : verify email and password
+
+alt Correct email and password
+  Keycloak --> FrontEnd : user information and token
+  FrontEnd --> Administrator : redirect to home page
+  FrontEnd --> ProjectManager : redirect to home page
+  FrontEnd --> ProjectMember : redirect to home page
+  FrontEnd --> Client : redirect to home page
+else Incorrect email and password
+  Keycloak -> Keycloak : abort login process
+  Keycloak --> Administrator : redirect to sign-in page\nand display error message
+  Keycloak --> ProjectManager : redirect to sign-in page\nand display error message
+  Keycloak --> ProjectMember : redirect to sign-in page\nand display error message
+  Keycloak --> Client : redirect to sign-in page\nand display error message
+end
+
+@enduml

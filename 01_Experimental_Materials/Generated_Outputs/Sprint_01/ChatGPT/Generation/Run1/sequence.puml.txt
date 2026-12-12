@@ -1,0 +1,27 @@
+@startuml
+title Sprint 1 - Authenticate - Sequence Diagram
+
+actor "User\n(Administrator / Project Manager /\nProject Member / Client)" as User
+participant "Front-End Application" as FrontEnd
+participant "Keycloak" as Keycloak
+participant "User Session" as Session
+
+User -> FrontEnd : Click login-to-proceed
+FrontEnd -> Keycloak : Redirect to login screen
+Keycloak --> User : Display Keycloak sign-in page
+
+User -> Keycloak : Enter email and password
+User -> Keycloak : Click Sign In
+Keycloak -> Keycloak : Verify email and password
+
+alt Valid email and password
+    Keycloak -> Keycloak : Retrieve user information\nand access token
+    Keycloak -> Session : Save access token and user information
+    Keycloak --> FrontEnd : Send user information and token
+    FrontEnd --> User : Redirect to application home page
+else Incorrect email/password combination
+    Keycloak -> Keycloak : Abort login process
+    Keycloak --> User : Redirect to sign-in page\nand display error message
+end
+
+@enduml

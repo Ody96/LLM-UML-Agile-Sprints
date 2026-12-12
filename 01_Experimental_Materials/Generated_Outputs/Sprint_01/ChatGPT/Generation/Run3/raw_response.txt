@@ -1,0 +1,93 @@
+@startuml
+title Sprint 1 - Authentication - Class Diagram
+
+class User {
+  - email
+  - password
+  - accessToken
+  + login()
+  + logout()
+  + recoverPassword()
+}
+
+class Administrator
+class ProjectManager
+class ProjectMember
+class Client
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displayErrorMessage()
+  + logout()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + sendUserInformationAndToken()
+  + recoverPassword()
+  + revokeAccessToken()
+  + configureEmailSettings()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendEmail()
+}
+
+class UserSession {
+  - accessToken
+  + saveAccessToken()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication : uses
+FrontEndApplication --> Keycloak : authentication
+BackEndApplication --> Keycloak : security integration
+BackEndApplication --> SpringSecurity : security
+SpringSecurity --> Keycloak : uses
+Keycloak --> UserSession : stores token
+Keycloak --> SendGrid : email configuration
+Keycloak --> User : authenticates / protects
+
+@enduml
+
+
+@startuml
+title Sprint 1 - Authenticate - Sequence Diagram
+
+actor User
+participant "Front-End Application" as FrontEnd
+participant Keycloak
+participant "User Session" as Session
+
+User -> FrontEnd : click login-to-proceed
+FrontEnd -> Keycloak : redirect to login screen
+Keycloak --> User : display login screen
+
+User -> Keycloak : enter email and password
+User -> Keycloak : click Sign In
+Keycloak -> Keycloak : verify email and password
+
+alt Valid email and password
+  Keycloak --> FrontEnd : user information and token
+  FrontEnd -> Session : save access token
+  FrontEnd --> User : redirect to application home page
+else Incorrect email/password combination
+  Keycloak -> Keycloak : abort login process
+  Keycloak --> User : redirect to sign-in page\nand display error message
+end
+
+@enduml

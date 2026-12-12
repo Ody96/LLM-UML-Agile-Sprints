@@ -1,0 +1,114 @@
+@startuml 
+Sprint1_Authentication_ClassDiagram
+title Sprint 1 - Authentication : Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ---------- Users & roles ----------
+class User {
+  - email : String
+  - password : String
+  + login() : void
+  + logout() : void
+  + recoverPassword() : void
+}
+
+class Administrator
+class ProjectManager
+class ProjectMember
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+' ---------- Front-end ----------
+class FrontEndApplication {
+  + showLoginButton() : void
+  + redirectToKeycloak() : void
+  + showLogoutMenu() : void
+  + redirectToHomePage() : void
+  + displayError(message : String) : void
+}
+
+' ---------- Back-end ----------
+class BackEndApplication {
+  + protectPrivateInformation() : void
+  + validateToken(token : AccessToken) : boolean
+}
+
+class SpringSecurityConfig {
+  + configureSecurity() : void
+}
+
+' ---------- Keycloak ----------
+class KeycloakServer {
+  + authenticate(email : String, password : String) : AuthenticationResult
+  + issueToken(user : User) : AccessToken
+  + revokeToken(token : AccessToken) : void
+  + sendAccountCreatedNotification(email : String) : void
+  + triggerPasswordRecovery(email : String) : void
+}
+
+class AuthenticationFlow {
+  + execute(email : String, password : String) : AuthenticationResult
+}
+
+class PasswordRecoveryFlow {
+  + execute(email : String) : void
+}
+
+class SignInFormTheme
+
+class KeycloakEmailSettings {
+  - apiKey : String
+  - password : String
+}
+
+' ---------- SendGrid ----------
+class SendGridSMTP {
+  + sendEmail(to : String, content : String) : void
+}
+
+' ---------- Token / session ----------
+class AccessToken {
+  - value : String
+}
+
+class UserSession {
+  - userInformation : String
+  + saveToken(token : AccessToken) : void
+  + clear() : void
+}
+
+class AuthenticationResult {
+  - success : boolean
+  - errorMessage : String
+}
+
+' ---------- Relationships ----------
+User "1" --> "1" FrontEndApplication : uses
+FrontEndApplication --> KeycloakServer : redirects to login / logout
+FrontEndApplication --> BackEndApplication : sends requests with token
+BackEndApplication --> SpringSecurityConfig : secured by
+BackEndApplication --> KeycloakServer : verifies token
+SpringSecurityConfig ..> KeycloakServer : integrates
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- KeycloakEmailSettings
+KeycloakServer ..> AccessToken : issues / revokes
+KeycloakServer ..> AuthenticationResult : returns
+AuthenticationFlow ..> AuthenticationResult : produces
+
+KeycloakEmailSettings --> SendGridSMTP : configured with API key
+KeycloakServer --> SendGridSMTP : sends emails via
+
+User "1" --> "0..1" UserSession : has
+UserSession "1" --> "0..1" AccessToken : stores
+FrontEndApplication --> UserSession : reads / saves
+
+@enduml

@@ -1,0 +1,144 @@
+@startuml Sprint1_Authentication_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - email : String
+  - password : String
+  - role : Role
+}
+
+class AccessToken {
+  - tokenValue : String
+  - revoked : Boolean
+  + revoke() : void
+}
+
+class UserSession {
+  - accessToken : AccessToken
+  - userInformation : String
+  + save(token : AccessToken, userInfo : String) : void
+  + clear() : void
+}
+
+package "Front-end" {
+  class LoginPage {
+    + clickLoginToProceed() : void
+    + displayError(message : String) : void
+  }
+
+  class HomePage
+
+  class LogoutMenu {
+    + clickLogout() : void
+  }
+
+  class FrontendKeycloakAdapter {
+    + redirectToLogin() : void
+    + handleAuthResponse() : void
+    + logout() : void
+  }
+}
+
+package "Back-end" {
+  class SecurityConfig {
+    + configureSecurity() : void
+    + protectPrivateInformation() : void
+  }
+
+  class BackendKeycloakAdapter {
+    + validateToken(token : AccessToken) : Boolean
+    + revokeToken(token : AccessToken) : void
+  }
+}
+
+package "Keycloak Server" {
+  class KeycloakServer {
+    + authenticate(email : String, password : String) : AccessToken
+    + sendUserInformationAndToken() : void
+    + recoverPassword(email : String) : void
+    + logout(token : AccessToken) : void
+    + revokeToken(token : AccessToken) : void
+  }
+
+  class AuthenticationFlow
+  class PasswordRecoveryFlow
+  class SignInFormTheme
+  class EmailSettings {
+    - apiKey : String
+    - password : String
+  }
+}
+
+class SendGridSMTP {
+  + sendAccountCreatedNotification(email : String) : void
+  + sendPasswordRecoveryEmail(email : String) : void
+}
+
+User --> Role
+User "1" -- "0..1" UserSession : has >
+UserSession "1" --> "0..1" AccessToken
+
+LoginPage ..> FrontendKeycloakAdapter : uses
+LogoutMenu ..> FrontendKeycloakAdapter : uses
+FrontendKeycloakAdapter ..> KeycloakServer : redirects / requests
+FrontendKeycloakAdapter ..> UserSession : saves token
+FrontendKeycloakAdapter ..> HomePage : redirects to
+
+SecurityConfig --> BackendKeycloakAdapter
+BackendKeycloakAdapter ..> KeycloakServer : validates / revokes
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- EmailSettings
+EmailSettings ..> SendGridSMTP : configured with
+KeycloakServer ..> SendGridSMTP : sends emails via
+KeycloakServer ..> AccessToken : issues / revokes
+
+@enduml
+
+
+@startuml Sprint1_Authenticate_SequenceDiagram
+title Authenticate Use Case
+autonumber
+
+actor "User" as U
+participant "Front-end\nApplication" as FE
+participant "Keycloak\nServer" as KC
+participant "Back-end\nApplication" as BE
+
+note over U : Precondition: user is logged out
+
+U -> FE : clickLoginToProceed()
+FE -> KC : redirect to Keycloak login screen
+KC --> U : display login screen
+
+U -> KC : enter email and password
+U -> KC : click Sign In
+KC -> KC : verify email and password
+
+alt Valid email and password (nominal)
+  KC --> FE : user information + access token
+  FE -> FE : save token and user information in session
+  FE --> U : redirect to application home page
+  opt Access to private data
+    FE -> BE : request with access token
+    BE -> KC : validate token
+    KC --> BE : token valid
+    BE --> FE : protected response
+  end
+  note over U : Post-condition: user is logged in
+else Incorrect email/password combination (alternative)
+  KC -> KC : abort login process
+  KC --> U : redirect to sign-in page and display error message
+end
+
+@enduml

@@ -1,0 +1,162 @@
+@startuml Sprint1_Authentication_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - email : String
+  - password : String
+  - role : Role
+}
+
+class AccessToken {
+  - tokenValue : String
+  - isRevoked : Boolean
+  + revoke() : void
+}
+
+class UserSession {
+  - sessionId : String
+  - userInformation : String
+  - accessToken : AccessToken
+  + save(userInfo : String, token : AccessToken) : void
+  + clear() : void
+}
+
+class FrontEndApplication {
+  + displayLoginButton() : void
+  + redirectToKeycloakLogin() : void
+  + redirectToHomePage() : void
+  + displayLogoutMenu() : void
+  + logout() : void
+  + saveSession(userInfo : String, token : AccessToken) : void
+}
+
+class BackEndApplication {
+  + validateToken(token : AccessToken) : Boolean
+  + protectPrivateInformation() : void
+}
+
+class SecurityConfiguration <<Spring Security>> {
+  + configureKeycloakSecurity() : void
+  + secureEndpoints() : void
+}
+
+class KeycloakServer {
+  + authenticate(email : String, password : String) : Boolean
+  + issueToken(user : User) : AccessToken
+  + revokeToken(token : AccessToken) : void
+  + displaySignInForm() : void
+  + displayError(message : String) : void
+  + sendPasswordRecoveryEmail(email : String) : void
+  + sendAccountCreatedNotification(email : String) : void
+}
+
+class AuthenticationFlow {
+  + execute(email : String, password : String) : Boolean
+}
+
+class PasswordRecoveryFlow {
+  + execute(email : String) : void
+}
+
+class SignInFormTheme {
+  - themeName : String
+}
+
+class EmailSettings {
+  - apiKey : String
+  - password : String
+}
+
+class SendGridSMTP {
+  + sendEmail(recipient : String, content : String) : void
+}
+
+User "1" --> "1" Role
+User "1" --> "0..*" UserSession : has
+UserSession "1" *-- "0..1" AccessToken
+AccessToken "0..*" --> "1" User : issued to
+
+FrontEndApplication ..> KeycloakServer : redirects to / logs out via
+FrontEndApplication --> UserSession : stores
+FrontEndApplication ..> BackEndApplication : requests with token
+BackEndApplication ..> KeycloakServer : verifies token with
+BackEndApplication --> SecurityConfiguration : secured by
+SecurityConfiguration ..> KeycloakServer : integrates
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- EmailSettings
+KeycloakServer ..> AccessToken : issues / revokes
+KeycloakServer ..> SendGridSMTP : sends emails via
+EmailSettings ..> SendGridSMTP : configures
+
+@enduml
+
+
+@startuml Sprint1_Authenticate_SequenceDiagram
+title Authenticate Use Case
+autonumber
+
+actor User as "User\n(Administrator, Project Manager,\nProject Member, Client)"
+participant "Front-End Application" as FE
+participant "Keycloak Server" as KC
+participant "Back-End Application" as BE
+
+note over User, FE : Precondition: the user is logged out
+
+User -> FE : click "login to proceed" button
+FE -> KC : redirect to Keycloak login screen
+KC --> User : display sign-in form
+
+User -> KC : enter email and password
+User -> KC : click "Sign In"
+KC -> KC : verify email and password
+
+alt Valid email and password
+    KC --> FE : send user information and token
+    FE -> FE : save user information and token\nin current user session
+    FE --> User : redirect to application home page
+    note over User, FE : Post-condition: the user is logged in
+else Incorrect email/password combination
+    KC -> KC : abort login process
+    KC --> User : redirect to sign-in page\nand display error message
+end
+
+@enduml
+
+@startuml
+title Sprint 1 - Authenticate - Sequence Diagram
+
+actor "User\n(Administrator / Project Manager /\nProject Member / Client)" as User
+participant "Front-End Application" as FrontEnd
+participant "Keycloak" as Keycloak
+participant "User Session" as Session
+
+User -> FrontEnd : Click login-to-proceed
+FrontEnd -> Keycloak : Redirect to login screen
+Keycloak --> User : Display Keycloak sign-in page
+
+User -> Keycloak : Enter email and password
+User -> Keycloak : Click Sign In
+Keycloak -> Keycloak : Verify email and password
+
+alt Valid email and password
+    Keycloak -> Keycloak : Retrieve user information\nand access token
+    Keycloak -> Session : Save access token and user information
+    Keycloak --> FrontEnd : Send user information and token
+    FrontEnd --> User : Redirect to application home page
+else Incorrect email/password combination
+    Keycloak -> Keycloak : Abort login process
+    Keycloak --> User : Redirect to sign-in page\nand display error message
+end
+
+@enduml

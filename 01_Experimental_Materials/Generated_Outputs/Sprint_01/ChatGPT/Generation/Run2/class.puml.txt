@@ -1,0 +1,49 @@
+@startuml
+title Sprint 1 - Authentication - Class Diagram
+
+class User {
+  +email
+  +password
+}
+
+class FrontEndApplication {
+  +loginToProceed()
+  +displayHomePage()
+  +displaySignInPage()
+  +displayErrorMessage()
+  +logout()
+}
+
+class BackEndApplication {
+}
+
+class Keycloak {
+  +authenticate(email, password)
+  +recoverPassword()
+  +logout()
+  +revokeAccessToken()
+  +sendUserInformationAndToken()
+}
+
+class UserSession {
+  +accessToken
+}
+
+class SendGridSMTP {
+  +apiKey
+  +password
+}
+
+class ApplicationSecurity {
+}
+
+User --> FrontEndApplication : uses
+FrontEndApplication --> Keycloak : redirects/authenticates
+Keycloak --> BackEndApplication : integrated with
+BackEndApplication --> ApplicationSecurity : uses
+ApplicationSecurity --> Keycloak : Keycloak security
+Keycloak --> UserSession : stores access token
+Keycloak --> SendGridSMTP : uses email settings
+Keycloak --> User : protects information
+
+@enduml

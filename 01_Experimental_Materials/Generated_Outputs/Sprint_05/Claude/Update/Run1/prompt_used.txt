@@ -1,0 +1,515 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model to incorporate the new requirements introduced in Sprint 5 - Task Management.
+
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only 
+Create Task.
+
+Target Sequence Scenario:
+
+Create Task
+
+PREVIOUS CLASS DIAGRAM
+=============================
+@startuml
+ Sprint4_TaskPriorityCategory_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - password : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class Project {
+  - projectId : String
+  - name : String
+  - description : String
+  - status : ProjectStatus
+}
+
+class ProductBacklog {
+  - backlogId : String
+}
+
+class Sprint {
+  - sprintId : String
+  - name : String
+  - isCurrent : Boolean
+}
+
+class TaskCategory {
+  - categoryId : String
+  - title : String
+}
+
+class TaskPriority {
+  - priorityId : String
+  - title : String
+}
+
+class AccessToken {
+  - tokenValue : String
+  - isRevoked : Boolean
+  + revoke() : void
+}
+
+class UserSession {
+  - sessionId : String
+  - userInformation : String
+  - accessToken : AccessToken
+  + save(userInfo : String, token : AccessToken) : void
+  + clear() : void
+}
+
+class FrontEndApplication {
+  + displayLoginButton() : void
+  + redirectToKeycloakLogin() : void
+  + redirectToHomePage() : void
+  + displayLogoutMenu() : void
+  + logout() : void
+  + saveSession(userInfo : String, token : AccessToken) : void
+  + displayApplicationMenu() : void
+}
+
+class UsersScreen {
+  + displayUsersList(users : List<User>) : void
+  + displayAddUserTab() : void
+  + displayUserInformation(user : User) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class ProfileScreen {
+  + displayProfile(user : User) : void
+  + displayEditProfileForm() : void
+  + displayChangePasswordForm() : void
+}
+
+class ProjectsScreen {
+  + displayProjectsList(projects : List<Project>) : void
+  + displayCreateProjectForm() : void
+  + displayEditProjectForm(project : Project) : void
+  + displayProjectInformation(project : Project) : void
+  + displayAssignMembersForm() : void
+  + displayChangeStatusForm() : void
+  + displayAssignClientRepresentativeForm() : void
+  + displayProjectBacklog(backlog : ProductBacklog) : void
+  + displayCurrentSprint(sprint : Sprint) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class TaskCategoriesScreen {
+  + displayCategoriesList(categories : List<TaskCategory>) : void
+  + displayAddCategoryTab() : void
+  + displayEditCategoryForm(category : TaskCategory) : void
+  + displaySuccessMessage(message : String) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class TaskPrioritiesScreen {
+  + displayPrioritiesList(priorities : List<TaskPriority>) : void
+  + displayAddPriorityTab() : void
+  + displayEditPriorityForm(priority : TaskPriority) : void
+  + displaySuccessMessage(message : String) : void
+  + displayErrorMessage(message : String) : void
+}
+
+class BackEndApplication {
+  + validateToken(token : AccessToken) : Boolean
+  + protectPrivateInformation() : void
+}
+
+class UserManagementController {
+  + addUser(user : User, role : Role) : Boolean
+  + modifyUserRole(email : String, newRole : Role) : void
+  + deleteUser(email : String) : void
+  + consultUser(email : String) : User
+  + consultUserList() : List<User>
+  + consultProfile(email : String) : User
+  + modifyProfile(email : String, user : User) : void
+  + modifyPassword(email : String, newPassword : String) : void
+}
+
+class ProjectManagementController {
+  + createProject(project : Project, clientEmail : String, managerEmail : String) : Boolean
+  + modifyProject(projectId : String, project : Project) : void
+  + assignMembers(projectId : String, memberEmails : List<String>) : void
+  + changeProjectStatus(projectId : String, newStatus : ProjectStatus) : void
+  + assignClientRepresentative(projectId : String, clientEmail : String) : void
+  + consultAssignedProjects(email : String) : List<Project>
+  + consultProject(projectId : String) : Project
+  + consultProjectBacklog(projectId : String) : ProductBacklog
+  + consultCurrentSprint(projectId : String) : Sprint
+}
+
+class TaskCategoryController {
+  + addCategory(category : TaskCategory) : Boolean
+  + modifyCategory(categoryId : String, category : TaskCategory) : void
+  + deleteCategory(categoryId : String) : void
+  + consultCategoryList() : List<TaskCategory>
+}
+
+class TaskPriorityController {
+  + addPriority(priority : TaskPriority) : Boolean
+  + modifyPriority(priorityId : String, priority : TaskPriority) : void
+  + deletePriority(priorityId : String) : void
+  + consultPriorityList() : List<TaskPriority>
+}
+
+class ProjectNotificationService {
+  + notifyMemberAssigned(memberEmail : String, project : Project) : void
+  + notifyClientAssigned(clientEmail : String, project : Project) : void
+  + notifyStatusChanged(clientEmail : String, project : Project) : void
+}
+
+class UserRepository {
+  + existsByEmail(email : String) : Boolean
+  + save(user : User) : void
+  + findByEmail(email : String) : User
+  + findAll() : List<User>
+  + updateRole(email : String, role : Role) : void
+  + update(user : User) : void
+  + delete(email : String) : void
+}
+
+class ProjectRepository {
+  + save(project : Project) : void
+  + update(project : Project) : void
+  + findById(projectId : String) : Project
+  + findByUserEmail(email : String) : List<Project>
+  + findBacklogByProjectId(projectId : String) : ProductBacklog
+  + findCurrentSprintByProjectId(projectId : String) : Sprint
+}
+
+class TaskCategoryRepository {
+  + existsByTitle(title : String) : Boolean
+  + save(category : TaskCategory) : void
+  + update(category : TaskCategory) : void
+  + findById(categoryId : String) : TaskCategory
+  + findAll() : List<TaskCategory>
+  + delete(categoryId : String) : void
+}
+
+class TaskPriorityRepository {
+  + existsByTitle(title : String) : Boolean
+  + save(priority : TaskPriority) : void
+  + update(priority : TaskPriority) : void
+  + findById(priorityId : String) : TaskPriority
+  + findAll() : List<TaskPriority>
+  + delete(priorityId : String) : void
+}
+
+class ApplicationDatabase {
+}
+
+class SecurityConfiguration <<Spring Security>> {
+  + configureKeycloakSecurity() : void
+  + secureEndpoints() : void
+}
+
+class KeycloakServer {
+  + authenticate(email : String, password : String) : Boolean
+  + issueToken(user : User) : AccessToken
+  + revokeToken(token : AccessToken) : void
+  + displaySignInForm() : void
+  + displayError(message : String) : void
+  + sendPasswordRecoveryEmail(email : String) : void
+  + sendAccountCreatedNotification(email : String) : void
+  + createUser(user : User) : void
+  + assignRole(email : String, role : Role) : void
+  + updateRole(email : String, role : Role) : void
+  + deleteUser(email : String) : void
+  + updatePassword(email : String, newPassword : String) : void
+}
+
+class AuthenticationFlow {
+  + execute(email : String, password : String) : Boolean
+}
+
+class PasswordRecoveryFlow {
+  + execute(email : String) : void
+}
+
+class SignInFormTheme {
+  - themeName : String
+}
+
+class EmailSettings {
+  - apiKey : String
+  - password : String
+}
+
+class SendGridSMTP {
+  + sendEmail(recipient : String, content : String) : void
+}
+
+User "1" --> "1" Role
+User "1" --> "0..*" UserSession : has
+UserSession "1" *-- "0..1" AccessToken
+AccessToken "0..*" --> "1" User : issued to
+
+Project "1" --> "1" ProjectStatus
+Project "0..*" --> "1" User : managed by (project manager)
+Project "0..*" --> "1" User : client representative
+Project "0..*" --> "0..*" User : members
+Project "1" *-- "1" ProductBacklog
+Project "1" *-- "0..*" Sprint
+
+FrontEndApplication ..> KeycloakServer : redirects to / logs out via
+FrontEndApplication --> UserSession : stores
+FrontEndApplication ..> BackEndApplication : requests with token
+FrontEndApplication *-- UsersScreen
+FrontEndApplication *-- ProfileScreen
+FrontEndApplication *-- ProjectsScreen
+FrontEndApplication *-- TaskCategoriesScreen
+FrontEndApplication *-- TaskPrioritiesScreen
+UsersScreen ..> UserManagementController : requests
+ProfileScreen ..> UserManagementController : requests
+ProjectsScreen ..> ProjectManagementController : requests
+TaskCategoriesScreen ..> TaskCategoryController : requests
+TaskPrioritiesScreen ..> TaskPriorityController : requests
+
+BackEndApplication ..> KeycloakServer : verifies token with
+BackEndApplication --> SecurityConfiguration : secured by
+BackEndApplication *-- UserManagementController
+BackEndApplication *-- ProjectManagementController
+BackEndApplication *-- TaskCategoryController
+BackEndApplication *-- TaskPriorityController
+BackEndApplication *-- ProjectNotificationService
+SecurityConfiguration ..> KeycloakServer : integrates
+
+UserManagementController --> UserRepository : uses
+UserManagementController ..> KeycloakServer : creates / updates / deletes users via
+ProjectManagementController --> ProjectRepository : uses
+ProjectManagementController --> UserRepository : uses
+ProjectManagementController ..> ProjectNotificationService : notifies via
+TaskCategoryController --> TaskCategoryRepository : uses
+TaskPriorityController --> TaskPriorityRepository : uses
+ProjectNotificationService ..> SendGridSMTP : sends emails via
+UserRepository ..> ApplicationDatabase : persists in
+ProjectRepository ..> ApplicationDatabase : persists in
+TaskCategoryRepository ..> ApplicationDatabase : persists in
+TaskPriorityRepository ..> ApplicationDatabase : persists in
+UserRepository "1" --> "0..*" User : manages
+ProjectRepository "1" --> "0..*" Project : manages
+TaskCategoryRepository "1" --> "0..*" TaskCategory : manages
+TaskPriorityRepository "1" --> "0..*" TaskPriority : manages
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- EmailSettings
+KeycloakServer ..> AccessToken : issues / revokes
+KeycloakServer ..> SendGridSMTP : sends emails via
+EmailSettings ..> SendGridSMTP : configures
+
+@enduml
+
+PREVIOUS SEQUENCE DIAGRAM
+================================
+@startuml Sprint4_AddCategory_SequenceDiagram
+title Add Category Use Case
+autonumber
+
+actor "Administrator" as ADMIN
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Application Database" as DB
+
+note over ADMIN, FE : Precondition: the administrator is authenticated\nand the task category does not exist in the application database
+
+ADMIN -> FE : click task category menu element
+FE -> BE : consultCategoryList(token)
+BE -> BE : validate token
+BE -> DB : find all task categories
+DB --> BE : categories list
+BE --> FE : categories list
+FE --> ADMIN : display task categories list screen
+
+ADMIN -> FE : click add a new category tab menu
+FE --> ADMIN : display add category tab
+
+ADMIN -> FE : enter the new category title
+ADMIN -> FE : click add new category button
+FE -> BE : addCategory(category, token)
+BE -> BE : validate token
+BE -> DB : check that the category title does not exist
+DB --> BE : category does not exist
+BE -> DB : save new category
+DB --> BE : category saved
+BE --> FE : category created
+FE --> ADMIN : display confirmation message\n(task category successfully created)
+
+note over ADMIN, FE : Post-condition: the task category list is updated with a new category
+
+@enduml
+
+NEW REQUIREMENTS 
+==============================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Five - Task Management
+
+Sprint Description:
+This sprint covers the task management module, including task creation, assignment and reassignment, task validation, task status management, time tracking, comments, attachments, and email notifications.
+
+Sprint Five Backlog
+
+ID 7.1
+User story:
+As a project manager, I want to create a new task.
+
+Task:
+- Implement task creation.
+
+ID 7.2
+User story:
+As a project manager, I want to assign a task to a member.
+
+Task:
+- Implement the assign/reassign task to a member feature.
+
+ID 7.3
+User story:
+As a project manager, I want to approve a client pending task.
+
+Task:
+- Approve client task.
+
+ID 7.4
+User story:
+As a project manager, I want to validate a task.
+
+Task:
+- Implement task validation.
+
+ID 7.5
+User story:
+As a project manager, I want to assign a task to a sprint.
+
+Task:
+- Assign a task to a sprint.
+
+ID 7.6
+User story:
+As a project member, I want to change the task status.
+
+Task:
+- Change task status.
+
+ID 7.7
+User story:
+As a project member, I want to set my consumed time for the task.
+
+Tasks:
+- Implement the consumed task duration section.
+- Transform the task duration.
+- Implement the task duration display section.
+
+ID 7.8
+User story:
+As a project member, project manager, or client, I want to make a comment on a task.
+
+Tasks:
+- Implement the task comment section.
+- Implement the task comments display section.
+
+ID 7.9
+User story:
+As a client, I want to create a task.
+
+Task:
+- Add the create task UI to the client portal.
+
+ID 7.10
+User story:
+As a user, I want to attach documents to a task.
+
+Tasks:
+- Upload files, including images, Word documents, Excel files, and PDF files.
+- Consult uploaded files.
+
+ID 7.11
+User story:
+As a client, I want to consult my pending validation tasks.
+
+Task:
+- Create the pending client task screen.
+
+ID 7.12
+User story:
+As a client, I want to consult my related project tasks.
+
+Task:
+- Display client-related tasks.
+
+ID 7.13
+User story:
+As a project manager, I want to be notified when the task status changes.
+
+Task:
+- Implement email notification for task status changes.
+
+ID 7.14
+User story:
+As a project manager, client, or project member, I want to be notified when a new comment has been created on the task.
+
+Task:
+- Implement email notification for task comment changes.
+
+Textual Description of the Create Task Use Case
+
+Use Case Name:
+Create Task
+
+Actor:
+Project Manager
+
+Goal:
+Create a new task.
+
+Precondition:
+A new task is to be created.
+
+Post-condition:
+The task list is updated.
+
+Nominal Scenario:
+1. The Project Manager clicks the task menu element.
+2. The Project Manager clicks the add a new task tab menu.
+3. The Project Manager chooses the project in which the new task will be created from the drop-down list.
+4. The Project Manager chooses the issue type, or task category, of the task.
+5. The Project Manager chooses the issue priority of the task.
+6. The Project Manager enters the task description.
+7. The Project Manager assigns the task to a project member who belongs to the project from the drop-down list.
+8. The Project Manager may optionally assign the task to a sprint that belongs to the project from the drop-down list.
+9. The Project Manager sets the estimated time of the task.
+10. The Project Manager clicks the create a new task button.
+11. A confirmation message appears when the task has been successfully created.

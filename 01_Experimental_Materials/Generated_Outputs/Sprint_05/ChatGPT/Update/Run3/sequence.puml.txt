@@ -1,0 +1,43 @@
+@startuml
+title Sprint 5 - Create Task - Sequence Diagram
+
+actor "Project Manager" as ProjectManager
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+ProjectManager -> FrontEnd : click task menu element
+FrontEnd --> ProjectManager : display task menu
+
+ProjectManager -> FrontEnd : click add a new task tab
+FrontEnd --> ProjectManager : display add task tab
+
+ProjectManager -> FrontEnd : choose project
+
+ProjectManager -> FrontEnd : choose task category
+
+ProjectManager -> FrontEnd : choose task priority
+
+ProjectManager -> FrontEnd : enter task description
+
+ProjectManager -> FrontEnd : choose project member
+
+opt Assign task to a sprint
+  ProjectManager -> FrontEnd : choose sprint
+end
+
+ProjectManager -> FrontEnd : set estimated task time
+
+ProjectManager -> FrontEnd : click create a new task button
+
+FrontEnd -> BackEnd : create task(project, category, priority,\ndescription, member, sprint, estimatedTime)
+
+BackEnd -> Database : create task(project, category, priority,\ndescription, member, sprint, estimatedTime)
+
+Database --> BackEnd : task created
+
+BackEnd --> FrontEnd : task creation successful
+
+FrontEnd --> ProjectManager : display confirmation message
+
+@enduml

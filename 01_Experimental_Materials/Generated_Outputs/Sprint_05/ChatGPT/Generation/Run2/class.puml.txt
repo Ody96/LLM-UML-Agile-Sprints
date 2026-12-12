@@ -1,0 +1,160 @@
+@startuml
+title Sprint 5 - Task Management - Class Diagram
+allowmixing
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + commentOnTask()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTime()
+  + commentOnTask()
+}
+
+class Client {
+  + createTask()
+  + commentOnTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+}
+
+class Project {
+  - name
+  - status
+}
+
+class Sprint
+
+class Task {
+  - description
+  - estimatedTime
+  - consumedTime
+  - status
+  + changeStatus()
+  + setConsumedTime()
+}
+
+class Category {
+  - title
+}
+
+class Priority
+
+class Comment
+
+class Attachment {
+  + uploadFile()
+  + consultFile()
+}
+
+class FrontEndApplication
+
+class BackEndApplication
+
+class Keycloak {
+  + authenticate()
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+  + modifyPassword()
+  + recoverPassword()
+  + revokeAccessToken()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendAccountCreationEmail()
+  + sendProjectAssignmentEmail()
+  + sendClientAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+  + sendTaskStatusChangeEmail()
+  + sendTaskCommentChangeEmail()
+}
+
+database ApplicationDatabase
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+ProjectManager "1" -- "0..*" Project : manages >
+ProjectMember "0..*" -- "0..*" Project : assigned to >
+Client "0..1" -- "0..*" Project : represents >
+Project "1" -- "0..*" Sprint : contains >
+Project "1" -- "0..*" Task : contains >
+
+Task "0..*" --> "1" Category : category
+Task "0..*" --> "1" Priority : priority
+Task "0..*" --> "0..1" ProjectMember : assigned to
+Task "0..*" --> "0..1" Sprint : assigned to
+
+Task "1" -- "0..*" Comment : has >
+User "1" -- "0..*" Comment : creates >
+
+Task "1" -- "0..*" Attachment : has >
+User "1" -- "0..*" Attachment : uploads >
+
+User --> FrontEndApplication
+FrontEndApplication --> BackEndApplication
+BackEndApplication --> ApplicationDatabase
+
+FrontEndApplication --> Keycloak
+BackEndApplication --> Keycloak
+BackEndApplication --> SpringSecurity
+BackEndApplication --> SendGrid
+
+@enduml

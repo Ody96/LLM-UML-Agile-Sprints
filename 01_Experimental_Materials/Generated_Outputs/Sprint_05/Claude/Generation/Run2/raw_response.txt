@@ -1,0 +1,243 @@
+@startuml Sprint5_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty members
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum FileType {
+  IMAGE
+  WORD
+  EXCEL
+  PDF
+}
+
+class User {
+  - id : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+  + login()
+  + logout()
+  + consultProfile()
+  + modifyProfile()
+  + modifyPassword()
+  + recoverPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUser()
+  + consultUserList()
+  + createProject()
+  + modifyProject()
+  + createCategory()
+  + modifyCategory()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriority()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + assignMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + createTask()
+  + assignTaskToMember()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+}
+
+class ProjectMember {
+  + changeTaskStatus()
+  + setConsumedTime()
+}
+
+class Client {
+  + createTask()
+  + consultPendingTasks()
+  + consultRelatedTasks()
+}
+
+class Project {
+  - id : String
+  - name : String
+  - description : String
+  - status : String
+  + updateInformation()
+  + changeStatus()
+  + assignMembers()
+  + assignClientRepresentative()
+  + getBacklog()
+  + getCurrentSprint()
+}
+
+class Sprint {
+  - id : String
+  - name : String
+}
+
+class Category {
+  - id : String
+  - title : String
+}
+
+class Priority {
+  - id : String
+  - title : String
+}
+
+class Task {
+  - id : String
+  - description : String
+  - estimatedTime : Duration
+  - consumedTime : Duration
+  - status : String
+  - approved : boolean
+  - validated : boolean
+  + changeStatus()
+  + setConsumedTime()
+  + assignTo()
+  + assignToSprint()
+  + approve()
+  + validate()
+}
+
+class Comment {
+  - id : String
+  - content : String
+  - createdAt : DateTime
+}
+
+class Attachment {
+  - id : String
+  - fileName : String
+  - fileType : FileType
+}
+
+class EmailNotificationService <<service>> {
+  + sendAccountCreated()
+  + sendProjectAssignment()
+  + sendProjectStatusChange()
+  + sendTaskStatusChange()
+  + sendTaskCommentNotification()
+}
+
+User --> Role
+Attachment --> FileType
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+Project "1" --> "1" ProjectManager : managed by
+Project "*" --> "*" ProjectMember : members
+Project "*" --> "0..1" Client : client representative
+Project "1" *-- "*" Sprint : sprints
+Project "1" o-- "*" Task : backlog
+
+Task "*" --> "1" Category : issue type
+Task "*" --> "1" Priority : issue priority
+Task "*" --> "0..1" ProjectMember : assigned to
+Task "*" --> "0..1" Sprint : belongs to
+Task "*" --> "1" User : created by
+Task "1" *-- "*" Comment
+Task "1" *-- "*" Attachment
+
+Comment "*" --> "1" User : author
+Attachment "*" --> "1" User : uploaded by
+
+EmailNotificationService ..> User : notifies
+EmailNotificationService ..> Task
+EmailNotificationService ..> Project
+@enduml
+
+
+@startuml Sprint5_Sequence_CreateTask
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Project Manager" as PM
+participant "Task UI\n(Mobile App)" as UI
+participant TaskController
+participant TaskService
+participant ProjectRepository
+participant CategoryRepository
+participant PriorityRepository
+participant SprintRepository
+participant TaskRepository
+database "Application\nDatabase" as DB
+
+PM -> UI : click task menu element
+PM -> UI : click "add a new task" tab
+UI -> TaskController : getTaskFormData()
+TaskController -> TaskService : getTaskFormData()
+TaskService -> ProjectRepository : findProjectsOfManager()
+ProjectRepository -> DB : query
+DB --> ProjectRepository : projects
+ProjectRepository --> TaskService : projects
+TaskService -> CategoryRepository : findAll()
+CategoryRepository -> DB : query
+DB --> CategoryRepository : categories
+CategoryRepository --> TaskService : categories
+TaskService -> PriorityRepository : findAll()
+PriorityRepository -> DB : query
+DB --> PriorityRepository : priorities
+PriorityRepository --> TaskService : priorities
+TaskService --> TaskController : projects, categories, priorities
+TaskController --> UI : form data
+UI --> PM : display create task form
+
+PM -> UI : choose project
+UI -> TaskController : getProjectMembersAndSprints(projectId)
+TaskController -> TaskService : getProjectMembersAndSprints(projectId)
+TaskService -> ProjectRepository : findMembers(projectId)
+ProjectRepository --> TaskService : members
+TaskService -> SprintRepository : findByProject(projectId)
+SprintRepository --> TaskService : sprints
+TaskService --> TaskController : members, sprints
+TaskController --> UI : members, sprints
+UI --> PM : display member and sprint lists
+
+PM -> UI : choose issue type (category)
+PM -> UI : choose issue priority
+PM -> UI : enter task description
+PM -> UI : choose assigned project member
+opt assign to a sprint
+  PM -> UI : choose sprint of the project
+end
+PM -> UI : set estimated time
+PM -> UI : click "create a new task" button
+
+UI -> TaskController : createTask(projectId, categoryId, priorityId,\ndescription, memberId, sprintId, estimatedTime)
+TaskController -> TaskService : createTask(taskData)
+TaskService -> TaskService : validate task data\n(member and sprint belong to project)
+
+alt valid data
+  TaskService -> TaskRepository : save(task)
+  TaskRepository -> DB : insert task
+  DB --> TaskRepository : saved task
+  TaskRepository --> TaskService : task
+  TaskService --> TaskController : created task
+  TaskController --> UI : success response
+  UI --> PM : display confirmation message\n(task list updated)
+else invalid data
+  TaskService --> TaskController : validation error
+  TaskController --> UI : error response
+  UI --> PM : display error message
+end
+@enduml

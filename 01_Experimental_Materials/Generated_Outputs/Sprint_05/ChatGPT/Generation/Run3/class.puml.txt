@@ -1,0 +1,200 @@
+@startuml
+title Sprint 5 - Task Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategory()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriority()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientPendingTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + commentOnTask()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTaskTime()
+  + commentOnTask()
+}
+
+class Client {
+  + createTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+  + commentOnTask()
+}
+
+class Project {
+  - name
+  - description
+  - status
+  + create()
+  + updateInformation()
+  + changeStatus()
+  + assignMember()
+  + updateMembers()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultInformation()
+  + consultBacklog()
+  + consultCurrentSprint()
+}
+
+class Sprint {
+}
+
+class Task {
+  - description
+  - estimatedTime
+  - consumedTime
+  - status
+  + create()
+  + assignMember()
+  + reassignMember()
+  + approve()
+  + validate()
+  + assignToSprint()
+  + changeStatus()
+  + setConsumedTime()
+  + addComment()
+  + attachDocument()
+  + consultAttachments()
+}
+
+class Category {
+  - title
+  + create()
+  + modify()
+  + delete()
+}
+
+class Priority {
+  - title
+  + create()
+  + modify()
+  + delete()
+}
+
+class Comment {
+  + create()
+}
+
+class Attachment {
+  + upload()
+  + consult()
+}
+
+class FrontEndApplication
+
+class BackEndApplication
+
+class Keycloak {
+  + authenticate()
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+  + modifyPassword()
+  + recoverPassword()
+  + revokeAccessToken()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendAccountCreationEmail()
+  + sendProjectAssignmentEmail()
+  + sendClientAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+  + sendTaskStatusChangeEmail()
+  + sendTaskCommentChangeEmail()
+}
+
+class ApplicationDatabase
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+Administrator --> FrontEndApplication
+ProjectManager --> FrontEndApplication
+ProjectMember --> FrontEndApplication
+Client --> FrontEndApplication
+
+FrontEndApplication --> BackEndApplication
+BackEndApplication --> Keycloak
+BackEndApplication --> SpringSecurity
+BackEndApplication --> SendGrid
+BackEndApplication --> ApplicationDatabase
+
+Administrator --> Project : manages
+ProjectManager --> Project : manages assigned projects
+ProjectMember --> Project : belongs to
+Client --> Project : represents
+
+Project "1" -- "0..*" Sprint
+Project "1" -- "0..*" Task
+Project "1" -- "0..*" ProjectMember
+Project "1" -- "0..1" ProjectManager
+Project "1" -- "0..1" Client
+
+Task "0..*" --> "1" Category
+Task "0..*" --> "1" Priority
+Task "0..*" --> "0..1" Sprint
+Task "0..*" --> "0..1" ProjectMember : assigned to
+Task "1" --> "1" Project
+
+Task "1" -- "0..*" Comment
+Comment "0..*" --> "1" User : created by
+
+Task "1" -- "0..*" Attachment
+Attachment "0..*" --> "1" User : uploaded by
+
+@enduml

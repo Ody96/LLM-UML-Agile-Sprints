@@ -1,0 +1,65 @@
+@startuml
+title Sprint 5 - Sequence Diagram : Create Task
+
+actor "Project Manager" as PM
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Keycloak Server" as KC
+participant "Application Database" as DB
+
+note over PM, FE : Precondition: the project manager is logged in and a new task is to be created
+
+PM -> FE : 1. click task menu element
+FE -> BE : get task list request (access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve tasks
+DB --> BE : task list
+BE --> FE : task list
+FE --> PM : display task list screen
+
+PM -> FE : 2. click add a new task tab menu
+FE -> BE : get task form data request (access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve projects, task categories and task priorities
+DB --> BE : projects, categories, priorities
+BE --> FE : projects, categories, priorities
+FE --> PM : display add task form
+
+PM -> FE : 3. choose the project from the drop-down list
+FE -> BE : get project members and sprints request (project, access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve project members and sprints
+DB --> BE : project members, sprints
+BE --> FE : project members, sprints
+FE --> PM : display members and sprints drop-down lists
+
+PM -> FE : 4. choose the issue type (task category)
+PM -> FE : 5. choose the issue priority
+PM -> FE : 6. enter the task description
+PM -> FE : 7. choose the project member to assign the task to
+opt optional
+    PM -> FE : 8. choose a sprint of the project
+end
+PM -> FE : 9. set the estimated time
+PM -> FE : 10. click create a new task button
+FE -> BE : create task request (project, category, priority, description, member, sprint, estimated time, access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : check the member and the sprint belong to the project
+DB --> BE : check result
+
+alt task data valid (nominal)
+    BE -> DB : save new task
+    DB --> BE : task saved
+    BE --> FE : task created
+    FE --> PM : 11. display confirmation message (task successfully created)
+    note over PM, DB : Post-condition: the task list is updated with the new task
+else task data invalid (alternative)
+    BE --> FE : error: member or sprint does not belong to the project
+    FE --> PM : display error message
+end
+
+@enduml

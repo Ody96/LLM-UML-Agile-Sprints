@@ -1,0 +1,404 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model to incorporate the new requirements introduced in [Sprint 5 - Task Management.
+
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only 
+Create Task.
+
+Target Sequence Scenario:
+Create Task
+
+PREVIOUS CLASS DIAGRAM
+======
+@startuml
+title Sprint 4 - Task Priority and Category Management - Class Diagram
+
+class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+}
+
+class Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + updateStatus()
+  + assignMember()
+  + updateMembers()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+}
+
+class ProjectBacklog
+
+class Sprint
+
+class Category {
+  - title
+}
+
+class Priority {
+  - priorityInformation
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displayErrorMessage()
+  + logout()
+  + displayUsersScreen()
+  + displayAddUserTab()
+  + displayUsersList()
+  + displayUserProfile()
+  + displayProjectsList()
+  + displayProjectInformation()
+  + displayProjectBacklog()
+  + displayCurrentSprint()
+  + displayTaskCategoryMenu()
+  + displayAddCategoryTab()
+  + displayCategoryList()
+  + displayPriorityList()
+  + displayConfirmationMessage()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultProjectsList()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + sendUserInformationAndToken()
+  + recoverPassword()
+  + revokeAccessToken()
+  + configureEmailSettings()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendEmail()
+}
+
+class UserSession {
+  - accessToken
+  + saveAccessToken()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + updateUserInformation()
+  + createProject()
+  + updateProjectInformation()
+  + consultProjectsList()
+  + consultProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createCategory()
+  + updateCategoryInformation()
+  + removeCategory()
+  + createPriority()
+  + updatePriorityInformation()
+  + removePriority()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users / projects / categories / priorities
+ProjectManager --> FrontEndApplication : manages projects
+ProjectMember --> FrontEndApplication : consults projects
+Client --> FrontEndApplication : uses
+
+FrontEndApplication --> BackEndApplication : user/profile/project/category/priority requests
+FrontEndApplication --> Keycloak : authentication / user management
+
+BackEndApplication --> Keycloak : security integration
+BackEndApplication --> SpringSecurity : security
+BackEndApplication --> ApplicationDatabase : user / project / category / priority information
+BackEndApplication --> SendGrid : project notifications
+
+SpringSecurity --> Keycloak : uses
+Keycloak --> UserSession : stores token
+Keycloak --> SendGrid : email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive information
+ApplicationDatabase --> Project : stores project information
+ApplicationDatabase --> Category : stores category information
+ApplicationDatabase --> Priority : stores priority information
+
+Administrator --> Project : creates / modifies
+Administrator --> Category : creates / modifies / deletes
+Administrator --> Priority : creates / modifies / deletes
+
+ProjectManager --> Project : manages
+ProjectMember --> Project : assigned to / consults
+Client --> Project : client representative
+
+Project --> ProjectBacklog : has
+Project --> Sprint : has current sprint
+
+@enduml
+PREVIOUS SEQUENCE DIAGRAM
+================================
+@startuml
+title Sprint 4 - Add Category - Sequence Diagram
+
+actor Administrator
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+Administrator -> FrontEnd : click task category menu
+FrontEnd --> Administrator : display task category menu
+
+Administrator -> FrontEnd : click add a new category tab
+FrontEnd --> Administrator : display add category tab
+
+Administrator -> FrontEnd : enter new category title
+Administrator -> FrontEnd : click add new category button
+
+FrontEnd -> BackEnd : create category(title)
+BackEnd -> Database : create category(title)
+Database --> BackEnd : category created
+BackEnd --> FrontEnd : category creation successful
+FrontEnd --> Administrator : display confirmation message
+
+@enduml
+
+NEW REQUIREMENTS 
+==============================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Five - Task Management
+
+Sprint Description:
+This sprint covers the task management module, including task creation, assignment and reassignment, task validation, task status management, time tracking, comments, attachments, and email notifications.
+
+Sprint Five Backlog
+
+ID 7.1
+User story:
+As a project manager, I want to create a new task.
+
+Task:
+- Implement task creation.
+
+ID 7.2
+User story:
+As a project manager, I want to assign a task to a member.
+
+Task:
+- Implement the assign/reassign task to a member feature.
+
+ID 7.3
+User story:
+As a project manager, I want to approve a client pending task.
+
+Task:
+- Approve client task.
+
+ID 7.4
+User story:
+As a project manager, I want to validate a task.
+
+Task:
+- Implement task validation.
+
+ID 7.5
+User story:
+As a project manager, I want to assign a task to a sprint.
+
+Task:
+- Assign a task to a sprint.
+
+ID 7.6
+User story:
+As a project member, I want to change the task status.
+
+Task:
+- Change task status.
+
+ID 7.7
+User story:
+As a project member, I want to set my consumed time for the task.
+
+Tasks:
+- Implement the consumed task duration section.
+- Transform the task duration.
+- Implement the task duration display section.
+
+ID 7.8
+User story:
+As a project member, project manager, or client, I want to make a comment on a task.
+
+Tasks:
+- Implement the task comment section.
+- Implement the task comments display section.
+
+ID 7.9
+User story:
+As a client, I want to create a task.
+
+Task:
+- Add the create task UI to the client portal.
+
+ID 7.10
+User story:
+As a user, I want to attach documents to a task.
+
+Tasks:
+- Upload files, including images, Word documents, Excel files, and PDF files.
+- Consult uploaded files.
+
+ID 7.11
+User story:
+As a client, I want to consult my pending validation tasks.
+
+Task:
+- Create the pending client task screen.
+
+ID 7.12
+User story:
+As a client, I want to consult my related project tasks.
+
+Task:
+- Display client-related tasks.
+
+ID 7.13
+User story:
+As a project manager, I want to be notified when the task status changes.
+
+Task:
+- Implement email notification for task status changes.
+
+ID 7.14
+User story:
+As a project manager, client, or project member, I want to be notified when a new comment has been created on the task.
+
+Task:
+- Implement email notification for task comment changes.
+
+Textual Description of the Create Task Use Case
+
+Use Case Name:
+Create Task
+
+Actor:
+Project Manager
+
+Goal:
+Create a new task.
+
+Precondition:
+A new task is to be created.
+
+Post-condition:
+The task list is updated.
+
+Nominal Scenario:
+1. The Project Manager clicks the task menu element.
+2. The Project Manager clicks the add a new task tab menu.
+3. The Project Manager chooses the project in which the new task will be created from the drop-down list.
+4. The Project Manager chooses the issue type, or task category, of the task.
+5. The Project Manager chooses the issue priority of the task.
+6. The Project Manager enters the task description.
+7. The Project Manager assigns the task to a project member who belongs to the project from the drop-down list.
+8. The Project Manager may optionally assign the task to a sprint that belongs to the project from the drop-down list.
+9. The Project Manager sets the estimated time of the task.
+10. The Project Manager clicks the create a new task button.
+11. A confirmation message appears when the task has been successfully created.

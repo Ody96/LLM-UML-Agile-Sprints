@@ -1,0 +1,66 @@
+@startuml Sprint5_CreateTask_SequenceDiagram
+title Create Task Use Case
+autonumber
+
+actor "Project Manager" as PM
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Application Database" as DB
+
+note over PM, FE : Precondition: the project manager is authenticated\nand a new task is to be created
+
+PM -> FE : click task menu element
+FE -> BE : consultTaskList(token)
+BE -> BE : validate token
+BE -> DB : find all tasks
+DB --> BE : tasks list
+BE --> FE : tasks list
+FE --> PM : display tasks list screen
+
+PM -> FE : click add a new task tab menu
+FE -> BE : consultAssignedProjects(email, token)
+BE -> BE : validate token
+BE -> DB : find projects of the project manager
+DB --> BE : projects list
+BE --> FE : projects list
+FE -> BE : consultCategoryList(token)
+BE -> DB : find all task categories
+DB --> BE : categories list
+BE --> FE : categories list
+FE -> BE : consultPriorityList(token)
+BE -> DB : find all task priorities
+DB --> BE : priorities list
+BE --> FE : priorities list
+FE --> PM : display add task tab\n(projects, issue types and priorities drop-down lists)
+
+PM -> FE : choose the project from the drop-down list
+FE -> BE : consultProjectMembers(projectId, token)
+BE -> DB : find members of the project
+DB --> BE : project members list
+BE --> FE : project members list
+FE -> BE : consultProjectSprints(projectId, token)
+BE -> DB : find sprints of the project
+DB --> BE : project sprints list
+BE --> FE : project sprints list
+FE --> PM : display project members and sprints drop-down lists
+
+PM -> FE : choose the issue type (task category)
+PM -> FE : choose the issue priority
+PM -> FE : enter the task description
+PM -> FE : assign the task to a project member from the drop-down list
+opt the project manager assigns the task to a sprint
+  PM -> FE : choose a sprint from the drop-down list
+end
+PM -> FE : set the estimated time of the task
+PM -> FE : click create a new task button
+
+FE -> BE : createTask(task, projectId, categoryId, priorityId, memberEmail, sprintId, token)
+BE -> BE : validate token
+BE -> DB : save new task
+DB --> BE : task saved
+BE --> FE : task created
+FE --> PM : display confirmation message\n(task successfully created)
+
+note over PM, FE : Post-condition: the task list is updated
+
+@enduml

@@ -1,0 +1,62 @@
+@startuml Sprint5_CreateTask_Sequence
+title Sprint 5 - Create Task : Sequence Diagram
+autonumber
+
+actor "Project Manager" as PM
+participant "Task UI\n(Mobile App)" as UI
+participant "TaskController" as TC
+participant "TaskService" as TS
+participant "ProjectService" as PS
+participant "CategoryService" as CS
+participant "PriorityService" as PRS
+database "Application\nDatabase" as DB
+
+PM -> UI : click task menu element
+PM -> UI : click add a new task tab menu
+UI -> TC : getFormData() [with access token]
+TC -> PS : getManagerProjects(managerId)
+PS -> DB : find projects
+DB --> PS : projects
+PS --> TC : projects
+TC -> CS : getCategories()
+CS -> DB : find categories
+DB --> CS : categories
+CS --> TC : categories
+TC -> PRS : getPriorities()
+PRS -> DB : find priorities
+DB --> PRS : priorities
+PRS --> TC : priorities
+TC --> UI : projects, categories, priorities
+UI --> PM : display create task form
+
+PM -> UI : choose project
+UI -> TC : getProjectMembersAndSprints(projectId)
+TC -> PS : getMembers(projectId)
+PS -> DB : find project members
+DB --> PS : members
+PS --> TC : members
+TC -> PS : getSprints(projectId)
+PS -> DB : find project sprints
+DB --> PS : sprints
+PS --> TC : sprints
+TC --> UI : members, sprints
+UI --> PM : display members and sprints lists
+
+PM -> UI : choose issue type (category)
+PM -> UI : choose issue priority
+PM -> UI : enter task description
+PM -> UI : assign task to a project member
+opt assign to a sprint
+  PM -> UI : choose sprint of the project
+end
+PM -> UI : set estimated time
+PM -> UI : click create a new task button
+
+UI -> TC : createTask(taskData) [with access token]
+TC -> TS : createTask(taskData)
+TS -> DB : save task
+DB --> TS : task saved
+TS --> TC : created task
+TC --> UI : success response
+UI --> PM : display confirmation message
+@enduml

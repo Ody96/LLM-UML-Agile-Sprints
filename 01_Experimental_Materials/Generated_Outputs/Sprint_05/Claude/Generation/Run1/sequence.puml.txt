@@ -1,0 +1,87 @@
+@startuml
+title Sprint 5 - Create Task - Sequence Diagram
+
+actor "Project Manager" as PM
+participant "Task UI\n(Mobile App)" as UI
+participant "TaskController" as TC
+participant "SecurityFilter\n(Spring Security / Keycloak)" as SEC
+participant "TaskService" as TS
+participant "ProjectRepository" as PR
+participant "CategoryRepository" as CR
+participant "PriorityRepository" as PRIO
+participant "TaskRepository" as TR
+database "Application\nDatabase" as DB
+
+== Open the "Add a new task" form ==
+PM -> UI : clicks task menu element
+PM -> UI : clicks "add a new task" tab menu
+UI -> TC : getTaskFormData(accessToken)
+TC -> SEC : validate(accessToken)
+SEC --> TC : authenticated user (Project Manager)
+
+TC -> TS : getFormData(managerId)
+TS -> PR : findProjectsByManager(managerId)
+PR -> DB : query projects
+DB --> PR : projects
+PR --> TS : projects
+TS -> CR : findAll()
+CR -> DB : query categories
+DB --> CR : categories
+CR --> TS : categories
+TS -> PRIO : findAll()
+PRIO -> DB : query priorities
+DB --> PRIO : priorities
+PRIO --> TS : priorities
+TS --> TC : projects, categories, priorities
+TC --> UI : form data
+UI --> PM : displays form (drop-down lists)
+
+== Fill in the form ==
+PM -> UI : chooses project
+UI -> TC : getProjectMembersAndSprints(projectId)
+TC -> TS : getMembersAndSprints(projectId)
+TS -> PR : findMembersAndSprints(projectId)
+PR -> DB : query members and sprints
+DB --> PR : members, sprints
+PR --> TS : members, sprints
+TS --> TC : members, sprints
+TC --> UI : members, sprints
+UI --> PM : displays members and sprints lists
+
+PM -> UI : chooses issue type (task category)
+PM -> UI : chooses issue priority
+PM -> UI : enters task description
+PM -> UI : assigns task to a project member
+opt assign task to a sprint
+  PM -> UI : chooses sprint of the project
+end
+PM -> UI : sets estimated time
+
+== Submit ==
+PM -> UI : clicks "create a new task" button
+UI -> TC : createTask(taskDTO, accessToken)
+TC -> SEC : validate(accessToken)
+SEC --> TC : authenticated user (Project Manager)
+TC -> TS : createTask(taskDTO, managerId)
+
+TS -> PR : findById(projectId)
+PR --> TS : project
+TS -> CR : findById(categoryId)
+CR --> TS : category
+TS -> PRIO : findById(priorityId)
+PRIO --> TS : priority
+
+TS -> TS : build Task\n(description, estimatedTime, project,\ncategory, priority, assignedMember)
+opt sprint selected
+  TS -> TS : task.assignToSprint(sprint)
+end
+
+TS -> TR : save(task)
+TR -> DB : insert task
+DB --> TR : saved task
+TR --> TS : task
+TS --> TC : task
+TC --> UI : success response
+UI --> PM : displays confirmation message\n("Task successfully created")
+
+@enduml

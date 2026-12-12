@@ -1,0 +1,380 @@
+@startuml
+title Sprint 5 - Task Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + addCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + addPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + createTask()
+  + assignTaskToMember()
+  + reassignTaskToMember()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + commentOnTask()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTaskTime()
+  + commentOnTask()
+}
+
+class Client {
+  + createTask()
+  + commentOnTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + changeStatus()
+  + assignProjectManager()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + assignMembers()
+  + updateMembersList()
+}
+
+class ProjectBacklog
+
+class Sprint {
+  - current
+}
+
+class Category {
+  - title
+  + updateInformation()
+}
+
+class Priority {
+  - priorityInformation
+  + updateInformation()
+}
+
+class "Task" as TaskEntity {
+  - description
+  - status
+  - estimatedTime
+  - consumedTime
+  + create()
+  + assignToMember()
+  + reassignToMember()
+  + approve()
+  + validate()
+  + assignToSprint()
+  + changeStatus()
+  + setConsumedTime()
+}
+
+class TaskComment {
+  - comment
+}
+
+class Attachment {
+  - file
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + showLoginScreen()
+  + submitCredentials()
+  + showHomePage()
+  + showLoginError()
+  + logout()
+  + showUsersScreen()
+  + showAddUserTab()
+  + submitUserInformation()
+  + showUserList()
+  + showEmailAlreadyUsedError()
+  + showProfile()
+  + showProjectCreationScreen()
+  + submitProjectInformation()
+  + showProjectsList()
+  + showProjectInformation()
+  + showProjectBacklog()
+  + showCurrentSprint()
+  + submitProjectMembers()
+  + submitProjectStatus()
+  + submitClientRepresentative()
+  + showTaskCategoryMenu()
+  + showAddCategoryTab()
+  + submitCategoryTitle()
+  + showCategoryCreationConfirmation()
+  + submitCategoryInformation()
+  + submitCategoryDeletion()
+  + submitPriorityInformation()
+  + submitPriorityDeletion()
+  + showTaskMenu()
+  + showAddTaskTab()
+  + submitTaskInformation()
+  + showTaskCreationConfirmation()
+  + submitTaskAssignment()
+  + submitTaskReassignment()
+  + submitTaskApproval()
+  + submitTaskValidation()
+  + submitTaskSprintAssignment()
+  + submitTaskStatus()
+  + submitConsumedTaskTime()
+  + submitTaskComment()
+  + showTaskComments()
+  + uploadTaskAttachment()
+  + showTaskAttachments()
+  + showPendingClientTasks()
+  + showClientRelatedTasks()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + processAuthenticatedRequest()
+  + addUserInformation()
+  + modifyUserRole()
+  + deleteUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfileInformation()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultAssignedProjects()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+  + createTask()
+  + assignTaskToMember()
+  + reassignTaskToMember()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + changeTaskStatus()
+  + setConsumedTaskTime()
+  + createTaskComment()
+  + consultTaskComments()
+  + uploadTaskAttachment()
+  + consultTaskAttachments()
+  + consultPendingClientTasks()
+  + consultClientRelatedTasks()
+  + notifyTaskStatusChange()
+  + notifyTaskCommentChange()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + verifyCredentials(email, password)
+  + generateAccessToken()
+  + returnUserInformation()
+  + recoverPassword()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+  + sendAccountCreationNotification()
+}
+
+class "Application Database" as ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + userExists()
+  + addProjectInformation()
+  + updateProjectInformation()
+  + getAssignedProjects()
+  + getProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + getProjectBacklog()
+  + getCurrentSprint()
+  + categoryExists()
+  + addCategory()
+  + updateCategoryInformation()
+  + removeCategory()
+  + addPriority()
+  + updatePriorityInformation()
+  + removePriority()
+  + addTask()
+  + updateTaskAssignee()
+  + approveClientTask()
+  + validateTask()
+  + updateTaskSprint()
+  + updateTaskStatus()
+  + updateConsumedTaskTime()
+  + addTaskComment()
+  + getTaskComments()
+  + addTaskAttachment()
+  + getTaskAttachments()
+  + getPendingClientTasks()
+  + getClientRelatedTasks()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+  + saveAccessToken()
+  + saveUserInformation()
+  + clear()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGridSMTP {
+  - apiKey
+  - password
+  + sendEmail()
+  + sendTaskStatusChangeEmail()
+  + sendTaskCommentChangeEmail()
+}
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages
+ProjectManager --> FrontEndApplication : manages
+ProjectMember --> FrontEndApplication : uses
+Client --> FrontEndApplication : uses
+
+FrontEndApplication --> Keycloak : authentication
+FrontEndApplication --> BackEndApplication : accesses
+
+BackEndApplication --> Keycloak : validates authentication
+BackEndApplication --> ApplicationDatabase : manages data
+BackEndApplication --> SpringSecurity : uses
+BackEndApplication --> SendGridSMTP : sends notifications
+
+SpringSecurity --> Keycloak : integrates with
+
+Keycloak --> UserSession : stores session
+Keycloak --> SendGridSMTP : sends account notification
+Keycloak --> User : manages account
+
+ApplicationDatabase --> User : stores information
+ApplicationDatabase --> Project : stores information
+ApplicationDatabase --> ProjectBacklog : stores information
+ApplicationDatabase --> Sprint : stores information
+ApplicationDatabase --> Category : stores information
+ApplicationDatabase --> Priority : stores information
+ApplicationDatabase --> TaskEntity : stores information
+ApplicationDatabase --> TaskComment : stores comments
+ApplicationDatabase --> Attachment : stores attachments
+
+Project --> ProjectManager : assigned manager
+Project --> Client : assigned client
+Project --> ProjectMember : assigned members
+Project --> ProjectBacklog : has
+Project --> Sprint : has current sprint
+Project --> TaskEntity : has tasks
+
+TaskEntity --> Category : has category
+TaskEntity --> Priority : has priority
+TaskEntity --> ProjectMember : assigned to
+TaskEntity --> Sprint : optionally assigned to
+TaskEntity --> TaskComment : has comments
+TaskEntity --> Attachment : has attachments
+
+TaskComment --> User : created by
+Attachment --> User : uploaded by
+
+SendGridSMTP --> ProjectManager : task notifications
+SendGridSMTP --> ProjectMember : comment notifications
+SendGridSMTP --> Client : comment notifications
+
+@enduml
+
+
+@startuml
+title Sprint 5 - Create Task - Sequence Diagram
+
+actor "Project Manager" as PM
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+database "Application Database" as DB
+
+PM -> FE : Click task menu element
+FE --> PM : Display task menu
+
+PM -> FE : Click add new task tab
+FE --> PM : Display create task form
+
+PM -> FE : Choose project
+PM -> FE : Choose task category
+PM -> FE : Choose task priority
+PM -> FE : Enter task description
+PM -> FE : Choose project member
+
+opt Sprint is selected
+    PM -> FE : Choose sprint
+end
+
+PM -> FE : Set estimated task time
+PM -> FE : Click create new task button
+
+FE -> BE : Submit task information
+BE -> DB : Add task
+DB --> BE : Task created
+
+BE --> FE : Task creation successful
+FE --> PM : Display confirmation message
+
+@enduml

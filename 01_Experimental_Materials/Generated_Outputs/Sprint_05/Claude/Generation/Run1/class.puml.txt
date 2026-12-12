@@ -1,0 +1,200 @@
+@startuml Sprint5_ClassDiagram
+title Class Diagram - System State Through Sprint 5 (Task Management)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ---------- Enumerations ----------
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+enum ProjectStatus
+enum TaskStatus
+
+enum FileType {
+  IMAGE
+  WORD
+  EXCEL
+  PDF
+}
+
+' ---------- Domain classes ----------
+class User {
+  -id : String
+  -name : String
+  -lastName : String
+  -email : String
+  -telephone : String
+  -address : String
+  +consultProfile()
+  +modifyProfile()
+  +modifyPassword()
+}
+
+class Project {
+  -id : Long
+  -name : String
+  -status : ProjectStatus
+  +updateInformation()
+  +assignMembers(members : List<User>)
+  +assignClientRepresentative(client : User)
+  +changeStatus(status : ProjectStatus)
+  +getBacklog() : List<Task>
+  +getCurrentSprint() : Sprint
+}
+
+class Sprint {
+  -id : Long
+  -name : String
+}
+
+class Category {
+  -id : Long
+  -title : String
+}
+
+class Priority {
+  -id : Long
+  -title : String
+}
+
+class Task {
+  -id : Long
+  -description : String
+  -estimatedTime : Duration
+  -consumedTime : Duration
+  -status : TaskStatus
+  -approved : boolean
+  -validated : boolean
+  +assignToMember(member : User)
+  +assignToSprint(sprint : Sprint)
+  +approve()
+  +validate()
+  +changeStatus(status : TaskStatus)
+  +setConsumedTime(time : Duration)
+}
+
+class Comment {
+  -id : Long
+  -content : String
+  -createdAt : DateTime
+}
+
+class Attachment {
+  -id : Long
+  -fileName : String
+  -fileType : FileType
+}
+
+' ---------- Services ----------
+class KeycloakService {
+  +login()
+  +logout()
+  +recoverPassword()
+  +createUser(user : User)
+  +assignRole(user : User, role : Role)
+  +deleteUser(userId : String)
+  +verifyToken(token : String) : boolean
+}
+
+class EmailService {
+  +sendAccountCreated(user : User)
+  +sendProjectAssignment(user : User, project : Project)
+  +sendProjectStatusChange(client : User, project : Project)
+  +sendTaskStatusChange(manager : User, task : Task)
+  +sendCommentNotification(recipients : List<User>, comment : Comment)
+}
+
+class UserService {
+  +addUser(user : User, role : Role)
+  +modifyRole(userId : String, role : Role)
+  +deleteUser(userId : String)
+  +getUser(userId : String) : User
+  +listUsers() : List<User>
+}
+
+class ProjectService {
+  +createProject(project : Project)
+  +updateProject(project : Project)
+  +assignMembers(projectId : Long, members : List<User>)
+  +changeStatus(projectId : Long, status : ProjectStatus)
+  +assignClientRepresentative(projectId : Long, client : User)
+  +listManagerProjects(managerId : String) : List<Project>
+}
+
+class CategoryService {
+  +createCategory(title : String)
+  +updateCategory(id : Long, title : String)
+  +deleteCategory(id : Long)
+}
+
+class PriorityService {
+  +createPriority(title : String)
+  +updatePriority(id : Long, title : String)
+  +deletePriority(id : Long)
+}
+
+class TaskController {
+  +createTask(request : TaskRequest) : TaskResponse
+  +assignTask(taskId : Long, memberId : String)
+  +approveTask(taskId : Long)
+  +validateTask(taskId : Long)
+  +assignToSprint(taskId : Long, sprintId : Long)
+  +changeStatus(taskId : Long, status : TaskStatus)
+  +setConsumedTime(taskId : Long, time : Duration)
+  +addComment(taskId : Long, content : String)
+  +uploadAttachment(taskId : Long, file : File)
+  +listPendingClientTasks(clientId : String)
+  +listClientProjectTasks(clientId : String)
+}
+
+class TaskService {
+  +createTask(request : TaskRequest) : Task
+  +assignTask(taskId : Long, memberId : String)
+  +approveTask(taskId : Long)
+  +validateTask(taskId : Long)
+  +assignToSprint(taskId : Long, sprintId : Long)
+  +changeStatus(taskId : Long, status : TaskStatus)
+  +setConsumedTime(taskId : Long, time : Duration)
+  +addComment(taskId : Long, content : String) : Comment
+  +attachFile(taskId : Long, file : File) : Attachment
+}
+
+class TaskRepository {
+  +save(task : Task) : Task
+  +findById(id : Long) : Task
+}
+
+' ---------- Relationships ----------
+User "*" --> "1" Role : has
+Project "1" --> "1" ProjectStatus
+Project "1" --> "1" User : projectManager
+Project "1" --> "0..1" User : clientRepresentative
+Project "*" -- "*" User : members
+Project "1" *-- "*" Sprint : contains
+Project "1" o-- "*" Task : backlog
+
+Task "*" --> "1" Category : issue type
+Task "*" --> "1" Priority
+Task "*" --> "1" TaskStatus
+Task "*" --> "1" Project
+Task "*" --> "0..1" Sprint
+Task "*" --> "0..1" User : assignedMember
+Task "*" --> "1" User : createdBy
+Task "1" *-- "*" Comment
+Task "1" *-- "*" Attachment
+Comment "*" --> "1" User : author
+Attachment "*" --> "1" FileType
+Attachment "*" --> "1" User : uploadedBy
+
+TaskController ..> TaskService
+TaskService ..> TaskRepository
+TaskService ..> EmailService
+TaskService ..> Task
+UserService ..> KeycloakService
+UserService ..> EmailService
+ProjectService ..> EmailService
+@enduml

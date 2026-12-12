@@ -1,0 +1,54 @@
+@startuml Sprint5_CreateTask_SequenceDiagram
+title Create Task Use Case
+autonumber
+
+actor "Project Manager" as PM
+participant "Front-end\nApplication" as FE
+participant "Back-end\nApplication" as BE
+participant "Keycloak\nServer" as KC
+database "Application\nDatabase" as DB
+
+note over PM : Precondition: the project manager is authenticated\nand a new task is to be created
+
+PM -> FE : clickTasksMenu()
+FE --> PM : display task list
+
+PM -> FE : clickAddTaskTab()
+FE -> BE : request projects, categories and priorities with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+BE -> DB : find projects, categories and priorities
+DB --> BE : projects, categories and priorities
+BE --> FE : projects, categories and priorities
+FE --> PM : display add task form
+
+PM -> FE : selectProject(projectName)
+FE -> BE : request project members and sprints with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+BE -> DB : find project members and sprints
+DB --> BE : members and sprints
+BE --> FE : members and sprints
+FE --> PM : display project members and sprints drop-down lists
+
+PM -> FE : selectCategory(title)
+PM -> FE : selectPriority(title)
+PM -> FE : fillDescription(description)
+PM -> FE : assignMember(email)
+opt Optional sprint assignment
+  PM -> FE : selectSprint(sprintName)
+end
+PM -> FE : setEstimatedTime(estimatedTime)
+PM -> FE : clickCreateTask()
+
+FE -> BE : createTask(task, projectName, categoryTitle, priorityTitle,\nassigneeEmail, sprintName) with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+BE -> DB : save task
+DB --> BE : task saved
+BE --> FE : task created
+FE --> PM : display confirmation message:\ntask successfully created
+
+FE --> PM : display updated task list
+
+@enduml

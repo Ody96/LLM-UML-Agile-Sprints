@@ -1,0 +1,73 @@
+EXPERIMENT RUN EXECUTION RULES
+==============================
+
+1. Models:
+- ChatGPT
+- Claude
+
+2. Number of Runs:
+- Three independent runs per model, per strategy, per sprint.
+
+3. Sprint 1:
+- Sprint 1 is the baseline.
+- Only the Regenerate condition is executed.
+- Three runs are generated for ChatGPT.
+- Three runs are generated for Claude.
+
+4. Sprint 2 to Sprint 7:
+For each model:
+- Three Update runs.
+- Three Regenerate runs.
+
+5. Update Chains:
+Each Update run must continue only from the same run number of the previous sprint:
+
+R1 → R1 → R1 → R1 → R1 → R1 → R1
+R2 → R2 → R2 → R2 → R2 → R2 → R2
+R3 → R3 → R3 → R3 → R3 → R3 → R3
+
+Do not select the best run using the Gold Standard.
+
+6. Regenerate Runs:
+Each Regenerate run is independent.
+The model receives only the cumulative requirements through the current sprint.
+
+7. Gold Standard:
+The Gold Standard must never be included in the generation prompt.
+It is used only after generation for evaluation.
+
+8. Output Acceptance:
+A run is considered technically valid if:
+- A complete UML Class Diagram is returned.
+- A complete UML Sequence Diagram is returned.
+- Both are provided as PlantUML code.
+- The response is not truncated.
+- The Sequence Diagram models the requested target scenario.
+- The PlantUML code can be rendered successfully.
+
+9. Re-prompting:
+Re-prompting is allowed only when the response is technically invalid according to Rule 8.
+Do not re-prompt because the diagram appears different from or worse than the Gold Standard.
+
+10. Run Recording:
+For every run record:
+- Model
+- Sprint
+- Strategy
+- Run number
+- Date
+- Start time
+- End time
+- Response time
+- Number of attempts
+- Technical validity
+- Notes
+
+11. Prompt Consistency:
+Use the same fixed prompt templates for ChatGPT and Claude.
+Only the sprint-specific requirements, target scenario, and previous UML diagrams may change.
+
+12. Evaluation:
+Do not perform the final rubric evaluation during generation.
+First complete and freeze the experimental dataset.
+The Gold Standard and evaluation rubric are applied after dataset generation is complete.

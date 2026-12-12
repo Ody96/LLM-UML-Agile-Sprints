@@ -1,0 +1,34 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model to incorporate the new requirements introduced in [SPRINT_NUMBER / SPRINT_NAME].
+
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only 
+[TARGET_SEQUENCE_SCENARIO].
+
+Target Sequence Scenario:
+
+[TARGET_SEQUENCE_SCENARIO]
+
+PREVIOUS CLASS DIAGRAM
+=============================
+
+[PASTE THE PREVIOUS RUN'S CLASS DIAGRAM HERE]
+
+PREVIOUS SEQUENCE DIAGRAM
+================================
+
+[PASTE THE PREVIOUS RUN'S SEQUENCE DIAGRAM HERE]
+
+NEW REQUIREMENTS 
+==============================================
+
+[PASTE THE FULL CONTENT OF SXX_new_requirements.txt HERE]

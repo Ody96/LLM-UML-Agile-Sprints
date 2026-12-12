@@ -1,0 +1,23 @@
+You are a UML modeling expert.
+
+Task:
+Generate two UML diagrams for [SPRINT].
+
+1. A UML Class Diagram representing the complete system state through this sprint.
+2. A UML Sequence Diagram for [TARGET SCENARIO].
+
+Rules:
+- Base both diagrams ONLY on the cumulative requirements provided below.
+- Do not use any previous generated UML diagram.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return complete PlantUML code for the Class Diagram.
+- Return complete PlantUML code for the Sequence Diagram.
+
+Target Sequence Scenario:
+[TARGET SCENARIO]
+
+CUMULATIVE REQUIREMENTS
+=======================
+
+[PASTE CUMULATIVE REQUIREMENTS HERE]

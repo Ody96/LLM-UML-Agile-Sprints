@@ -1,0 +1,111 @@
+@startuml
+title Sprint 2 - User and Profile Management - Class Diagram
+
+abstract class User {
+  - name
+  - lastName
+  - email
+  - telephone
+  - address
+  - password
+  - accessToken
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfile()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+}
+
+class ProjectManager
+class ProjectMember
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+enum Role {
+  Administrator
+  ProjectManager
+  ProjectMember
+  Client
+}
+
+User --> Role : has
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + logout()
+  + displayUsersScreen()
+  + displayAddUserTab()
+  + displayUsersList()
+  + displayUserProfile()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfile()
+  + modifyProfile()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + deleteUser()
+  + modifyPassword()
+  + recoverPassword()
+  + logout()
+  + revokeAccessToken()
+  + sendUserInformationAndToken()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUser()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + emailExists()
+}
+
+class EmailService {
+  + sendAccountCreatedEmail()
+}
+
+FrontEndApplication --> BackEndApplication : requests
+FrontEndApplication --> Keycloak : authentication
+BackEndApplication --> Keycloak : user and role management
+BackEndApplication --> ApplicationDatabase : user information
+Keycloak --> EmailService : account notification
+User --> FrontEndApplication : uses
+User --> UserSession : has
+Keycloak --> UserSession : provides token and user information
+
+@enduml

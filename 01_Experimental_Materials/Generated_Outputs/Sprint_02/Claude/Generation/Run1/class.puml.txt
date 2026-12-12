@@ -1,0 +1,142 @@
+@startuml Sprint2_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - id : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class UserSession {
+  - accessToken : String
+  - userInfo : User
+}
+
+' ---------- Presentation layer ----------
+class AuthenticationScreen {
+  + login()
+  + logout()
+  + recoverPassword()
+  + displayError(message : String)
+}
+
+class HomeScreen {
+  + showMenu()
+}
+
+class UsersScreen {
+  + showUserList(users : List<User>)
+  + showUserDetails(user : User)
+  + showAddUserTab()
+  + displayError(message : String)
+}
+
+class ProfileScreen {
+  + showProfile(user : User)
+  + modifyProfile(user : User)
+  + modifyPassword(oldPassword : String, newPassword : String)
+}
+
+' ---------- Controllers ----------
+class AuthenticationController {
+  + login()
+  + logout()
+}
+
+class UserController {
+  + addUser(user : User, role : Role)
+  + modifyUserRole(userId : String, role : Role)
+  + deleteUser(userId : String)
+  + getUser(userId : String) : User
+  + getUserList() : List<User>
+}
+
+class ProfileController {
+  + getProfile() : User
+  + modifyProfile(user : User)
+  + modifyPassword(oldPassword : String, newPassword : String)
+}
+
+' ---------- Services ----------
+class AuthenticationService {
+  + authenticate(email : String, password : String) : UserSession
+  + logout(session : UserSession)
+}
+
+class UserService {
+  + addUser(user : User, role : Role)
+  + modifyUserRole(userId : String, role : Role)
+  + deleteUser(userId : String)
+  + getUser(userId : String) : User
+  + getUserList() : List<User>
+  + isEmailUsed(email : String) : boolean
+}
+
+class ProfileService {
+  + getProfile(userId : String) : User
+  + modifyProfile(user : User)
+  + modifyPassword(userId : String, oldPassword : String, newPassword : String)
+}
+
+class KeycloakService {
+  + createUser(user : User) : String
+  + assignRole(userId : String, role : Role)
+  + updateRole(userId : String, role : Role)
+  + deleteUser(userId : String)
+  + updatePassword(userId : String, newPassword : String)
+  + authenticate(email : String, password : String) : String
+  + revokeToken(accessToken : String)
+  + sendAccountCreatedEmail(email : String)
+  + triggerPasswordRecovery(email : String)
+}
+
+class EmailService <<SendGrid SMTP>> {
+  + send(email : String, content : String)
+}
+
+' ---------- Persistence ----------
+class UserRepository {
+  + save(user : User)
+  + findById(userId : String) : User
+  + findAll() : List<User>
+  + existsByEmail(email : String) : boolean
+  + update(user : User)
+  + delete(userId : String)
+}
+
+' ---------- Relationships ----------
+User "*" --> "1" Role
+UserSession "1" --> "1" User
+
+AuthenticationScreen ..> AuthenticationController
+HomeScreen ..> UsersScreen
+HomeScreen ..> ProfileScreen
+UsersScreen ..> UserController
+ProfileScreen ..> ProfileController
+
+AuthenticationController --> AuthenticationService
+UserController --> UserService
+ProfileController --> ProfileService
+
+AuthenticationService --> KeycloakService
+UserService --> KeycloakService
+UserService --> UserRepository
+ProfileService --> KeycloakService
+ProfileService --> UserRepository
+
+KeycloakService --> EmailService : uses SMTP
+UserRepository "1" o-- "*" User
+
+@enduml

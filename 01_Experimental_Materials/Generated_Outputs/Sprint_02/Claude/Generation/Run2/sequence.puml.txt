@@ -1,0 +1,47 @@
+@startuml Sprint2_AddUser_Sequence
+title Sprint 2 - Add User - Sequence Diagram
+autonumber
+
+actor Administrator
+participant ":MenuScreen" as Menu
+participant ":UsersScreen" as Screen
+participant ":UserController" as Ctrl
+participant ":UserService" as Service
+participant ":KeycloakService" as KC
+participant ":EmailService\n(SendGrid SMTP)" as Mail
+participant ":UserRepository" as Repo
+database "Application\nDatabase" as DB
+
+Administrator -> Menu : click users menu element
+Menu -> Screen : openUsersScreen()
+Administrator -> Screen : click add user tab
+Screen --> Administrator : display add user form
+Administrator -> Screen : fill in name, last name, email,\ntelephone, address
+Administrator -> Screen : assign role
+Administrator -> Screen : submit
+Screen -> Ctrl : addUser(userData, role)
+Ctrl -> Service : addUser(userData, role)
+
+Service -> KC : createUser(email)
+
+alt email not used by another account
+    KC --> Service : keycloakId
+    Service -> KC : assignRole(keycloakId, role)
+    KC --> Service : role assigned
+    Service -> Repo : save(user)
+    Repo -> DB : insert non-sensitive user information
+    DB --> Repo : saved
+    Repo --> Service : user
+    Service -> Mail : sendAccountCreatedEmail(email)
+    Mail --> Service : email sent
+    Service --> Ctrl : user created
+    Ctrl --> Screen : success
+    Screen --> Administrator : user appears on users list screen
+else email already used by another account
+    KC --> Service : email already in use
+    Service --> Ctrl : error (email in use)
+    Ctrl --> Screen : error
+    Screen --> Administrator : display error message
+end
+
+@enduml

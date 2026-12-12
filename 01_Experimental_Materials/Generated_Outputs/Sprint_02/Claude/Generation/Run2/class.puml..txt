@@ -1,0 +1,144 @@
+@startuml Sprint2_ClassDiagram
+title Sprint 2 - User and Profile Management - Class Diagram (cumulative through Sprint 2)
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - id : Long
+  - keycloakId : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class KeycloakAccount <<Keycloak>> {
+  - keycloakId : String
+  - email : String
+  - password : String
+  - role : Role
+}
+
+class AccessToken {
+  - tokenValue : String
+  - userInfo : String
+}
+
+class Session {
+  - accessToken : AccessToken
+  + getCurrentUser() : User
+}
+
+class HomeScreen <<front-end>>
+class MenuScreen <<front-end>> {
+  + openUsersMenu()
+  + openProfile()
+  + logout()
+}
+class UsersScreen <<front-end>> {
+  + showAddUserTab()
+  + showUserList(users : List<User>)
+  + showUserDetails(user : User)
+  + showError(message : String)
+}
+class ProfileScreen <<front-end>> {
+  + showProfile(user : User)
+  + submitProfileChanges()
+  + submitPasswordChange()
+}
+
+class AuthenticationService {
+  + login(email : String, password : String) : AccessToken
+  + recoverPassword(email : String)
+  + logout(token : AccessToken)
+}
+
+class UserController {
+  + addUser(userData : User, role : Role)
+  + modifyUserRole(userId : Long, role : Role)
+  + deleteUser(userId : Long)
+  + getUser(userId : Long) : User
+  + getUserList() : List<User>
+}
+
+class ProfileController {
+  + getProfile() : User
+  + updateProfile(userData : User)
+  + changePassword(oldPassword : String, newPassword : String)
+}
+
+class UserService {
+  + addUser(userData : User, role : Role) : User
+  + modifyUserRole(userId : Long, role : Role)
+  + deleteUser(userId : Long)
+  + getUser(userId : Long) : User
+  + getUserList() : List<User>
+  + emailExists(email : String) : boolean
+}
+
+class ProfileService {
+  + getProfile(keycloakId : String) : User
+  + updateProfile(userData : User) : User
+  + changePassword(keycloakId : String, newPassword : String)
+}
+
+interface UserRepository {
+  + save(user : User) : User
+  + findById(id : Long) : User
+  + findAll() : List<User>
+  + existsByEmail(email : String) : boolean
+  + deleteById(id : Long)
+}
+
+class KeycloakService <<Keycloak>> {
+  + createUser(email : String) : String
+  + assignRole(keycloakId : String, role : Role)
+  + updateRole(keycloakId : String, role : Role)
+  + updatePassword(keycloakId : String, newPassword : String)
+  + deleteUser(keycloakId : String)
+  + revokeToken(token : AccessToken)
+}
+
+class EmailService <<SendGrid SMTP>> {
+  + sendAccountCreatedEmail(email : String)
+  + sendPasswordRecoveryEmail(email : String)
+}
+
+User "1" --> "1" Role
+KeycloakAccount "1" --> "1" Role
+User "1" -- "1" KeycloakAccount : identified by keycloakId
+Session "1" --> "0..1" AccessToken
+Session "1" --> "0..1" User : current user
+
+MenuScreen --> HomeScreen
+MenuScreen --> UsersScreen
+MenuScreen --> ProfileScreen
+
+UsersScreen ..> UserController
+ProfileScreen ..> ProfileController
+MenuScreen ..> AuthenticationService
+
+UserController --> UserService
+ProfileController --> ProfileService
+UserController ..> Session : checks ADMINISTRATOR
+
+UserService --> UserRepository
+UserService --> KeycloakService
+UserService --> EmailService
+ProfileService --> UserRepository
+ProfileService --> KeycloakService
+AuthenticationService --> KeycloakService
+AuthenticationService --> EmailService
+AuthenticationService --> Session
+UserRepository "1" o-- "*" User
+
+@enduml

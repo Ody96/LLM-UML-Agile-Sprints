@@ -1,0 +1,105 @@
+@startuml
+title Sprint 2 - User and Profile Management - Class Diagram
+
+abstract class User {
+  - name
+  - lastName
+  - email
+  - telephone
+  - address
+  - password
+  - accessToken
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfile()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+}
+
+class ProjectManager
+class ProjectMember
+class Client
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + logout()
+  + displayUsersScreen()
+  + displayAddUserTab()
+  + displayUsersList()
+  + displayUserProfile()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfile()
+  + modifyProfile()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + sendUserInformationAndToken()
+  + recoverPassword()
+  + logout()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUser()
+  + getUserInformation()
+  + getUserList()
+  + updateProfileInformation()
+  + emailExists()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+}
+
+class EmailService {
+  + sendAccountCreatedEmail()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication
+FrontEndApplication --> BackEndApplication
+FrontEndApplication --> Keycloak
+BackEndApplication --> Keycloak
+BackEndApplication --> ApplicationDatabase
+
+User --> UserSession
+Keycloak --> UserSession
+
+Keycloak --> EmailService : account created notification
+Administrator --> FrontEndApplication : manages users
+
+@enduml

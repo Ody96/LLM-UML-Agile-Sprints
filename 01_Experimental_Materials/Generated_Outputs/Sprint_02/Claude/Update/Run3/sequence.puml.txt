@@ -1,0 +1,47 @@
+@startuml
+title Sprint 2 - Sequence Diagram : Add User
+
+actor "Administrator" as Admin
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Keycloak Server" as KC
+participant "Application Database" as DB
+participant "SendGrid SMTP" as SG
+actor "New User" as NewUser
+
+note over Admin, FE : Precondition: the user does not exist in the application database
+
+Admin -> FE : 1. click users menu element
+FE --> Admin : display users screen
+Admin -> FE : 2. click add user tab
+FE --> Admin : display add user form
+
+Admin -> FE : 3. fill in name, last name, email, telephone and address
+Admin -> FE : 4. assign a role to the user
+Admin -> FE : submit new user
+FE -> BE : add user request (user information, role, access token)
+BE -> KC : validate token
+KC --> BE : token valid
+
+BE -> KC : check whether email is already used
+
+alt email not used by another account (nominal)
+    BE -> KC : 5. create user account
+    KC --> BE : user created
+    BE -> KC : assign role to user
+    KC --> BE : role assigned
+    BE -> DB : save non-sensitive user information
+    DB --> BE : user saved
+    BE -> KC : request account created notification
+    KC -> SG : 6. send account created email
+    SG --> NewUser : account created notification
+    BE --> FE : user added successfully
+    FE --> Admin : 7. display user in users list screen
+    note over Admin, DB : Post-condition: the user exists in the application database
+else email already used by another account (alternative)
+    KC --> BE : email already in use
+    BE --> FE : error: email already used
+    FE --> Admin : 5. display error message
+end
+
+@enduml

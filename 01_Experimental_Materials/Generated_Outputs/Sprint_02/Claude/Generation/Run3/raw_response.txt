@@ -1,0 +1,159 @@
+@startuml Sprint2_ClassDiagram
+title Sprint 2 - User and Profile Management - Class Diagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - id : String
+  - name : String
+  - lastName : String
+  - email : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class UserSession {
+  - accessToken : String
+  - userInfo : String
+}
+
+' ---------- Controllers ----------
+class AuthenticationController {
+  + login() : UserSession
+  + logout() : void
+  + recoverPassword(email : String) : void
+}
+
+class UserController {
+  + addUser(user : User, role : Role) : User
+  + modifyUserRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + getUser(userId : String) : User
+  + getUserList() : List<User>
+}
+
+class ProfileController {
+  + getProfile() : User
+  + modifyProfile(user : User) : User
+  + modifyPassword(oldPassword : String, newPassword : String) : void
+}
+
+' ---------- Services ----------
+class UserService {
+  + addUser(user : User, role : Role) : User
+  + modifyUserRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + getUser(userId : String) : User
+  + getUserList() : List<User>
+  + emailExists(email : String) : boolean
+}
+
+class ProfileService {
+  + getProfile(userId : String) : User
+  + modifyProfile(user : User) : User
+  + modifyPassword(userId : String, oldPassword : String, newPassword : String) : void
+}
+
+class AuthenticationService {
+  + authenticate(email : String, password : String) : UserSession
+  + logout(token : String) : void
+  + recoverPassword(email : String) : void
+}
+
+interface UserRepository {
+  + save(user : User) : User
+  + findById(userId : String) : User
+  + findAll() : List<User>
+  + existsByEmail(email : String) : boolean
+  + deleteById(userId : String) : void
+}
+
+' ---------- External systems ----------
+class KeycloakService {
+  + createUser(user : User) : String
+  + assignRole(userId : String, role : Role) : void
+  + changeRole(userId : String, role : Role) : void
+  + deleteUser(userId : String) : void
+  + updatePassword(userId : String, newPassword : String) : void
+  + verifyCredentials(email : String, password : String) : String
+  + revokeToken(token : String) : void
+  + sendPasswordRecovery(email : String) : void
+}
+
+class EmailService <<SendGrid SMTP>> {
+  + sendAccountCreatedEmail(email : String) : void
+}
+
+AuthenticationController --> AuthenticationService
+UserController --> UserService
+ProfileController --> ProfileService
+
+UserService --> UserRepository
+UserService --> KeycloakService
+UserService --> EmailService
+ProfileService --> UserRepository
+ProfileService --> KeycloakService
+AuthenticationService --> KeycloakService
+AuthenticationService ..> UserSession : creates
+
+User "*" --> "1" Role : has
+UserRepository ..> User : manages
+KeycloakService ..> EmailService : uses SMTP settings
+
+note right of User
+  Only non-sensitive information is
+  stored in the application database.
+  Credentials are held by Keycloak.
+end note
+
+@enduml
+
+@startuml Sprint2_AddUser_Sequence
+title Sprint 2 - Add User - Sequence Diagram
+autonumber
+
+actor Administrator
+participant "Users Screen\n(Front-end)" as UI
+participant UserController
+participant UserService
+participant UserRepository
+participant KeycloakService
+participant EmailService
+
+Administrator -> UI : click users menu element
+Administrator -> UI : click add user tab
+Administrator -> UI : fill in name, last name, email,\ntelephone, address
+Administrator -> UI : assign role
+Administrator -> UI : submit
+UI -> UserController : addUser(user, role)
+UserController -> UserService : addUser(user, role)
+UserService -> UserRepository : existsByEmail(email)
+UserRepository --> UserService : exists
+
+alt email not used by another account
+  UserService -> KeycloakService : createUser(user)
+  KeycloakService --> UserService : userId
+  UserService -> KeycloakService : assignRole(userId, role)
+  KeycloakService --> UserService : role assigned
+  UserService -> UserRepository : save(user)
+  UserRepository --> UserService : savedUser
+  UserService -> EmailService : sendAccountCreatedEmail(email)
+  EmailService --> UserService : email sent
+  UserService --> UserController : savedUser
+  UserController --> UI : success
+  UI --> Administrator : user appears on users list screen
+else email already used by another account
+  UserService --> UserController : email already in use
+  UserController --> UI : error
+  UI --> Administrator : display error message
+end
+
+@enduml

@@ -1,0 +1,183 @@
+@startuml
+title Sprint 2 - User and Profile Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+}
+
+class ProjectManager
+class ProjectMember
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class FrontEndApplication {
+  + loginToProceed()
+  + showLoginScreen()
+  + submitCredentials()
+  + showHomePage()
+  + showLoginError()
+  + logout()
+  + showUsersScreen()
+  + showAddUserTab()
+  + submitUserInformation()
+  + showUserList()
+  + showEmailAlreadyUsedError()
+  + showProfile()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + processAuthenticatedRequest()
+  + addUserInformation()
+  + modifyUserRole()
+  + deleteUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfileInformation()
+  + modifyProfileInformation()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + verifyCredentials(email, password)
+  + generateAccessToken()
+  + returnUserInformation()
+  + recoverPassword()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+  + sendAccountCreationNotification()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + userExists()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+  + saveAccessToken()
+  + saveUserInformation()
+  + clear()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGridSMTP {
+  - apiKey
+  - password
+  + sendEmail()
+}
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users through
+
+FrontEndApplication --> Keycloak : authentication / user management
+FrontEndApplication --> BackEndApplication : accesses
+
+BackEndApplication --> Keycloak : validates authentication\nand manages Keycloak users
+BackEndApplication --> ApplicationDatabase : manages non-sensitive\nuser information
+BackEndApplication --> SpringSecurity : uses
+
+SpringSecurity --> Keycloak : integrates with
+
+Keycloak --> UserSession : stores token/user info
+Keycloak --> SendGridSMTP : sends notification email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive\nuser information
+
+@enduml
+
+
+
+
+@startuml
+title Sprint 2 - Add User - Sequence Diagram
+
+actor Administrator
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+participant "Keycloak" as Keycloak
+participant "SendGrid SMTP" as SendGrid
+
+Administrator -> FrontEnd : Click users menu element
+FrontEnd --> Administrator : Display users screen
+
+Administrator -> FrontEnd : Click add user tab
+FrontEnd --> Administrator : Display add user form
+
+Administrator -> FrontEnd : Enter name, last name,\nemail, telephone and address
+Administrator -> FrontEnd : Assign role
+Administrator -> FrontEnd : Submit user information
+
+FrontEnd -> BackEnd : Add user information and role
+BackEnd -> Database : Check whether user exists
+
+alt Email is not used by another account
+    Database --> BackEnd : User does not exist
+
+    BackEnd -> Keycloak : Create user
+    Keycloak -> Keycloak : Check email availability
+    Keycloak -> Keycloak : Create user account
+
+    BackEnd -> Keycloak : Assign role
+    Keycloak -> Keycloak : Assign selected role
+
+    BackEnd -> Database : Add non-sensitive user information
+    Database --> BackEnd : User information added
+
+    BackEnd -> Keycloak : Send account creation notification
+    Keycloak -> SendGrid : Send email
+    SendGrid --> Keycloak : Email sent
+
+    BackEnd --> FrontEnd : User created successfully
+    FrontEnd -> BackEnd : Request user list
+    BackEnd -> Database : Get user list
+    Database --> BackEnd : User list
+    BackEnd --> FrontEnd : User list
+    FrontEnd --> Administrator : Display users list\nwith new user
+
+else Email is used by another account
+    Database --> BackEnd : User already exists
+    BackEnd --> FrontEnd : Email already used error
+    FrontEnd --> Administrator : Display error message
+end
+
+@enduml

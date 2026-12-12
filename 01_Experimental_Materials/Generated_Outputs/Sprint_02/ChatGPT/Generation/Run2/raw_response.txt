@@ -1,0 +1,153 @@
+@startuml
+title Sprint 2 - User and Profile Management - Class Diagram
+
+abstract class User {
+  - name
+  - lastName
+  - email
+  - telephone
+  - address
+  - password
+  - role
+  - accessToken
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfile()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+}
+
+class ProjectManager
+class ProjectMember
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class FrontEndApplication {
+  + displayLoginScreen()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + displayUsersScreen()
+  + displayAddUserTab()
+  + displayUsersList()
+  + displayProfile()
+  + logout()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUser()
+  + changeUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + modifyProfile()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + createUser()
+  + assignRole()
+  + changeRole()
+  + removeUser()
+  + modifyPassword()
+  + recoverPassword()
+  + revokeAccessToken()
+  + sendUserInformationAndToken()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUser()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + emailExists()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+}
+
+class EmailService {
+  + sendAccountCreatedEmail()
+}
+
+Administrator --> FrontEndApplication : uses
+User --> FrontEndApplication : uses
+
+FrontEndApplication --> BackEndApplication : requests
+FrontEndApplication --> Keycloak : authentication
+
+BackEndApplication --> Keycloak : manages accounts/roles
+BackEndApplication --> ApplicationDatabase : manages user data
+BackEndApplication --> EmailService : sends notification
+
+Keycloak --> UserSession : stores token/user info
+User "1" --> "0..1" UserSession : has
+
+@enduml
+
+
+@startuml
+title Sprint 2 - Add User - Sequence Diagram
+
+actor Administrator
+participant FrontEndApplication
+participant BackEndApplication
+participant ApplicationDatabase
+participant Keycloak
+participant EmailService
+
+Administrator -> FrontEndApplication : click users menu element
+FrontEndApplication --> Administrator : display users screen
+
+Administrator -> FrontEndApplication : click add user tab
+FrontEndApplication --> Administrator : display add user form
+
+Administrator -> FrontEndApplication : enter name, last name,\nemail, telephone, address
+Administrator -> FrontEndApplication : assign role
+FrontEndApplication -> BackEndApplication : addUser(user information, role)
+
+BackEndApplication -> ApplicationDatabase : emailExists(email)
+ApplicationDatabase --> BackEndApplication : email availability
+
+alt Email is not used by another account
+    BackEndApplication -> Keycloak : createUser(user information)
+    Keycloak --> BackEndApplication : user created
+
+    BackEndApplication -> Keycloak : assignRole(user, role)
+    Keycloak --> BackEndApplication : role assigned
+
+    BackEndApplication -> ApplicationDatabase : addUserInformation(non-sensitive information)
+    ApplicationDatabase --> BackEndApplication : user information stored
+
+    BackEndApplication -> EmailService : sendAccountCreatedEmail(email)
+    EmailService --> BackEndApplication : email sent
+
+    BackEndApplication --> FrontEndApplication : user created successfully
+    FrontEndApplication -> BackEndApplication : consultUserList()
+    BackEndApplication -> ApplicationDatabase : getUserList()
+    ApplicationDatabase --> BackEndApplication : users list
+    BackEndApplication --> FrontEndApplication : users list
+    FrontEndApplication --> Administrator : display users list
+else Email is already used
+    BackEndApplication --> FrontEndApplication : email already in use
+    FrontEndApplication --> Administrator : display error message
+end
+
+@enduml

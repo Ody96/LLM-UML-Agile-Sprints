@@ -1,0 +1,46 @@
+@startuml
+title Sprint 2 - Add User - Sequence Diagram
+
+actor Administrator
+participant "Front-End Application" as FrontEnd
+participant Keycloak
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+participant SendGrid
+
+Administrator -> FrontEnd : click users menu element
+FrontEnd --> Administrator : display users screen
+
+Administrator -> FrontEnd : click add user tab
+FrontEnd --> Administrator : display add user form
+
+Administrator -> FrontEnd : enter name, last name,\nemail, telephone, address
+Administrator -> FrontEnd : assign role
+Administrator -> FrontEnd : submit new user
+
+FrontEnd -> Keycloak : check email availability(email)
+
+alt Email is not used by another account
+  Keycloak -> Keycloak : create user
+  Keycloak -> Keycloak : assign role
+
+  FrontEnd -> BackEnd : add non-sensitive user information
+  BackEnd -> Database : add user information
+  Database --> BackEnd : user stored
+  BackEnd --> FrontEnd : user information added
+
+  Keycloak -> SendGrid : send account-created email
+  SendGrid --> Keycloak : email sent
+
+  FrontEnd -> BackEnd : request users list
+  BackEnd -> Database : consult user list
+  Database --> BackEnd : users list
+  BackEnd --> FrontEnd : users list
+  FrontEnd --> Administrator : display users list with new user
+
+else Email is already used by another account
+  Keycloak --> FrontEnd : email already in use
+  FrontEnd --> Administrator : display error message
+end
+
+@enduml

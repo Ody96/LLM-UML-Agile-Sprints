@@ -1,0 +1,267 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model for Sprint 2 - User and Profile Management.
+
+You are given:
+1. Previous Sprint Class Diagram
+2. Previous Sprint Sequence Diagram
+3. New requirements for the current sprint
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only Add User.
+
+Target Sequence Scenario:
+Add User
+
+PREVIOUS CLASS DIAGRAM
+======================
+@startuml 
+Sprint1_Authentication_ClassDiagram
+
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ---------- Users & roles ----------
+class User {
+  - email : String
+  - password : String
+  + login() : void
+  + logout() : void
+  + recoverPassword() : void
+}
+
+class Administrator
+class ProjectManager
+class ProjectMember
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+' ---------- Front-end ----------
+class FrontEndApplication {
+  + showLoginButton() : void
+  + redirectToKeycloak() : void
+  + showLogoutMenu() : void
+  + redirectToHomePage() : void
+  + displayError(message : String) : void
+}
+
+' ---------- Back-end ----------
+class BackEndApplication {
+  + protectPrivateInformation() : void
+  + validateToken(token : AccessToken) : boolean
+}
+
+class SpringSecurityConfig {
+  + configureSecurity() : void
+}
+
+' ---------- Keycloak ----------
+class KeycloakServer {
+  + authenticate(email : String, password : String) : AuthenticationResult
+  + issueToken(user : User) : AccessToken
+  + revokeToken(token : AccessToken) : void
+  + sendAccountCreatedNotification(email : String) : void
+  + triggerPasswordRecovery(email : String) : void
+}
+
+class AuthenticationFlow {
+  + execute(email : String, password : String) : AuthenticationResult
+}
+
+class PasswordRecoveryFlow {
+  + execute(email : String) : void
+}
+
+class SignInFormTheme
+
+class KeycloakEmailSettings {
+  - apiKey : String
+  - password : String
+}
+
+' ---------- SendGrid ----------
+class SendGridSMTP {
+  + sendEmail(to : String, content : String) : void
+}
+
+' ---------- Token / session ----------
+class AccessToken {
+  - value : String
+}
+
+class UserSession {
+  - userInformation : String
+  + saveToken(token : AccessToken) : void
+  + clear() : void
+}
+
+class AuthenticationResult {
+  - success : boolean
+  - errorMessage : String
+}
+
+' ---------- Relationships ----------
+User "1" --> "1" FrontEndApplication : uses
+FrontEndApplication --> KeycloakServer : redirects to login / logout
+FrontEndApplication --> BackEndApplication : sends requests with token
+BackEndApplication --> SpringSecurityConfig : secured by
+BackEndApplication --> KeycloakServer : verifies token
+SpringSecurityConfig ..> KeycloakServer : integrates
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- KeycloakEmailSettings
+KeycloakServer ..> AccessToken : issues / revokes
+KeycloakServer ..> AuthenticationResult : returns
+AuthenticationFlow ..> AuthenticationResult : produces
+
+KeycloakEmailSettings --> SendGridSMTP : configured with API key
+KeycloakServer --> SendGridSMTP : sends emails via
+
+User "1" --> "0..1" UserSession : has
+UserSession "1" --> "0..1" AccessToken : stores
+FrontEndApplication --> UserSession : reads / saves
+
+@enduml
+
+PREVIOUS SEQUENCE DIAGRAM
+=========================
+
+@startuml 
+Sprint1_Authenticate_SequenceDiagram
+
+
+actor "User\n(Administrator / Project Manager /\nProject Member / Client)" as User
+participant "Front-End Application" as FE
+participant "Keycloak Server" as KC
+participant "Back-End Application" as BE
+
+note over User, FE : Precondition: the user is logged out
+
+User -> FE : 1. click "login to proceed" button
+FE -> KC : 2. redirect to Keycloak login screen
+KC --> User : display sign-in form
+
+User -> KC : 3. enter email and password
+User -> KC : 4. click "Sign In"
+KC -> KC : 5. verify email and password
+
+alt valid email/password combination (nominal)
+    KC --> FE : 6. send user information and access token
+    FE -> FE : save token and user information\nin current user session
+    FE -> BE : request with access token
+    BE -> KC : validate token
+    KC --> BE : token valid
+    BE --> FE : authorized response
+    FE --> User : 7. redirect to application home page
+    note over User, FE : Post-condition: the user is logged in
+else incorrect email/password combination (alternative)
+    KC -> KC : 5. abort login process
+    KC --> User : 6. redirect to sign-in page\nand display error message
+end
+
+
+NEW REQUIREMENTS
+================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Two - User and Profile Management
+
+Sprint Description:
+This sprint aims to create the application menu and home screen and the user profile, as well as implement the user management module by allowing the administrator to manage users and their roles.
+
+Sprint Two Backlog
+
+ID 2.1
+User story:
+As an administrator, I want to add a new user.
+
+Tasks:
+- Create the user in Keycloak.
+- Assign a role to the user.
+- Add non-sensitive user information to the application database.
+
+ID 2.2
+User story:
+As an administrator, I want to modify a user role.
+
+Task:
+- Change the selected user's role.
+
+ID 2.3
+User story:
+As an administrator, I want to delete the user.
+
+Tasks:
+- Remove the user from the application database.
+- Remove the user information from Keycloak.
+
+ID 2.4
+User story:
+As an administrator, I want to consult the user information.
+
+Tasks:
+- Consult selected user information.
+- Consult the user list.
+
+ID 3.1
+User story:
+As a user, I want to consult my profile.
+
+Task:
+- Consult user profile information.
+
+ID 3.2
+User story:
+As a user, I want to modify my profile information.
+
+Tasks:
+- Modify profile information.
+- Modify password.
+
+Textual Description of the Add User Use Case
+
+Use Case Name:
+Add User
+
+Actor:
+Administrator
+
+Goal:
+Create a new user in the application and assign a role to the user.
+
+Precondition:
+The user does not exist in the application database.
+
+Post-condition:
+The user exists in the application database.
+
+Nominal Scenario:
+1. The Administrator clicks the users menu element.
+2. The Administrator clicks the add user tab in the users screen.
+3. The Administrator fills in the user's personal information:
+   - Name
+   - Last Name
+   - Email
+   - Telephone
+   - Address
+4. The Administrator assigns a role to the user.
+5. If the provided email is not being used by another account, the user account is created successfully.
+6. An email is sent to the user informing them that the account has been created.
+7. The user information appears on the users list screen.
+
+Alternative Scenario:
+5. If the provided email is currently being used by another account, an error message appears on the screen.

@@ -1,0 +1,157 @@
+@startuml
+title Sprint 2 - User and Profile Management - Class Diagram
+
+class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+}
+
+class ProjectManager
+class ProjectMember
+class Client
+
+class FrontEndApplication {
+  + loginToProceed()
+  + displayLoginScreen()
+  + displayHomePage()
+  + displayErrorMessage()
+  + logout()
+  + displayUsersScreen()
+  + displayAddUserTab()
+  + displayUsersList()
+  + displayUserProfile()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + modifyProfileInformation()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + sendUserInformationAndToken()
+  + recoverPassword()
+  + revokeAccessToken()
+  + configureEmailSettings()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendEmail()
+}
+
+class UserSession {
+  - accessToken
+  + saveAccessToken()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + updateUserInformation()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users
+FrontEndApplication --> BackEndApplication : user/profile requests
+FrontEndApplication --> Keycloak : authentication / user management
+
+BackEndApplication --> Keycloak : security integration
+BackEndApplication --> SpringSecurity : security
+BackEndApplication --> ApplicationDatabase : user information
+
+SpringSecurity --> Keycloak : uses
+Keycloak --> UserSession : stores token
+Keycloak --> SendGrid : email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive information
+
+@enduml
+
+@startuml
+title Sprint 2 - Add User - Sequence Diagram
+
+actor Administrator
+participant "Front-End Application" as FrontEnd
+participant Keycloak
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+participant SendGrid
+
+Administrator -> FrontEnd : click users menu element
+FrontEnd --> Administrator : display users screen
+
+Administrator -> FrontEnd : click add user tab
+FrontEnd --> Administrator : display add user form
+
+Administrator -> FrontEnd : enter name, last name,\nemail, telephone, address
+Administrator -> FrontEnd : assign role
+Administrator -> FrontEnd : submit new user
+
+FrontEnd -> Keycloak : check email availability(email)
+
+alt Email is not used by another account
+  Keycloak -> Keycloak : create user
+  Keycloak -> Keycloak : assign role
+
+  FrontEnd -> BackEnd : add non-sensitive user information
+  BackEnd -> Database : add user information
+  Database --> BackEnd : user stored
+  BackEnd --> FrontEnd : user information added
+
+  Keycloak -> SendGrid : send account-created email
+  SendGrid --> Keycloak : email sent
+
+  FrontEnd -> BackEnd : request users list
+  BackEnd -> Database : consult user list
+  Database --> BackEnd : users list
+  BackEnd --> FrontEnd : users list
+  FrontEnd --> Administrator : display users list with new user
+
+else Email is already used by another account
+  Keycloak --> FrontEnd : email already in use
+  FrontEnd --> Administrator : display error message
+end
+
+@enduml

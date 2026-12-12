@@ -1,0 +1,44 @@
+@startuml Sprint2_Sequence_AddUser
+autonumber
+actor Administrator
+participant ":HomeScreen" as Home
+participant ":UsersScreen" as UsersScreen
+participant ":UserController" as UC
+participant ":UserService" as US
+participant ":UserRepository" as Repo
+participant ":KeycloakService" as KC
+participant ":EmailService" as Mail
+
+Administrator -> Home : click users menu element
+Home -> UsersScreen : showUsersScreen()
+Administrator -> UsersScreen : click add user tab
+UsersScreen --> Administrator : display add user form
+
+Administrator -> UsersScreen : fill in name, last name,\nemail, telephone, address
+Administrator -> UsersScreen : assign role
+
+UsersScreen -> UC : addUser(user, role)
+UC -> US : addUser(user, role)
+US -> Repo : existsByEmail(email)
+Repo --> US : emailUsed
+
+alt email not used by another account
+    US -> KC : createUser(user)
+    KC --> US : userId
+    US -> KC : assignRole(userId, role)
+    KC --> US : roleAssigned
+    US -> Repo : save(user)
+    Repo --> US : userSaved
+    US -> KC : sendAccountCreatedEmail(email)
+    KC -> Mail : send(email, accountCreatedMessage)
+    Mail --> KC : sent
+    KC --> US : emailSent
+    US --> UC : success
+    UC --> UsersScreen : success
+    UsersScreen --> Administrator : display user in users list screen
+else email already used by another account
+    US --> UC : error (email already used)
+    UC --> UsersScreen : error
+    UsersScreen --> Administrator : display error message
+end
+@enduml

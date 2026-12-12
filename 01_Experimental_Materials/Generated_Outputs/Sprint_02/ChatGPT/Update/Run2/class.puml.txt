@@ -1,0 +1,103 @@
+@startuml
+title Sprint 2 - User and Profile Management - Class Diagram
+
+class User {
+  +email
+  +password
+  +name
+  +lastName
+  +telephone
+  +address
+  +role
+  +consultProfile()
+  +modifyProfileInformation()
+  +modifyPassword()
+}
+
+class Administrator {
+  +addUser()
+  +modifyUserRole()
+  +deleteUser()
+  +consultUserInformation()
+  +consultUserList()
+}
+
+class FrontEndApplication {
+  +loginToProceed()
+  +displayHomePage()
+  +displaySignInPage()
+  +displayErrorMessage()
+  +logout()
+  +displayUsersScreen()
+  +displayAddUserTab()
+  +displayUsersList()
+  +displayUserInformation()
+  +displayUserProfile()
+}
+
+class BackEndApplication {
+  +addUser()
+  +modifyUserRole()
+  +deleteUser()
+  +consultUserInformation()
+  +consultUserList()
+  +consultProfile()
+  +modifyProfileInformation()
+  +modifyPassword()
+}
+
+class Keycloak {
+  +authenticate(email, password)
+  +recoverPassword()
+  +logout()
+  +revokeAccessToken()
+  +sendUserInformationAndToken()
+  +createUser()
+  +assignRole()
+  +changeUserRole()
+  +removeUser()
+  +modifyPassword()
+}
+
+class UserSession {
+  +accessToken
+}
+
+class SendGridSMTP {
+  +apiKey
+  +password
+  +sendAccountCreatedEmail()
+}
+
+class ApplicationSecurity {
+}
+
+class ApplicationDatabase {
+  +addUserInformation()
+  +removeUserInformation()
+  +getUserInformation()
+  +getUserList()
+  +updateProfileInformation()
+}
+
+Administrator --|> User
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users
+
+FrontEndApplication --> Keycloak : redirects/authenticates
+FrontEndApplication --> BackEndApplication : sends requests
+
+Keycloak --> BackEndApplication : integrated with
+BackEndApplication --> ApplicationSecurity : uses
+ApplicationSecurity --> Keycloak : Keycloak security
+
+Keycloak --> UserSession : stores access token
+Keycloak --> SendGridSMTP : uses email settings
+Keycloak --> User : protects information
+
+BackEndApplication --> ApplicationDatabase : manages non-sensitive user information
+BackEndApplication --> Keycloak : manages users and roles
+Keycloak --> SendGridSMTP : sends account creation email
+
+@enduml

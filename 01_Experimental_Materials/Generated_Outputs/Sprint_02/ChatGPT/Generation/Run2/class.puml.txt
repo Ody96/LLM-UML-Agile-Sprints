@@ -1,0 +1,103 @@
+@startuml
+title Sprint 2 - User and Profile Management - Class Diagram
+
+abstract class User {
+  - name
+  - lastName
+  - email
+  - telephone
+  - address
+  - password
+  - role
+  - accessToken
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfile()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+}
+
+class ProjectManager
+class ProjectMember
+class Client
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class FrontEndApplication {
+  + displayLoginScreen()
+  + displayHomePage()
+  + displaySignInPage()
+  + displayErrorMessage()
+  + displayUsersScreen()
+  + displayAddUserTab()
+  + displayUsersList()
+  + displayProfile()
+  + logout()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + addUser()
+  + changeUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + modifyProfile()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + createUser()
+  + assignRole()
+  + changeRole()
+  + removeUser()
+  + modifyPassword()
+  + recoverPassword()
+  + revokeAccessToken()
+  + sendUserInformationAndToken()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUser()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + emailExists()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+}
+
+class EmailService {
+  + sendAccountCreatedEmail()
+}
+
+Administrator --> FrontEndApplication : uses
+User --> FrontEndApplication : uses
+
+FrontEndApplication --> BackEndApplication : requests
+FrontEndApplication --> Keycloak : authentication
+
+BackEndApplication --> Keycloak : manages accounts/roles
+BackEndApplication --> ApplicationDatabase : manages user data
+BackEndApplication --> EmailService : sends notification
+
+Keycloak --> UserSession : stores token/user info
+User "1" --> "0..1" UserSession : has
+
+@enduml

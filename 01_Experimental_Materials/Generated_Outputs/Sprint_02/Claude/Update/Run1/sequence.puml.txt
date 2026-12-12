@@ -1,0 +1,43 @@
+@startuml Sprint2_AddUser_SequenceDiagram
+title Add User Use Case
+autonumber
+
+actor Administrator
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Application Database" as DB
+participant "Keycloak Server" as KC
+
+note over Administrator, FE : Precondition: the user does not exist in the application database
+
+Administrator -> FE : click users menu element
+FE --> Administrator : display users screen
+Administrator -> FE : click add user tab
+FE --> Administrator : display add user form
+
+Administrator -> FE : fill in name, last name, email,\ntelephone and address
+Administrator -> FE : assign a role to the user
+Administrator -> FE : submit the form
+
+FE -> BE : addUser(user information, role, token)
+BE -> BE : validate token
+BE -> DB : check if email is already used
+DB --> BE : email usage result
+
+alt Email is not used by another account
+    BE -> KC : create user
+    KC --> BE : user created
+    BE -> KC : assign role to user
+    KC --> BE : role assigned
+    BE -> DB : save non-sensitive user information
+    DB --> BE : user saved
+    KC -> KC : send account created notification email\nto the user
+    BE --> FE : user created successfully
+    FE --> Administrator : display user in users list screen
+    note over Administrator, FE : Post-condition: the user exists in the application database
+else Email is already used by another account
+    BE --> FE : email already in use
+    FE --> Administrator : display error message
+end
+
+@enduml

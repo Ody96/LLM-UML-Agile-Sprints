@@ -1,0 +1,190 @@
+@startuml Sprint2_UserProfileManagement_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - password : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class AccessToken {
+  - tokenValue : String
+  - revoked : Boolean
+  + revoke() : void
+}
+
+class UserSession {
+  - accessToken : AccessToken
+  - userInformation : String
+  + save(token : AccessToken, userInfo : String) : void
+  + clear() : void
+}
+
+package "Front-end" {
+  class LoginPage {
+    + clickLoginToProceed() : void
+    + displayError(message : String) : void
+  }
+
+  class HomePage
+
+  class LogoutMenu {
+    + clickLogout() : void
+  }
+
+  class FrontendKeycloakAdapter {
+    + redirectToLogin() : void
+    + handleAuthResponse() : void
+    + logout() : void
+  }
+
+  class ApplicationMenu {
+    + clickUsersMenu() : void
+    + clickProfileMenu() : void
+  }
+
+  class UsersScreen {
+    + clickAddUserTab() : void
+    + selectUser(email : String) : void
+    + displayUserList(users : List<User>) : void
+    + displayUserInformation(user : User) : void
+  }
+
+  class AddUserForm {
+    + fillPersonalInformation(name : String, lastName : String, email : String, telephone : String, address : String) : void
+    + assignRole(role : Role) : void
+    + submit() : void
+    + displayError(message : String) : void
+  }
+
+  class ProfileScreen {
+    + displayProfile(user : User) : void
+    + modifyProfileInformation(user : User) : void
+    + modifyPassword(newPassword : String) : void
+  }
+}
+
+package "Back-end" {
+  class SecurityConfig {
+    + configureSecurity() : void
+    + protectPrivateInformation() : void
+  }
+
+  class BackendKeycloakAdapter {
+    + validateToken(token : AccessToken) : Boolean
+    + revokeToken(token : AccessToken) : void
+    + createUser(email : String, role : Role) : Boolean
+    + assignRole(email : String, role : Role) : void
+    + deleteUser(email : String) : void
+    + updatePassword(email : String, newPassword : String) : void
+  }
+
+  class UserController {
+    + addUser(user : User) : void
+    + modifyUserRole(email : String, role : Role) : void
+    + deleteUser(email : String) : void
+    + getUser(email : String) : User
+    + getUserList() : List<User>
+    + getProfile(token : AccessToken) : User
+    + modifyProfile(user : User) : void
+    + modifyPassword(newPassword : String) : void
+  }
+
+  class UserService {
+    + addUser(user : User) : void
+    + modifyUserRole(email : String, role : Role) : void
+    + deleteUser(email : String) : void
+    + getUser(email : String) : User
+    + getUserList() : List<User>
+    + modifyProfile(user : User) : void
+  }
+
+  class UserRepository {
+    + save(user : User) : void
+    + findByEmail(email : String) : User
+    + findAll() : List<User>
+    + updateRole(email : String, role : Role) : void
+    + delete(email : String) : void
+  }
+}
+
+package "Keycloak Server" {
+  class KeycloakServer {
+    + authenticate(email : String, password : String) : AccessToken
+    + sendUserInformationAndToken() : void
+    + recoverPassword(email : String) : void
+    + logout(token : AccessToken) : void
+    + revokeToken(token : AccessToken) : void
+    + createUser(email : String) : Boolean
+    + assignRole(email : String, role : Role) : void
+    + deleteUser(email : String) : void
+    + updatePassword(email : String, newPassword : String) : void
+  }
+
+  class AuthenticationFlow
+  class PasswordRecoveryFlow
+  class SignInFormTheme
+  class EmailSettings {
+    - apiKey : String
+    - password : String
+  }
+}
+
+class SendGridSMTP {
+  + sendAccountCreatedNotification(email : String) : void
+  + sendPasswordRecoveryEmail(email : String) : void
+}
+
+class ApplicationDatabase <<database>>
+
+User --> Role
+User "1" -- "0..1" UserSession : has >
+UserSession "1" --> "0..1" AccessToken
+
+LoginPage ..> FrontendKeycloakAdapter : uses
+LogoutMenu ..> FrontendKeycloakAdapter : uses
+FrontendKeycloakAdapter ..> KeycloakServer : redirects / requests
+FrontendKeycloakAdapter ..> UserSession : saves token
+FrontendKeycloakAdapter ..> HomePage : redirects to
+
+HomePage ..> ApplicationMenu : displays
+ApplicationMenu ..> UsersScreen : opens
+ApplicationMenu ..> ProfileScreen : opens
+UsersScreen *-- AddUserForm : add user tab
+UsersScreen ..> UserController : requests users
+AddUserForm ..> UserController : addUser()
+ProfileScreen ..> UserController : requests profile
+UsersScreen ..> User
+AddUserForm ..> User
+ProfileScreen ..> User
+
+SecurityConfig --> BackendKeycloakAdapter
+BackendKeycloakAdapter ..> KeycloakServer : validates / revokes / manages users
+
+UserController --> UserService
+UserService --> UserRepository
+UserService --> BackendKeycloakAdapter : manages Keycloak users
+UserRepository ..> User
+UserRepository ..> ApplicationDatabase : persists non-sensitive information
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- EmailSettings
+EmailSettings ..> SendGridSMTP : configured with
+KeycloakServer ..> SendGridSMTP : sends emails via
+KeycloakServer ..> AccessToken : issues / revokes
+
+@enduml

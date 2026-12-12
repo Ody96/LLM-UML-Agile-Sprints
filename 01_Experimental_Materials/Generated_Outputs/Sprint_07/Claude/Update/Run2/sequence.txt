@@ -1,0 +1,48 @@
+@startuml Sprint7_GenerateReport_SequenceDiagram
+title Generate Report Use Case
+autonumber
+
+actor "User\n(Project Member, Administrator,\nClient, Project Manager)" as U
+participant "Front-end\nApplication" as FE
+participant "Back-end\nApplication" as BE
+participant "Keycloak\nServer" as KC
+database "Application\nDatabase" as DB
+
+note over U : Precondition: the user is authenticated\nand the PDF report has not yet been generated
+
+U -> FE : clickDashboardMenu()
+FE --> U : display dashboard screen
+
+U -> FE : clickConsultReportsButton()
+FE -> BE : request projects with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+BE -> DB : find projects of the user
+DB --> BE : projects
+BE --> FE : projects
+FE --> U : display reports screen with projects drop-down list
+
+U -> FE : selectProject(projectName)
+U -> FE : clickGeneratePdfReport()
+
+FE -> BE : generateReport(projectName) with access token
+BE -> KC : validateToken(token)
+KC --> BE : token valid
+BE -> DB : find project, sprint and task data
+DB --> BE : project, sprint and task data
+BE -> BE : compute KPIs, identify risky tasks\nand generate PDF report
+BE -> DB : save report
+DB --> BE : report saved
+BE --> FE : report (PDF)
+FE -> FE : download report to the user's device
+FE --> U : display confirmation message:\nreport successfully generated and downloaded
+
+alt Nominal scenario: user clicks OK
+  U -> FE : clickOk()
+  FE --> U : close modal
+else Alternative scenario: user clicks OPEN
+  U -> FE : clickOpen()
+  FE --> U : display generated PDF report within the application
+end
+
+@enduml

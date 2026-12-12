@@ -1,0 +1,81 @@
+@startuml
+title Sequence Diagram - Generate Report
+
+actor "User" as U
+participant ":DashboardScreen" as DS
+participant ":ReportsScreen" as RS
+participant ":ReportController" as RC
+participant ":ProjectService" as PS
+participant ":ReportService" as SVC
+participant ":DashboardService" as DB
+participant ":PdfReportGenerator" as PDF
+database "Report\nRepository" as REPO
+
+U -> DS : click dashboard menu element
+activate DS
+U -> DS : click consult/generate reports button
+DS -> RS : open reports screen
+deactivate DS
+activate RS
+
+RS -> RC : getAssignedProjects(userId)
+activate RC
+RC -> PS : findAssignedProjects(userId)
+activate PS
+PS --> RC : projects
+deactivate PS
+RC --> RS : projects
+deactivate RC
+RS --> U : display projects drop-down list
+
+U -> RS : select project
+U -> RS : click generate a PDF report button
+
+RS -> RC : generateReport(projectId, userId)
+activate RC
+RC -> SVC : generateReport(projectId, userId)
+activate SVC
+
+SVC -> PS : findById(projectId)
+activate PS
+PS --> SVC : project
+deactivate PS
+
+SVC -> DB : getProjectKPIs(projectId)
+activate DB
+DB --> SVC : projectKPI
+SVC -> DB : getSprintKPIs(projectId)
+DB --> SVC : sprintKPI
+SVC -> DB : getRiskyTasks(projectId)
+DB --> SVC : riskyTasks
+deactivate DB
+
+SVC -> PDF : generatePdf(project, projectKPI, sprintKPI, riskyTasks)
+activate PDF
+PDF --> SVC : pdfContent
+deactivate PDF
+
+SVC -> REPO : save(report)
+activate REPO
+REPO --> SVC : savedReport
+deactivate REPO
+
+SVC --> RC : report
+deactivate SVC
+RC --> RS : report (PDF)
+deactivate RC
+
+RS -> RS : download PDF report to user's device
+RS --> U : display confirmation message\n(report successfully generated and downloaded)
+
+alt User clicks OK (nominal scenario)
+  U -> RS : click OK button
+  RS -> RS : close modal
+else User clicks OPEN (alternative scenario)
+  U -> RS : click OPEN button
+  RS -> RS : display generated PDF report within the application
+  RS --> U : PDF report displayed
+end
+deactivate RS
+
+@enduml

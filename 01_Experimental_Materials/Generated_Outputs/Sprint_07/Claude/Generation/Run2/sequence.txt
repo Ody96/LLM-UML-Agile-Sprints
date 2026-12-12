@@ -1,0 +1,51 @@
+@startuml GenerateReport_Sequence
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "User\n(Project Member, Administrator,\nClient, Project Manager)" as User
+participant "Mobile App\n(Dashboard / Reports Screen)" as UI
+participant "ReportController" as RC
+participant "AuthenticationService\n(Keycloak / Spring Security)" as Auth
+participant "ProjectService" as PS
+participant "ReportService" as RS
+participant "ProjectRepository" as PR
+participant "PdfReportGenerator" as PDF
+participant "ReportRepository" as RR
+
+User -> UI : clicks the dashboard menu element
+User -> UI : clicks the consult/generate reports button
+UI -> RC : getProjects(token)
+RC -> Auth : validateToken(token)
+Auth --> RC : token valid
+RC -> PS : getProjectsByUser(userId)
+PS --> RC : List<Project>
+RC --> UI : projects list
+UI --> User : displays projects drop-down list
+
+User -> UI : selects the project from the drop-down list
+User -> UI : clicks the generate a PDF report button
+
+UI -> RC : generateReport(projectId, token)
+RC -> Auth : validateToken(token)
+Auth --> RC : token valid
+RC -> RS : generateReport(projectId, userId)
+RS -> PR : findById(projectId)
+PR --> RS : Project
+RS -> PDF : generatePdf(project)
+PDF --> RS : pdf : byte[]
+RS -> RR : save(report)
+RR --> RS : Report
+RS --> RC : Report
+RC --> UI : Report (PDF)
+
+UI --> User : confirmation message: report successfully generated\nand downloaded to the device
+
+alt User clicks OK button (nominal scenario)
+  User -> UI : clicks OK
+  UI --> User : modal closes
+else User clicks OPEN button (alternative scenario)
+  User -> UI : clicks OPEN
+  UI --> User : displays the generated PDF report within the application
+end
+
+@enduml

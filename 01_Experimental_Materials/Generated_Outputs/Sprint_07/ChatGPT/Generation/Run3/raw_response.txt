@@ -1,0 +1,284 @@
+@startuml
+title Sprint 7 - Dashboard and Reports Management - Class Diagram
+
+skinparam classAttributeIconSize 0
+
+' =========================
+' USERS AND ROLES
+' =========================
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategory()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriority()
+  + deletePriority()
+  + generateReport()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + createSprint()
+  + addComment()
+  + generateReport()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTaskTime()
+  + addComment()
+  + consultSprintInformation()
+  + consultSprintStatistics()
+  + consultSprintBacklog()
+  + consultAssignedSprintTasks()
+  + consultProjectKPIs()
+  + consultSprintKPIs()
+  + consultRiskyTasks()
+  + generateReport()
+  + consultReportHistory()
+  + downloadReport()
+}
+
+class Client {
+  + createTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+  + addComment()
+  + generateReport()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+
+' =========================
+' PROJECT MANAGEMENT
+' =========================
+
+class Project {
+  - title
+  - description
+  - status
+  + updateInformation()
+  + changeStatus()
+  + assignMember()
+  + updateMembers()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultInformation()
+  + consultBacklog()
+}
+
+Administrator "1" --> "0..*" Project : creates
+ProjectManager "1" <-- "0..*" Project : managed by
+Client "0..1" <-- "0..*" Project : represented by
+Project "0..*" -- "0..*" ProjectMember : members
+
+
+' =========================
+' CATEGORY AND PRIORITY
+' =========================
+
+class Category {
+  - title
+  + create()
+  + update()
+  + delete()
+}
+
+class Priority {
+  - title
+  + create()
+  + update()
+  + delete()
+}
+
+Administrator --> Category : manages
+Administrator --> Priority : manages
+
+
+' =========================
+' TASK MANAGEMENT
+' =========================
+
+class Task {
+  - description
+  - status
+  - estimatedTime
+  - consumedTime
+  + create()
+  + assign()
+  + reassign()
+  + approve()
+  + validate()
+  + changeStatus()
+  + setConsumedTime()
+}
+
+class Comment {
+  - content
+  + create()
+  + consult()
+}
+
+class Attachment {
+  - fileName
+  - fileType
+  + upload()
+  + consult()
+}
+
+Project "1" *-- "0..*" Task
+Task "0..*" --> "1" Category
+Task "0..*" --> "1" Priority
+Task "0..*" --> "0..1" ProjectMember : assigned to
+Task "1" *-- "0..*" Comment
+Task "1" *-- "0..*" Attachment
+
+User "1" --> "0..*" Comment : creates
+User "1" --> "0..*" Attachment : uploads
+
+
+' =========================
+' SPRINT MANAGEMENT
+' =========================
+
+class Sprint {
+  - title
+  - type
+  - startDate
+  - endDate
+  - status
+  + create()
+  + consultInformation()
+  + getStatistics()
+  + consultBacklog()
+  + changeStatusAutomatically()
+}
+
+Project "1" *-- "0..*" Sprint
+Sprint "0..1" -- "0..*" Task : contains
+
+ProjectManager --> Sprint : creates
+
+
+' =========================
+' DASHBOARD AND REPORTS
+' =========================
+
+class ProjectKPI {
+  + consult()
+}
+
+class SprintKPI {
+  + consult()
+}
+
+class RiskyTaskInformation {
+  + consult()
+}
+
+class Report {
+  - generatedDate
+  - fileName
+  - format
+  + generatePDF()
+  + consult()
+  + download()
+}
+
+Project "1" --> "0..*" ProjectKPI
+Sprint "1" --> "0..*" SprintKPI
+Project "1" --> "0..*" RiskyTaskInformation
+RiskyTaskInformation --> Task : identifies
+
+Project "1" --> "0..*" Report
+User "1" --> "0..*" Report : generates
+
+
+' =========================
+' AUTHENTICATION / SERVICES
+' =========================
+
+class Keycloak {
+  + authenticate()
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+  + recoverPassword()
+  + revokeAccessToken()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendAccountCreationEmail()
+  + sendProjectAssignmentEmail()
+  + sendClientAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+  + sendTaskStatusChangeEmail()
+  + sendTaskCommentChangeEmail()
+}
+
+class ApplicationDatabase {
+  + storeUserInformation()
+  + removeUserInformation()
+  + storeApplicationData()
+}
+
+User ..> Keycloak : authenticates through
+SpringSecurity ..> Keycloak : integrates with
+Administrator ..> Keycloak : manages accounts
+Keycloak ..> SendGrid : email configuration
+User ..> ApplicationDatabase
+Project ..> ApplicationDatabase
+Task ..> ApplicationDatabase
+Sprint ..> ApplicationDatabase
+Category ..> ApplicationDatabase
+Priority ..> ApplicationDatabase
+Report ..> ApplicationDatabase
+
+@enduml

@@ -1,0 +1,489 @@
+@startuml
+title Sprint 7 - Dashboard and Reports Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+  + attachDocumentToTask()
+  + consultTaskAttachments()
+  + generateReport()  ' NEW
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + addCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + addPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientPendingTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + commentOnTask()
+  + createSprint()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTaskTime()
+  + commentOnTask()
+  + consultSprintInformation()
+  + consultSprintStatistics()
+  + consultSprintBacklog()
+  + consultAssignedSprintTasks()
+  + consultPreviousSprint()
+  + consultPlannedSprint()
+  + consultProjectKPIs()  ' NEW
+  + consultSprintKPIs()  ' NEW
+  + consultRiskyTasks()  ' NEW
+  + consultReportHistory()  ' NEW
+  + downloadReport()  ' NEW
+}
+
+class Client {
+  + createTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+  + commentOnTask()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + changeStatus()
+  + assignProjectManager()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + assignMembers()
+  + updateMembersList()
+  + getKPIs()  ' NEW
+  + getRiskyTasks()  ' NEW
+}
+
+class ProjectBacklog
+
+class Sprint {
+  - title
+  - type
+  - startDate
+  - endDate
+  - status
+  + updateStatus()
+  + getInformation()
+  + getStatistics()
+  + getBacklog()
+  + getAssignedTasks()
+  + getKPIs()  ' NEW
+}
+
+note right of Sprint
+A project cannot have multiple
+sprints at the same time.
+Sprint status may represent
+previous, current, or planned.
+end note
+
+class Category {
+  - title
+  + updateInformation()
+}
+
+class Priority {
+  - priorityInformation
+  + updateInformation()
+}
+
+class Task {
+  - description
+  - estimatedTime
+  - consumedTime
+  - status
+  + assignMember()
+  + reassignMember()
+  + validate()
+  + approveClientTask()
+  + assignToSprint()
+  + changeStatus()
+  + setConsumedTime()
+  + addComment()
+  + attachDocument()
+}
+
+class Comment {
+  - content
+}
+
+class Attachment {
+  - file
+}
+
+' NEW
+class Report {
+  - file
+  - generationDate
+  + generatePDF()
+  + download()
+  + open()
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + showLoginScreen()
+  + submitCredentials()
+  + showHomePage()
+  + showLoginError()
+  + logout()
+  + showUsersScreen()
+  + showAddUserTab()
+  + submitUserInformation()
+  + showUserList()
+  + showEmailAlreadyUsedError()
+  + showProfile()
+  + showProjectCreationScreen()
+  + submitProjectInformation()
+  + showProjectsList()
+  + showProjectInformation()
+  + showProjectBacklog()
+  + showCurrentSprint()
+  + submitProjectMembers()
+  + submitProjectStatus()
+  + submitClientRepresentative()
+  + showTaskCategoryMenu()
+  + showAddCategoryTab()
+  + submitCategoryTitle()
+  + showCategoryCreationConfirmation()
+  + submitCategoryInformation()
+  + submitCategoryDeletion()
+  + submitPriorityInformation()
+  + submitPriorityDeletion()
+  + showTaskMenu()
+  + showAddTaskTab()
+  + showCreateTaskForm()
+  + submitTaskInformation()
+  + showTaskCreationConfirmation()
+  + submitTaskAssignment()
+  + submitTaskValidation()
+  + submitTaskSprint()
+  + submitTaskStatus()
+  + submitConsumedTaskTime()
+  + submitTaskComment()
+  + uploadTaskAttachment()
+  + showTaskAttachments()
+  + showPendingClientTasks()
+  + showClientRelatedTasks()
+  + showSprintMenu()
+  + showCreateSprintForm()
+  + submitSprintInformation()
+  + showSprintCreationConfirmation()
+  + showSprintInformation()
+  + showSprintStatistics()
+  + showSprintBacklog()
+  + showAssignedSprintTasks()
+  + showPreviousSprint()
+  + showPlannedSprint()
+  + showDashboardMenu()  ' NEW
+  + showProjectKPIs()  ' NEW
+  + showSprintKPIs()  ' NEW
+  + showRiskyTasks()  ' NEW
+  + showReportsScreen()  ' NEW
+  + submitReportGeneration()  ' NEW
+  + showReportGenerationConfirmation()  ' NEW
+  + closeConfirmationModal()  ' NEW
+  + showGeneratedReport()  ' NEW
+  + showReportHistory()  ' NEW
+  + downloadReportToDevice()  ' NEW
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + processAuthenticatedRequest()
+  + addUserInformation()
+  + modifyUserRole()
+  + deleteUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfileInformation()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultAssignedProjects()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientPendingTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + changeTaskStatus()
+  + setConsumedTaskTime()
+  + createTaskComment()
+  + uploadTaskAttachment()
+  + consultTaskAttachments()
+  + consultPendingClientTasks()
+  + consultClientRelatedTasks()
+  + createSprint()
+  + consultSprintInformation()
+  + getSprintStatistics()
+  + consultSprintBacklog()
+  + getAssignedSprintTasks()
+  + consultPreviousSprint()
+  + consultPlannedSprint()
+  + updateSprintStatus()
+  + consultProjectKPIs()  ' NEW
+  + consultSprintKPIs()  ' NEW
+  + consultRiskyTasks()  ' NEW
+  + generateReport()  ' NEW
+  + consultReportHistory()  ' NEW
+  + downloadReport()  ' NEW
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + verifyCredentials(email, password)
+  + generateAccessToken()
+  + returnUserInformation()
+  + recoverPassword()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+  + sendAccountCreationNotification()
+}
+
+class ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + userExists()
+  + addProjectInformation()
+  + updateProjectInformation()
+  + getAssignedProjects()
+  + getProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + getProjectBacklog()
+  + getCurrentSprint()
+  + categoryExists()
+  + addCategory()
+  + updateCategoryInformation()
+  + removeCategory()
+  + addPriority()
+  + updatePriorityInformation()
+  + removePriority()
+  + addTask()
+  + updateTaskAssignment()
+  + updateTaskValidation()
+  + updateTaskSprint()
+  + updateTaskStatus()
+  + updateConsumedTaskTime()
+  + addTaskComment()
+  + addTaskAttachment()
+  + getTaskAttachments()
+  + getPendingClientTasks()
+  + getClientRelatedTasks()
+  + sprintExistsForPeriod()
+  + addSprint()
+  + getSprintInformation()
+  + getSprintStatistics()
+  + getSprintBacklog()
+  + getAssignedSprintTasks()
+  + getPreviousSprint()
+  + getPlannedSprint()
+  + updateSprintStatus()
+  + getProjectKPIs()  ' NEW
+  + getSprintKPIs()  ' NEW
+  + getRiskyTasks()  ' NEW
+  + reportExists()  ' NEW
+  + getProjectReportData()  ' NEW
+  + addReport()  ' NEW
+  + getReportHistory()  ' NEW
+  + getReport()  ' NEW
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+  + saveAccessToken()
+  + saveUserInformation()
+  + clear()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGridSMTP {
+  - apiKey
+  - password
+  + sendEmail()
+}
+
+class SprintStatusJob {
+  + updateSprintStatusAutomatically()
+}
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages users/projects/\ncategories/priorities through
+ProjectManager --> FrontEndApplication : manages projects/tasks/\nsprints through
+ProjectMember --> FrontEndApplication : consults project/sprint/\nmanages tasks through
+ProjectMember --> FrontEndApplication : consults dashboard/KPIs/\nreports through
+Client --> FrontEndApplication : uses task features through
+
+FrontEndApplication --> Keycloak : authentication / user management
+FrontEndApplication --> BackEndApplication : accesses
+
+BackEndApplication --> Keycloak : validates authentication\nand manages Keycloak users
+BackEndApplication --> ApplicationDatabase : manages application data
+BackEndApplication --> SpringSecurity : uses
+BackEndApplication --> SendGridSMTP : sends notifications
+
+SpringSecurity --> Keycloak : integrates with
+
+Keycloak --> UserSession : stores token/user info
+Keycloak --> SendGridSMTP : sends account notification email
+Keycloak --> User : authenticates / manages account
+
+ApplicationDatabase --> User : stores non-sensitive\nuser information
+ApplicationDatabase --> Project : stores project information
+ApplicationDatabase --> ProjectBacklog : stores backlog information
+ApplicationDatabase --> Sprint : stores sprint information
+ApplicationDatabase --> Category : stores category information
+ApplicationDatabase --> Priority : stores priority information
+ApplicationDatabase --> Task : stores task information
+ApplicationDatabase --> Comment : stores task comments
+ApplicationDatabase --> Attachment : stores task attachments
+ApplicationDatabase --> Report : stores generated reports  ' NEW
+
+Project --> ProjectManager : assigned manager
+Project --> Client : assigned client representative
+Project --> ProjectMember : assigned members
+Project --> ProjectBacklog : has
+Project --> Sprint : has sprints
+Project --> Task : contains tasks
+Project --> Report : has reports  ' NEW
+
+Sprint --> Task : contains selected tasks
+
+Task --> Category : has category
+Task --> Priority : has priority
+Task --> ProjectMember : assigned to
+Task --> Sprint : optionally assigned to
+Task --> Comment : has comments
+Task --> Attachment : has attachments
+
+Comment --> User : created by
+Attachment --> User : uploaded by
+Report --> User : generated by  ' NEW
+Report --> Project : generated for  ' NEW
+
+SprintStatusJob --> BackEndApplication : triggers status update
+BackEndApplication --> Sprint : manages sprint information/status
+BackEndApplication --> Report : generates PDF reports  ' NEW
+
+SendGridSMTP --> ProjectManager : task status/comment email
+SendGridSMTP --> ProjectMember : project assignment/\ntask comment email
+SendGridSMTP --> Client : assignment/status/\ntask comment email
+
+@enduml
+
+@startuml
+title Sprint 7 - Generate Report - Sequence Diagram
+
+actor "User\n(Project Member, Administrator,\nClient, Project Manager)" as User
+participant "Front-End Application" as FrontEnd
+participant "Back-End Application" as BackEnd
+database "Application Database" as Database
+
+User -> FrontEnd : Click dashboard menu element
+FrontEnd --> User : Display dashboard
+
+User -> FrontEnd : Click consult/generate reports button
+FrontEnd --> User : Display reports screen with projects drop-down list
+
+User -> FrontEnd : Select project from projects drop-down list
+User -> FrontEnd : Click generate a PDF report button
+
+FrontEnd -> BackEnd : Submit report generation request (selected project)
+
+BackEnd -> Database : Check whether report has already been generated
+Database --> BackEnd : Report not yet generated
+
+BackEnd -> Database : Get project report data
+Database --> BackEnd : Project report data
+
+BackEnd -> BackEnd : Generate PDF report
+
+BackEnd -> Database : Add report
+Database --> BackEnd : Report saved
+
+BackEnd --> FrontEnd : Report generation successful (PDF report)
+FrontEnd --> User : Display confirmation message
+FrontEnd --> User : Download report to user's device
+
+alt User clicks OK button
+  User -> FrontEnd : Click OK button
+  FrontEnd --> User : Close modal
+else User clicks OPEN button
+  User -> FrontEnd : Click OPEN button
+  FrontEnd --> User : Display generated PDF report within the application
+end
+
+@enduml

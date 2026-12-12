@@ -1,0 +1,49 @@
+@startuml
+title Sprint 7 - Sequence Diagram : Generate Report
+
+actor "User\n(Project Member, Administrator,\nClient, Project Manager)" as U
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+participant "Keycloak Server" as KC
+participant "Application Database" as DB
+
+note over U, FE : Precondition: the user is logged in and the PDF report has not yet been generated
+
+U -> FE : 1. click dashboard menu element
+FE --> U : display dashboard screen
+
+U -> FE : 2. click consult/generate reports button
+FE -> BE : get project list request (access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve user projects
+DB --> BE : project list
+BE --> FE : project list
+FE --> U : display reports screen with projects drop-down list
+
+U -> FE : 3. select the project from the projects drop-down list
+U -> FE : 4. click generate a PDF report button
+FE -> BE : generate report request (project, access token)
+BE -> KC : validate token
+KC --> BE : token valid
+BE -> DB : retrieve project information, tasks and sprints
+DB --> BE : project data
+BE -> BE : compute project KPIs and identify risky tasks
+BE -> BE : generate PDF report
+BE -> DB : save report information
+DB --> BE : report saved
+BE --> FE : report generated (PDF report)
+FE -> FE : download PDF report to the user's device
+FE --> U : 5. display confirmation message (report successfully generated and downloaded)
+
+alt user clicks OK (nominal)
+    U -> FE : 6. click OK button
+    FE --> U : 7. close modal
+else user clicks OPEN (alternative)
+    U -> FE : 6. click OPEN button
+    FE --> U : 7. display generated PDF report within the application
+end
+
+note over U, DB : Post-condition: the PDF report is successfully generated
+
+@enduml

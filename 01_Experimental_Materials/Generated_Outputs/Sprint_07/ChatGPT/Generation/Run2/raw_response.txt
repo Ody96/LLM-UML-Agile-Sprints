@@ -1,0 +1,287 @@
+@startuml
+title Sprint 7 - Dashboard and Reports Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  - role
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + createCategory()
+  + modifyCategory()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriority()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembers()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + createTask()
+  + assignTask()
+  + reassignTask()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + createSprint()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTime()
+  + consultSprintInformation()
+  + consultSprintStatistics()
+  + consultSprintBacklog()
+  + consultAssignedSprintTasks()
+  + consultProjectKPIs()
+  + consultSprintKPIs()
+  + consultRiskyTasks()
+  + generateReport()
+  + consultReportHistory()
+  + downloadReport()
+}
+
+class Client {
+  + createTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class Project {
+  - title
+  - description
+  - status
+  + updateInformation()
+  + changeStatus()
+  + assignMember()
+  + updateMembers()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + getBacklog()
+  + getCurrentSprint()
+  + getKPIs()
+  + getRiskyTasks()
+}
+
+class Category {
+  - title
+  + create()
+  + update()
+  + delete()
+}
+
+class Priority {
+  - title
+  + create()
+  + update()
+  + delete()
+}
+
+class Task {
+  - description
+  - estimatedTime
+  - consumedTime
+  - status
+  + create()
+  + assign()
+  + reassign()
+  + approve()
+  + validate()
+  + changeStatus()
+  + setConsumedTime()
+  + assignToSprint()
+  + addComment()
+  + addAttachment()
+}
+
+class Comment {
+  - content
+}
+
+class Attachment {
+  - fileName
+  - fileType
+  + upload()
+  + consult()
+}
+
+class Sprint {
+  - title
+  - type
+  - startDate
+  - endDate
+  - status
+  + create()
+  + getInformation()
+  + getStatistics()
+  + getBacklog()
+  + getAssignedTasks()
+  + changeStatus()
+  + getKPIs()
+}
+
+class Report {
+  - generatedDate
+  - fileName
+  - fileType
+  + generatePDF()
+  + consult()
+  + download()
+}
+
+class ProjectKPI {
+  + consult()
+}
+
+class SprintKPI {
+  + consult()
+}
+
+class RiskyTask {
+  + consult()
+}
+
+class Keycloak {
+  + authenticate()
+  + createUser()
+  + assignRole()
+  + modifyUserRole()
+  + deleteUser()
+  + modifyPassword()
+  + recoverPassword()
+  + revokeAccessToken()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGrid {
+  + sendAccountCreationEmail()
+  + sendProjectAssignmentEmail()
+  + sendClientAssignmentEmail()
+  + sendProjectStatusChangeEmail()
+  + sendTaskStatusChangeEmail()
+  + sendTaskCommentChangeEmail()
+}
+
+class SprintStatusJob {
+  + changeSprintStatus()
+}
+
+Administrator "1" --> "0..*" Project : manages
+ProjectManager "1" --> "0..*" Project : manages
+ProjectMember "0..*" -- "0..*" Project : assigned to
+Client "0..1" -- "0..*" Project : represents
+
+Project "1" *-- "0..*" Task
+Project "1" *-- "0..*" Sprint
+
+Task "0..*" --> "1" Category
+Task "0..*" --> "1" Priority
+Task "0..*" --> "0..1" ProjectMember : assigned to
+Task "0..*" --> "0..1" Sprint : belongs to
+Task "1" *-- "0..*" Comment
+Task "1" *-- "0..*" Attachment
+
+Comment "0..*" --> "1" User : created by
+Attachment "0..*" --> "1" User : uploaded by
+
+Project "1" --> "0..*" ProjectKPI
+Sprint "1" --> "0..*" SprintKPI
+Project "1" --> "0..*" RiskyTask
+RiskyTask "0..*" --> "1" Task
+
+Project "1" --> "0..*" Report
+User "1" --> "0..*" Report : generates
+
+User ..> Keycloak : authentication
+Administrator ..> Keycloak : user management
+Keycloak ..> SendGrid : email configuration
+User ..> SpringSecurity : secured by
+
+Project ..> SendGrid : notifications
+Task ..> SendGrid : notifications
+SprintStatusJob ..> Sprint : updates status
+
+@enduml
+
+
+@startuml
+title Sprint 7 - Generate Report - Sequence Diagram
+
+actor User
+participant "Dashboard UI" as Dashboard
+participant "Report Management" as ReportManagement
+participant Project
+participant Report
+
+User -> Dashboard : click dashboard menu
+Dashboard --> User : display dashboard
+
+User -> Dashboard : click consult/generate reports
+Dashboard -> ReportManagement : request available projects
+ReportManagement -> Project : get assigned/available projects
+Project --> ReportManagement : project list
+ReportManagement --> Dashboard : project list
+Dashboard --> User : display projects drop-down
+
+User -> Dashboard : select project
+User -> Dashboard : click generate PDF report
+
+Dashboard -> ReportManagement : generateReport(selectedProject)
+ReportManagement -> Project : get project report data
+Project --> ReportManagement : project data
+
+ReportManagement -> Report : generatePDF(project data)
+Report --> ReportManagement : generated PDF report
+
+ReportManagement --> Dashboard : report generated successfully
+Dashboard --> User : display confirmation message\nand download report
+Dashboard --> User : PDF report downloaded
+
+alt User clicks OK
+  User -> Dashboard : click OK
+  Dashboard --> User : close modal
+else User clicks OPEN
+  User -> Dashboard : click OPEN
+  Dashboard -> ReportManagement : consult generated report
+  ReportManagement -> Report : consult()
+  Report --> ReportManagement : PDF report
+  ReportManagement --> Dashboard : PDF report
+  Dashboard --> User : display PDF report
+end
+
+@enduml

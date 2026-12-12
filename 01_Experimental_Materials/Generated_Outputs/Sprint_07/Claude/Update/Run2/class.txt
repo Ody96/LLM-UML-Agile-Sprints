@@ -1,0 +1,823 @@
+@startuml Sprint7_DashboardAndReports_ClassDiagram
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+enum Role {
+  ADMINISTRATOR
+  PROJECT_MANAGER
+  PROJECT_MEMBER
+  CLIENT
+}
+
+class User {
+  - name : String
+  - lastName : String
+  - email : String
+  - password : String
+  - telephone : String
+  - address : String
+  - role : Role
+}
+
+class AccessToken {
+  - tokenValue : String
+  - revoked : Boolean
+  + revoke() : void
+}
+
+class UserSession {
+  - accessToken : AccessToken
+  - userInformation : String
+  + save(token : AccessToken, userInfo : String) : void
+  + clear() : void
+}
+
+' ---------- Sprint 3 domain classes ----------
+class Project {
+  - name : String
+  - description : String
+  - status : String
+}
+
+class ProjectBacklog
+
+' ---------- Sprint 6 ----------
+class ProjectSprint {
+  - title : String
+  - sprintType : String
+  - startDate : Date
+  - endDate : Date
+  - status : String
+}
+
+class SprintStatistics {
+  - totalTasks : Integer
+  - completedTasks : Integer
+  - estimatedTime : Integer
+  - consumedTime : Integer
+}
+
+' ---------- Sprint 4 domain classes ----------
+class Category {
+  - title : String
+}
+
+class Priority {
+  - title : String
+}
+
+' ---------- Sprint 5 domain classes ----------
+class Task {
+  - description : String
+  - status : String
+  - estimatedTime : Integer
+  - consumedTime : Integer
+  - validated : Boolean
+  - pendingClientApproval : Boolean
+}
+
+class TaskComment {
+  - content : String
+}
+
+class TaskAttachment {
+  - fileName : String
+  - fileType : String
+}
+
+' ---------- NEW (Sprint 7) domain classes ----------
+class ProjectKPI {
+  - totalTasks : Integer
+  - completedTasks : Integer
+  - estimatedTime : Integer
+  - consumedTime : Integer
+}
+
+class SprintKPI {
+  - totalTasks : Integer
+  - completedTasks : Integer
+  - estimatedTime : Integer
+  - consumedTime : Integer
+}
+
+class Report {
+  - fileName : String
+  - generationDate : Date
+  - content : byte[]
+}
+
+package "Front-end" {
+  class LoginPage {
+    + clickLoginToProceed() : void
+    + displayError(message : String) : void
+  }
+
+  class HomePage
+
+  class LogoutMenu {
+    + clickLogout() : void
+  }
+
+  class FrontendKeycloakAdapter {
+    + redirectToLogin() : void
+    + handleAuthResponse() : void
+    + logout() : void
+  }
+
+  ' ---------- MODIFIED (Sprint 7): dashboard menu entry added ----------
+  class ApplicationMenu {
+    + clickUsersMenu() : void
+    + clickProfileMenu() : void
+    + clickProjectsMenu() : void
+    + clickCategoriesMenu() : void
+    + clickPrioritiesMenu() : void
+    + clickTasksMenu() : void
+    + clickSprintsMenu() : void
+    + clickDashboardMenu() : void
+  }
+
+  class UsersScreen {
+    + clickAddUserTab() : void
+    + selectUser(email : String) : void
+    + displayUserList(users : List<User>) : void
+    + displayUserInformation(user : User) : void
+  }
+
+  class AddUserForm {
+    + fillPersonalInformation(name : String, lastName : String, email : String, telephone : String, address : String) : void
+    + assignRole(role : Role) : void
+    + submit() : void
+    + displayError(message : String) : void
+  }
+
+  class ProfileScreen {
+    + displayProfile(user : User) : void
+    + modifyProfileInformation(user : User) : void
+    + modifyPassword(newPassword : String) : void
+  }
+
+  class ProjectsScreen {
+    + clickCreateProjectTab() : void
+    + selectProject(projectName : String) : void
+    + displayProjectList(projects : List<Project>) : void
+    + displayProjectInformation(project : Project) : void
+    + clickBacklog() : void
+    + clickCurrentSprint() : void
+    + displayBacklog(backlog : ProjectBacklog) : void
+    + displayCurrentSprint(sprint : ProjectSprint) : void
+  }
+
+  class ProjectForm {
+    + fillProjectInformation(name : String, description : String) : void
+    + selectProjectManager(email : String) : void
+    + selectClientRepresentative(email : String) : void
+    + submit() : void
+    + displayError(message : String) : void
+  }
+
+  class ProjectManagementPanel {
+    + assignMembers(emails : List<String>) : void
+    + assignClientRepresentative(email : String) : void
+    + changeStatus(status : String) : void
+  }
+
+  class CategoriesScreen {
+    + clickAddCategoryTab() : void
+    + selectCategory(title : String) : void
+    + displayCategoryList(categories : List<Category>) : void
+    + displayCategoryInformation(category : Category) : void
+    + deleteCategory(title : String) : void
+  }
+
+  class CategoryForm {
+    + fillCategoryTitle(title : String) : void
+    + submit() : void
+    + displayConfirmation(message : String) : void
+    + displayError(message : String) : void
+  }
+
+  class PrioritiesScreen {
+    + clickAddPriorityTab() : void
+    + selectPriority(title : String) : void
+    + displayPriorityList(priorities : List<Priority>) : void
+    + displayPriorityInformation(priority : Priority) : void
+    + deletePriority(title : String) : void
+  }
+
+  class PriorityForm {
+    + fillPriorityTitle(title : String) : void
+    + submit() : void
+    + displayConfirmation(message : String) : void
+    + displayError(message : String) : void
+  }
+
+  class TasksScreen {
+    + clickAddTaskTab() : void
+    + selectTask(taskId : Long) : void
+    + displayTaskList(tasks : List<Task>) : void
+    + displayTaskInformation(task : Task) : void
+    + displayPendingClientTasks(tasks : List<Task>) : void
+    + displayClientProjectTasks(tasks : List<Task>) : void
+    + approveClientTask(taskId : Long) : void
+    + validateTask(taskId : Long) : void
+    + assignTaskToMember(taskId : Long, memberEmail : String) : void
+    + assignTaskToSprint(taskId : Long, sprintName : String) : void
+    + changeTaskStatus(taskId : Long, status : String) : void
+  }
+
+  class TaskForm {
+    + selectProject(projectName : String) : void
+    + selectCategory(title : String) : void
+    + selectPriority(title : String) : void
+    + fillDescription(description : String) : void
+    + assignMember(email : String) : void
+    + selectSprint(sprintName : String) : void
+    + setEstimatedTime(estimatedTime : Integer) : void
+    + clickCreateTask() : void
+    + displayConfirmation(message : String) : void
+    + displayError(message : String) : void
+  }
+
+  class TaskTimeSection {
+    + setConsumedTime(taskId : Long, consumedTime : Integer) : void
+    + displayTaskDuration(task : Task) : void
+  }
+
+  class TaskCommentSection {
+    + writeComment(taskId : Long, content : String) : void
+    + displayComments(comments : List<TaskComment>) : void
+  }
+
+  class TaskAttachmentSection {
+    + uploadFile(taskId : Long, file : File) : void
+    + displayAttachments(attachments : List<TaskAttachment>) : void
+  }
+
+  ' ---------- Sprint 6 front-end classes ----------
+  class SprintsScreen {
+    + clickCreateSprintTab() : void
+    + selectProject(projectName : String) : void
+    + clickPreviousSprints() : void
+    + clickCurrentSprint() : void
+    + clickPlannedSprints() : void
+    + selectSprint(sprintTitle : String) : void
+    + displaySprintList(sprints : List<ProjectSprint>) : void
+    + displaySprintInformation(sprint : ProjectSprint) : void
+    + displaySprintStatistics(statistics : SprintStatistics) : void
+    + displaySprintBacklog(tasks : List<Task>) : void
+  }
+
+  class SprintForm {
+    + selectProject(projectName : String) : void
+    + selectSprintType(sprintType : String) : void
+    + fillTitle(title : String) : void
+    + setDates(startDate : Date, endDate : Date) : void
+    + selectTasks(taskIds : List<Long>) : void
+    + clickCreateSprint() : void
+    + displayConfirmation(message : String) : void
+    + displayError(message : String) : void
+  }
+
+  class MySprintTasksSection {
+    + displayMyAssignedTasks(tasks : List<Task>) : void
+  }
+
+  ' ---------- NEW (Sprint 7) front-end classes ----------
+  class DashboardScreen {
+    + clickConsultReportsButton() : void
+    + selectProject(projectName : String) : void
+    + displayProjectKPIs(kpis : ProjectKPI) : void
+    + displaySprintKPIs(kpis : SprintKPI) : void
+    + displayRiskyTasks(tasks : List<Task>) : void
+  }
+
+  class ReportsScreen {
+    + displayProjectList(projects : List<Project>) : void
+    + selectProject(projectName : String) : void
+    + clickGeneratePdfReport() : void
+    + displayReportHistory(reports : List<Report>) : void
+    + selectReport(reportId : Long) : void
+    + downloadReport(reportId : Long) : void
+    + saveReportToDevice(report : Report) : void
+  }
+
+  class ReportConfirmationModal {
+    + displayConfirmation(message : String) : void
+    + clickOk() : void
+    + clickOpen() : void
+    + close() : void
+    + displayError(message : String) : void
+  }
+
+  class PdfReportViewer {
+    + displayReport(report : Report) : void
+  }
+}
+
+package "Back-end" {
+  class SecurityConfig {
+    + configureSecurity() : void
+    + protectPrivateInformation() : void
+  }
+
+  class BackendKeycloakAdapter {
+    + validateToken(token : AccessToken) : Boolean
+    + revokeToken(token : AccessToken) : void
+    + createUser(email : String, role : Role) : Boolean
+    + assignRole(email : String, role : Role) : void
+    + deleteUser(email : String) : void
+    + updatePassword(email : String, newPassword : String) : void
+  }
+
+  class UserController {
+    + addUser(user : User) : void
+    + modifyUserRole(email : String, role : Role) : void
+    + deleteUser(email : String) : void
+    + getUser(email : String) : User
+    + getUserList() : List<User>
+    + getProfile(token : AccessToken) : User
+    + modifyProfile(user : User) : void
+    + modifyPassword(newPassword : String) : void
+  }
+
+  class UserService {
+    + addUser(user : User) : void
+    + modifyUserRole(email : String, role : Role) : void
+    + deleteUser(email : String) : void
+    + getUser(email : String) : User
+    + getUserList() : List<User>
+    + modifyProfile(user : User) : void
+  }
+
+  class UserRepository {
+    + save(user : User) : void
+    + findByEmail(email : String) : User
+    + findAll() : List<User>
+    + updateRole(email : String, role : Role) : void
+    + delete(email : String) : void
+  }
+
+  class ProjectController {
+    + createProject(project : Project, managerEmail : String, clientEmail : String) : void
+    + modifyProject(project : Project) : void
+    + assignMembers(projectName : String, emails : List<String>) : void
+    + assignClientRepresentative(projectName : String, email : String) : void
+    + changeStatus(projectName : String, status : String) : void
+    + getProjectList(token : AccessToken) : List<Project>
+    + getProject(projectName : String) : Project
+    + getBacklog(projectName : String) : ProjectBacklog
+    + getCurrentSprint(projectName : String) : ProjectSprint
+    + getProjectMembers(projectName : String, token : AccessToken) : List<User>
+    + getProjectSprints(projectName : String, token : AccessToken) : List<ProjectSprint>
+  }
+
+  class ProjectService {
+    + createProject(project : Project, managerEmail : String, clientEmail : String) : void
+    + modifyProject(project : Project) : void
+    + assignMembers(projectName : String, emails : List<String>) : void
+    + assignClientRepresentative(projectName : String, email : String) : void
+    + changeStatus(projectName : String, status : String) : void
+    + getProjectList(email : String) : List<Project>
+    + getProject(projectName : String) : Project
+    + getBacklog(projectName : String) : ProjectBacklog
+    + getCurrentSprint(projectName : String) : ProjectSprint
+    + getProjectMembers(projectName : String) : List<User>
+    + getProjectSprints(projectName : String) : List<ProjectSprint>
+  }
+
+  class ProjectRepository {
+    + save(project : Project) : void
+    + findByName(projectName : String) : Project
+    + findByUserEmail(email : String) : List<Project>
+    + findBacklog(projectName : String) : ProjectBacklog
+    + findCurrentSprint(projectName : String) : ProjectSprint
+    + updateStatus(projectName : String, status : String) : void
+    + findMembers(projectName : String) : List<User>
+    + findSprints(projectName : String) : List<ProjectSprint>
+  }
+
+  class NotificationService {
+    + notifyMemberAssigned(email : String, project : Project) : void
+    + notifyClientAssigned(email : String, project : Project) : void
+    + notifyStatusChanged(email : String, project : Project) : void
+    + notifyTaskStatusChanged(email : String, task : Task) : void
+    + notifyTaskCommentCreated(email : String, task : Task, comment : TaskComment) : void
+  }
+
+  class CategoryController {
+    + addCategory(category : Category, token : AccessToken) : void
+    + modifyCategory(currentTitle : String, category : Category, token : AccessToken) : void
+    + deleteCategory(title : String, token : AccessToken) : void
+    + getCategoryList(token : AccessToken) : List<Category>
+    + getCategory(title : String, token : AccessToken) : Category
+  }
+
+  class CategoryService {
+    + addCategory(category : Category) : void
+    + modifyCategory(currentTitle : String, category : Category) : void
+    + deleteCategory(title : String) : void
+    + getCategoryList() : List<Category>
+    + getCategory(title : String) : Category
+  }
+
+  class CategoryRepository {
+    + save(category : Category) : void
+    + findByTitle(title : String) : Category
+    + findAll() : List<Category>
+    + update(currentTitle : String, category : Category) : void
+    + delete(title : String) : void
+  }
+
+  class PriorityController {
+    + addPriority(priority : Priority, token : AccessToken) : void
+    + modifyPriority(currentTitle : String, priority : Priority, token : AccessToken) : void
+    + deletePriority(title : String, token : AccessToken) : void
+    + getPriorityList(token : AccessToken) : List<Priority>
+    + getPriority(title : String, token : AccessToken) : Priority
+  }
+
+  class PriorityService {
+    + addPriority(priority : Priority) : void
+    + modifyPriority(currentTitle : String, priority : Priority) : void
+    + deletePriority(title : String) : void
+    + getPriorityList() : List<Priority>
+    + getPriority(title : String) : Priority
+  }
+
+  class PriorityRepository {
+    + save(priority : Priority) : void
+    + findByTitle(title : String) : Priority
+    + findAll() : List<Priority>
+    + update(currentTitle : String, priority : Priority) : void
+    + delete(title : String) : void
+  }
+
+  class TaskController {
+    + createTask(task : Task, projectName : String, categoryTitle : String, priorityTitle : String, assigneeEmail : String, sprintName : String, token : AccessToken) : void
+    + assignTask(taskId : Long, memberEmail : String, token : AccessToken) : void
+    + approveClientTask(taskId : Long, token : AccessToken) : void
+    + validateTask(taskId : Long, token : AccessToken) : void
+    + assignTaskToSprint(taskId : Long, sprintName : String, token : AccessToken) : void
+    + changeTaskStatus(taskId : Long, status : String, token : AccessToken) : void
+    + setConsumedTime(taskId : Long, consumedTime : Integer, token : AccessToken) : void
+    + addComment(taskId : Long, comment : TaskComment, token : AccessToken) : void
+    + getComments(taskId : Long, token : AccessToken) : List<TaskComment>
+    + uploadAttachment(taskId : Long, attachment : TaskAttachment, token : AccessToken) : void
+    + getAttachments(taskId : Long, token : AccessToken) : List<TaskAttachment>
+    + getTaskList(token : AccessToken) : List<Task>
+    + getTask(taskId : Long, token : AccessToken) : Task
+    + getPendingClientTasks(token : AccessToken) : List<Task>
+    + getClientProjectTasks(token : AccessToken) : List<Task>
+    + getProjectTasks(projectName : String, token : AccessToken) : List<Task>
+  }
+
+  class TaskService {
+    + createTask(task : Task, projectName : String, categoryTitle : String, priorityTitle : String, assigneeEmail : String, sprintName : String, creatorEmail : String) : void
+    + assignTask(taskId : Long, memberEmail : String) : void
+    + approveClientTask(taskId : Long) : void
+    + validateTask(taskId : Long) : void
+    + assignTaskToSprint(taskId : Long, sprintName : String) : void
+    + changeTaskStatus(taskId : Long, status : String) : void
+    + setConsumedTime(taskId : Long, consumedTime : Integer) : void
+    + addComment(taskId : Long, comment : TaskComment) : void
+    + getComments(taskId : Long) : List<TaskComment>
+    + uploadAttachment(taskId : Long, attachment : TaskAttachment) : void
+    + getAttachments(taskId : Long) : List<TaskAttachment>
+    + getTaskList(email : String) : List<Task>
+    + getTask(taskId : Long) : Task
+    + getPendingClientTasks(email : String) : List<Task>
+    + getClientProjectTasks(email : String) : List<Task>
+    + getProjectTasks(projectName : String) : List<Task>
+  }
+
+  class TaskRepository {
+    + save(task : Task) : void
+    + findById(taskId : Long) : Task
+    + findByUserEmail(email : String) : List<Task>
+    + findPendingByClientEmail(email : String) : List<Task>
+    + findByClientEmail(email : String) : List<Task>
+    + update(task : Task) : void
+    + saveComment(taskId : Long, comment : TaskComment) : void
+    + findComments(taskId : Long) : List<TaskComment>
+    + saveAttachment(taskId : Long, attachment : TaskAttachment) : void
+    + findAttachments(taskId : Long) : List<TaskAttachment>
+    + findByProject(projectName : String) : List<Task>
+    + findBySprint(projectName : String, sprintTitle : String) : List<Task>
+    + findBySprintAndUserEmail(projectName : String, sprintTitle : String, email : String) : List<Task>
+    + findRiskyByProject(projectName : String) : List<Task>
+  }
+
+  ' ---------- Sprint 6 back-end classes ----------
+  class SprintController {
+    + createSprint(sprint : ProjectSprint, projectName : String, taskIds : List<Long>, token : AccessToken) : void
+    + getSprintsByStatus(projectName : String, status : String, token : AccessToken) : List<ProjectSprint>
+    + getSprint(projectName : String, sprintTitle : String, token : AccessToken) : ProjectSprint
+    + getSprintStatistics(projectName : String, sprintTitle : String, token : AccessToken) : SprintStatistics
+    + getSprintBacklog(projectName : String, sprintTitle : String, token : AccessToken) : List<Task>
+    + getMySprintTasks(projectName : String, sprintTitle : String, token : AccessToken) : List<Task>
+  }
+
+  class SprintService {
+    + createSprint(sprint : ProjectSprint, projectName : String, taskIds : List<Long>) : void
+    + getSprintsByStatus(projectName : String, status : String) : List<ProjectSprint>
+    + getSprint(projectName : String, sprintTitle : String) : ProjectSprint
+    + getSprintStatistics(projectName : String, sprintTitle : String) : SprintStatistics
+    + getSprintBacklog(projectName : String, sprintTitle : String) : List<Task>
+    + getMySprintTasks(projectName : String, sprintTitle : String, email : String) : List<Task>
+  }
+
+  class SprintRepository {
+    + save(projectName : String, sprint : ProjectSprint) : void
+    + findByProjectAndTitle(projectName : String, sprintTitle : String) : ProjectSprint
+    + findByProjectAndStatus(projectName : String, status : String) : List<ProjectSprint>
+    + existsOverlapping(projectName : String, startDate : Date, endDate : Date) : Boolean
+    + findAll() : List<ProjectSprint>
+    + updateStatus(projectName : String, sprintTitle : String, status : String) : void
+  }
+
+  class SprintStatusJob {
+    + updateSprintStatuses() : void
+  }
+
+  ' ---------- NEW (Sprint 7) back-end classes ----------
+  class DashboardController {
+    + getProjectKPIs(projectName : String, token : AccessToken) : ProjectKPI
+    + getSprintKPIs(projectName : String, token : AccessToken) : SprintKPI
+    + getRiskyTasks(projectName : String, token : AccessToken) : List<Task>
+  }
+
+  class DashboardService {
+    + getProjectKPIs(projectName : String, email : String) : ProjectKPI
+    + getSprintKPIs(projectName : String, email : String) : SprintKPI
+    + getRiskyTasks(projectName : String, email : String) : List<Task>
+  }
+
+  class ReportController {
+    + generateReport(projectName : String, token : AccessToken) : Report
+    + getReportHistory(token : AccessToken) : List<Report>
+    + downloadReport(reportId : Long, token : AccessToken) : Report
+  }
+
+  class ReportService {
+    + generateReport(projectName : String, email : String) : Report
+    + getReportHistory(email : String) : List<Report>
+    + downloadReport(reportId : Long, email : String) : Report
+  }
+
+  class PdfReportGenerator {
+    + generatePdf(project : Project, projectKPI : ProjectKPI, sprintKPI : SprintKPI, riskyTasks : List<Task>) : Report
+  }
+
+  class ReportRepository {
+    + save(report : Report, projectName : String, email : String) : void
+    + findById(reportId : Long) : Report
+    + findByUserEmail(email : String) : List<Report>
+  }
+}
+
+package "Keycloak Server" {
+  class KeycloakServer {
+    + authenticate(email : String, password : String) : AccessToken
+    + sendUserInformationAndToken() : void
+    + recoverPassword(email : String) : void
+    + logout(token : AccessToken) : void
+    + revokeToken(token : AccessToken) : void
+    + createUser(email : String) : Boolean
+    + assignRole(email : String, role : Role) : void
+    + deleteUser(email : String) : void
+    + updatePassword(email : String, newPassword : String) : void
+  }
+
+  class AuthenticationFlow
+  class PasswordRecoveryFlow
+  class SignInFormTheme
+  class EmailSettings {
+    - apiKey : String
+    - password : String
+  }
+}
+
+class SendGridSMTP {
+  + sendAccountCreatedNotification(email : String) : void
+  + sendPasswordRecoveryEmail(email : String) : void
+  + sendProjectAssignmentNotification(email : String, projectName : String) : void
+  + sendProjectStatusChangeNotification(email : String, projectName : String, status : String) : void
+  + sendTaskStatusChangeNotification(email : String, taskId : Long, status : String) : void
+  + sendTaskCommentNotification(email : String, taskId : Long) : void
+}
+
+class ApplicationDatabase <<database>>
+
+User --> Role
+User "1" -- "0..1" UserSession : has >
+UserSession "1" --> "0..1" AccessToken
+
+' ---------- Sprint 3 domain relations ----------
+Project "*" --> "1" User : projectManager
+Project "*" --> "0..1" User : clientRepresentative
+Project "*" -- "*" User : members
+Project "1" *-- "0..1" ProjectBacklog
+
+' ---------- Sprint 6 domain relations ----------
+Project "1" *-- "*" ProjectSprint : sprints
+Project "1" --> "0..1" ProjectSprint : currentSprint
+ProjectSprint "1" --> "0..1" SprintStatistics : statistics
+
+' ---------- Sprint 5 domain relations ----------
+Task "*" --> "1" Project : belongs to
+Task "*" --> "1" Category : issue type
+Task "*" --> "1" Priority : issue priority
+Task "*" --> "0..1" User : assignee
+Task "*" --> "1" User : creator
+Task "*" --> "0..1" ProjectSprint : assigned sprint
+Task "1" *-- "*" TaskComment
+Task "1" *-- "*" TaskAttachment
+TaskComment "*" --> "1" User : author
+TaskAttachment "*" --> "1" User : uploadedBy
+
+' ---------- NEW (Sprint 7) domain relations ----------
+Report "*" --> "1" Project : report of
+Report "*" --> "1" User : generatedBy
+ProjectKPI "0..1" --> "1" Project : kpis of
+SprintKPI "0..1" --> "1" ProjectSprint : kpis of
+
+LoginPage ..> FrontendKeycloakAdapter : uses
+LogoutMenu ..> FrontendKeycloakAdapter : uses
+FrontendKeycloakAdapter ..> KeycloakServer : redirects / requests
+FrontendKeycloakAdapter ..> UserSession : saves token
+FrontendKeycloakAdapter ..> HomePage : redirects to
+
+HomePage ..> ApplicationMenu : displays
+ApplicationMenu ..> UsersScreen : opens
+ApplicationMenu ..> ProfileScreen : opens
+ApplicationMenu ..> ProjectsScreen : opens
+UsersScreen *-- AddUserForm : add user tab
+UsersScreen ..> UserController : requests users
+AddUserForm ..> UserController : addUser()
+ProfileScreen ..> UserController : requests profile
+UsersScreen ..> User
+AddUserForm ..> User
+ProfileScreen ..> User
+
+ProjectsScreen *-- ProjectForm : create / modify project
+ProjectsScreen *-- ProjectManagementPanel
+ProjectsScreen ..> ProjectController : requests projects, backlog, sprint
+ProjectForm ..> ProjectController : createProject() / modifyProject()
+ProjectManagementPanel ..> ProjectController : assignMembers() / assignClientRepresentative() / changeStatus()
+ProjectsScreen ..> Project
+ProjectForm ..> Project
+ProjectsScreen ..> ProjectBacklog
+ProjectsScreen ..> ProjectSprint
+
+' ---------- Sprint 4 relations ----------
+ApplicationMenu ..> CategoriesScreen : opens
+ApplicationMenu ..> PrioritiesScreen : opens
+
+CategoriesScreen *-- CategoryForm : add / modify category
+CategoriesScreen ..> CategoryController : requests categories / deleteCategory()
+CategoryForm ..> CategoryController : addCategory() / modifyCategory()
+CategoriesScreen ..> Category
+CategoryForm ..> Category
+
+PrioritiesScreen *-- PriorityForm : add / modify priority
+PrioritiesScreen ..> PriorityController : requests priorities / deletePriority()
+PriorityForm ..> PriorityController : addPriority() / modifyPriority()
+PrioritiesScreen ..> Priority
+PriorityForm ..> Priority
+
+CategoryController --> CategoryService
+CategoryController ..> BackendKeycloakAdapter : validates token
+CategoryService --> CategoryRepository
+CategoryRepository ..> Category
+CategoryRepository ..> ApplicationDatabase : persists category information
+
+PriorityController --> PriorityService
+PriorityController ..> BackendKeycloakAdapter : validates token
+PriorityService --> PriorityRepository
+PriorityRepository ..> Priority
+PriorityRepository ..> ApplicationDatabase : persists priority information
+
+' ---------- Sprint 5 relations ----------
+ApplicationMenu ..> TasksScreen : opens
+
+TasksScreen *-- TaskForm : add task tab
+TasksScreen *-- TaskTimeSection : consumed / estimated time
+TasksScreen *-- TaskCommentSection : comments
+TasksScreen *-- TaskAttachmentSection : attachments
+TasksScreen ..> TaskController : requests tasks / approve / validate / assign / changeTaskStatus()
+TaskForm ..> TaskController : createTask()
+TaskForm ..> CategoryController : requests categories
+TaskForm ..> PriorityController : requests priorities
+TaskForm ..> ProjectController : requests projects, members, sprints
+TaskTimeSection ..> TaskController : setConsumedTime()
+TaskCommentSection ..> TaskController : addComment() / getComments()
+TaskAttachmentSection ..> TaskController : uploadAttachment() / getAttachments()
+TasksScreen ..> Task
+TaskForm ..> Task
+TaskTimeSection ..> Task
+TaskCommentSection ..> TaskComment
+TaskAttachmentSection ..> TaskAttachment
+
+TaskController --> TaskService
+TaskController ..> BackendKeycloakAdapter : validates token
+TaskService --> TaskRepository
+TaskService --> ProjectRepository : finds project, members, sprints
+TaskService --> CategoryRepository : finds category
+TaskService --> PriorityRepository : finds priority
+TaskService --> UserRepository : finds users
+TaskService --> NotificationService : notifies
+TaskRepository ..> Task
+TaskRepository ..> TaskComment
+TaskRepository ..> TaskAttachment
+TaskRepository ..> ApplicationDatabase : persists task information
+
+' ---------- Sprint 6 relations ----------
+ApplicationMenu ..> SprintsScreen : opens
+
+SprintsScreen *-- SprintForm : create sprint tab
+SprintsScreen *-- MySprintTasksSection : my assigned sprint tasks
+SprintsScreen ..> SprintController : requests sprints / statistics / backlog
+SprintForm ..> SprintController : createSprint()
+SprintForm ..> ProjectController : requests projects
+SprintForm ..> TaskController : requests project tasks
+MySprintTasksSection ..> SprintController : getMySprintTasks()
+SprintsScreen ..> ProjectSprint
+SprintsScreen ..> SprintStatistics
+SprintsScreen ..> Task
+SprintForm ..> ProjectSprint
+MySprintTasksSection ..> Task
+
+SprintController --> SprintService
+SprintController ..> BackendKeycloakAdapter : validates token
+SprintService --> SprintRepository
+SprintService --> ProjectRepository : finds project
+SprintService --> TaskRepository : finds / assigns sprint tasks
+SprintRepository ..> ProjectSprint
+SprintRepository ..> ApplicationDatabase : persists sprint information
+SprintStatusJob --> SprintRepository : updates sprint status
+SprintService ..> SprintStatistics : computes
+
+' ---------- NEW (Sprint 7) relations ----------
+ApplicationMenu ..> DashboardScreen : opens
+
+DashboardScreen ..> ReportsScreen : opens via consult / generate reports button
+DashboardScreen ..> ProjectController : requests projects
+DashboardScreen ..> DashboardController : requests KPIs / risky tasks
+DashboardScreen ..> ProjectKPI
+DashboardScreen ..> SprintKPI
+DashboardScreen ..> Task
+
+ReportsScreen *-- ReportConfirmationModal : generation confirmation
+ReportsScreen *-- PdfReportViewer : displays report in application
+ReportsScreen ..> ProjectController : requests projects
+ReportsScreen ..> ReportController : generateReport() / getReportHistory() / downloadReport()
+ReportsScreen ..> Project
+ReportsScreen ..> Report
+ReportConfirmationModal ..> PdfReportViewer : OPEN opens
+PdfReportViewer ..> Report
+
+DashboardController --> DashboardService
+DashboardController ..> BackendKeycloakAdapter : validates token
+DashboardService --> ProjectRepository : finds project, sprints
+DashboardService --> TaskRepository : finds project / risky tasks
+DashboardService ..> ProjectKPI : computes
+DashboardService ..> SprintKPI : computes
+
+ReportController --> ReportService
+ReportController ..> BackendKeycloakAdapter : validates token
+ReportService --> ReportRepository
+ReportService --> ProjectRepository : finds project
+ReportService --> TaskRepository : finds project / risky tasks
+ReportService --> DashboardService : gets KPIs
+ReportService --> PdfReportGenerator : generates PDF
+PdfReportGenerator ..> Report : creates
+ReportRepository ..> Report
+ReportRepository ..> ApplicationDatabase : persists report information
+
+SecurityConfig --> BackendKeycloakAdapter
+BackendKeycloakAdapter ..> KeycloakServer : validates / revokes / manages users
+
+UserController --> UserService
+UserService --> UserRepository
+UserService --> BackendKeycloakAdapter : manages Keycloak users
+UserRepository ..> User
+UserRepository ..> ApplicationDatabase : persists non-sensitive information
+
+ProjectController --> ProjectService
+ProjectController ..> BackendKeycloakAdapter : validates token
+ProjectService --> ProjectRepository
+ProjectService --> UserRepository : finds users
+ProjectService --> NotificationService : notifies
+ProjectRepository ..> Project
+ProjectRepository ..> ApplicationDatabase : persists project information
+NotificationService ..> SendGridSMTP : sends emails via
+
+KeycloakServer *-- AuthenticationFlow
+KeycloakServer *-- PasswordRecoveryFlow
+KeycloakServer *-- SignInFormTheme
+KeycloakServer *-- EmailSettings
+EmailSettings ..> SendGridSMTP : configured with
+KeycloakServer ..> SendGridSMTP : sends emails via
+KeycloakServer ..> AccessToken : issues / revokes
+
+@enduml

@@ -1,0 +1,535 @@
+You are a UML modeling expert.
+
+Task:
+Update the existing UML model to incorporate the new requirements introduced in SPRINT 7 - DASHBOARD AND REPORTS MANAGEMENT.
+
+
+Rules:
+- Preserve valid unaffected elements.
+- Add or modify only what is required by the new requirements.
+- Do not use any Gold Standard diagram.
+- Do not add unsupported functionality.
+- Return the complete updated Class Diagram in PlantUML.
+- Return the complete updated Sequence Diagram in PlantUML.
+- The Sequence Diagram must model only 
+Generate Report.
+
+Target Sequence Scenario:
+
+Generate Report
+
+PREVIOUS CLASS DIAGRAM
+=============================
+@startuml
+title Sprint 6 - Sprint Management - Class Diagram
+
+abstract class User {
+  - email
+  - password
+  - accessToken
+  - name
+  - lastName
+  - telephone
+  - address
+  + login()
+  + logout()
+  + recoverPassword()
+  + consultProfile()
+  + modifyProfileInformation()
+  + modifyPassword()
+}
+
+class Administrator {
+  + addUser()
+  + modifyUserRole()
+  + deleteUser()
+  + consultUserInformation()
+  + consultUserList()
+  + createProject()
+  + modifyProjectInformation()
+  + addCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + addPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+}
+
+class ProjectManager {
+  + consultAssignedProjects()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + createTask()
+  + assignTaskToMember()
+  + reassignTaskToMember()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + commentOnTask()
+  + createSprint()
+}
+
+class ProjectMember {
+  + consultProjectInformation()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + changeTaskStatus()
+  + setConsumedTaskTime()
+  + commentOnTask()
+  + consultSprintInformation()
+  + consultSprintStatistics()
+  + consultSprintBacklog()
+  + consultAssignedSprintTasks()
+  + consultPreviousSprint()
+  + consultPlannedSprint()
+}
+
+class Client {
+  + createTask()
+  + commentOnTask()
+  + consultPendingValidationTasks()
+  + consultRelatedProjectTasks()
+}
+
+User <|-- Administrator
+User <|-- ProjectManager
+User <|-- ProjectMember
+User <|-- Client
+
+class Project {
+  - projectInformation
+  - status
+  + updateInformation()
+  + changeStatus()
+  + assignProjectManager()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + assignMembers()
+  + updateMembersList()
+}
+
+class ProjectBacklog
+
+class Sprint {
+  - current
+  - type
+  - title
+  - startDate
+  - endDate
+  - status
+  + updateStatus()
+}
+
+class Category {
+  - title
+  + updateInformation()
+}
+
+class Priority {
+  - priorityInformation
+  + updateInformation()
+}
+
+class "Task" as TaskEntity {
+  - description
+  - status
+  - estimatedTime
+  - consumedTime
+  + create()
+  + assignToMember()
+  + reassignToMember()
+  + approve()
+  + validate()
+  + assignToSprint()
+  + changeStatus()
+  + setConsumedTime()
+}
+
+class TaskComment {
+  - comment
+}
+
+class Attachment {
+  - file
+}
+
+class FrontEndApplication {
+  + loginToProceed()
+  + showLoginScreen()
+  + submitCredentials()
+  + showHomePage()
+  + logout()
+  + showUsersScreen()
+  + showAddUserTab()
+  + submitUserInformation()
+  + showUserList()
+  + showEmailAlreadyUsedError()
+  + showProfile()
+  + showProjectCreationScreen()
+  + submitProjectInformation()
+  + showProjectsList()
+  + showProjectInformation()
+  + showProjectBacklog()
+  + showCurrentSprint()
+  + submitProjectMembers()
+  + submitProjectStatus()
+  + submitClientRepresentative()
+  + showTaskCategoryMenu()
+  + showAddCategoryTab()
+  + submitCategoryTitle()
+  + showCategoryCreationConfirmation()
+  + submitCategoryInformation()
+  + submitCategoryDeletion()
+  + submitPriorityInformation()
+  + submitPriorityDeletion()
+  + showTaskMenu()
+  + showAddTaskTab()
+  + submitTaskInformation()
+  + showTaskCreationConfirmation()
+  + submitTaskAssignment()
+  + submitTaskReassignment()
+  + submitTaskApproval()
+  + submitTaskValidation()
+  + submitTaskSprintAssignment()
+  + submitTaskStatus()
+  + submitConsumedTaskTime()
+  + submitTaskComment()
+  + showTaskComments()
+  + uploadTaskAttachment()
+  + showTaskAttachments()
+  + showPendingClientTasks()
+  + showClientRelatedTasks()
+  + showSprintMenu()
+  + showCreateSprintScreen()
+  + submitSprintInformation()
+  + showSprintCreationConfirmation()
+  + showSprintInformation()
+  + showSprintStatistics()
+  + showSprintBacklog()
+  + showAssignedSprintTasks()
+  + showPreviousSprint()
+  + showPlannedSprint()
+}
+
+class BackEndApplication {
+  + protectPrivateInformation()
+  + processAuthenticatedRequest()
+  + addUserInformation()
+  + modifyUserRole()
+  + deleteUserInformation()
+  + consultUserInformation()
+  + consultUserList()
+  + consultProfileInformation()
+  + modifyProfileInformation()
+  + createProject()
+  + modifyProjectInformation()
+  + consultAssignedProjects()
+  + consultProjectInformation()
+  + assignProjectMembers()
+  + updateProjectMembersList()
+  + changeProjectStatus()
+  + assignClientRepresentative()
+  + updateClientRepresentative()
+  + consultProjectBacklog()
+  + consultCurrentSprint()
+  + createCategory()
+  + modifyCategoryInformation()
+  + deleteCategory()
+  + createPriority()
+  + modifyPriorityInformation()
+  + deletePriority()
+  + createTask()
+  + assignTaskToMember()
+  + reassignTaskToMember()
+  + approveClientTask()
+  + validateTask()
+  + assignTaskToSprint()
+  + changeTaskStatus()
+  + setConsumedTaskTime()
+  + createTaskComment()
+  + consultTaskComments()
+  + uploadTaskAttachment()
+  + consultTaskAttachments()
+  + consultPendingClientTasks()
+  + consultClientRelatedTasks()
+  + notifyTaskStatusChange()
+  + notifyTaskCommentChange()
+  + createSprint()
+  + consultSprintInformation()
+  + getSprintStatistics()
+  + consultSprintBacklog()
+  + getAssignedSprintTasks()
+  + consultPreviousSprint()
+  + consultPlannedSprint()
+  + updateSprintStatus()
+}
+
+class Keycloak {
+  + authenticate(email, password)
+  + verifyCredentials(email, password)
+  + generateAccessToken()
+  + returnUserInformation()
+  + recoverPassword()
+  + revokeAccessToken()
+  + createUser()
+  + assignRole()
+  + changeUserRole()
+  + removeUser()
+  + modifyPassword()
+  + checkEmailAvailability()
+  + sendAccountCreationNotification()
+}
+
+class "Application Database" as ApplicationDatabase {
+  + addUserInformation()
+  + removeUserInformation()
+  + getUserInformation()
+  + getUserList()
+  + updateUserInformation()
+  + userExists()
+  + addProjectInformation()
+  + updateProjectInformation()
+  + getAssignedProjects()
+  + getProjectInformation()
+  + updateProjectMembers()
+  + updateProjectStatus()
+  + updateClientRepresentative()
+  + getProjectBacklog()
+  + getCurrentSprint()
+  + categoryExists()
+  + addCategory()
+  + updateCategoryInformation()
+  + removeCategory()
+  + addPriority()
+  + updatePriorityInformation()
+  + removePriority()
+  + addTask()
+  + updateTaskAssignee()
+  + approveClientTask()
+  + validateTask()
+  + updateTaskSprint()
+  + updateTaskStatus()
+  + updateConsumedTaskTime()
+  + addTaskComment()
+  + getTaskComments()
+  + addTaskAttachment()
+  + getTaskAttachments()
+  + getPendingClientTasks()
+  + getClientRelatedTasks()
+  + sprintExistsDuringPeriod()
+  + addSprint()
+  + getSprintInformation()
+  + getSprintStatistics()
+  + getSprintBacklog()
+  + getAssignedSprintTasks()
+  + getPreviousSprint()
+  + getPlannedSprint()
+  + updateSprintStatus()
+}
+
+class UserSession {
+  - accessToken
+  - userInformation
+  + saveAccessToken()
+  + saveUserInformation()
+  + clear()
+}
+
+class SpringSecurity {
+  + secureApplication()
+}
+
+class SendGridSMTP {
+  - apiKey
+  - password
+  + sendEmail()
+  + sendTaskStatusChangeEmail()
+  + sendTaskCommentChangeEmail()
+}
+
+class SprintStatusJob {
+  + updateSprintStatusAutomatically()
+}
+
+User --> FrontEndApplication : uses
+Administrator --> FrontEndApplication : manages
+ProjectManager --> FrontEndApplication : manages
+ProjectMember --> FrontEndApplication : uses
+Client --> FrontEndApplication : uses
+
+FrontEndApplication --> Keycloak : authentication
+FrontEndApplication --> BackEndApplication : accesses
+
+BackEndApplication --> Keycloak : validates authentication
+BackEndApplication --> ApplicationDatabase : manages data
+BackEndApplication --> SpringSecurity : uses
+BackEndApplication --> SendGridSMTP : sends notifications
+
+SpringSecurity --> Keycloak : integrates with
+
+Keycloak --> UserSession : stores session
+Keycloak --> SendGridSMTP : sends account notification
+Keycloak --> User : manages account
+
+ApplicationDatabase --> User : stores information
+ApplicationDatabase --> Project : stores information
+ApplicationDatabase --> ProjectBacklog : stores information
+ApplicationDatabase --> Sprint : stores information
+ApplicationDatabase --> Category : stores information
+ApplicationDatabase --> Priority : stores information
+ApplicationDatabase --> TaskEntity : stores information
+ApplicationDatabase --> TaskComment : stores comments
+ApplicationDatabase --> Attachment : stores attachments
+
+Project --> ProjectManager : assigned manager
+Project --> Client : assigned client
+Project --> ProjectMember : assigned members
+Project --> ProjectBacklog : has
+Project --> Sprint : has sprints
+Project --> TaskEntity : has tasks
+
+Sprint --> TaskEntity : contains sprint tasks
+
+TaskEntity --> Category : has category
+TaskEntity --> Priority : has priority
+TaskEntity --> ProjectMember : assigned to
+TaskEntity --> Sprint : optionally assigned to
+TaskEntity --> TaskComment : has comments
+TaskEntity --> Attachment : has attachments
+
+TaskComment --> User : created by
+Attachment --> User : uploaded by
+
+SprintStatusJob --> BackEndApplication : updates sprint status
+
+SendGridSMTP --> ProjectManager : task notifications
+SendGridSMTP --> ProjectMember : comment notifications
+SendGridSMTP --> Client : comment notifications
+
+@enduml
+
+PREVIOUS SEQUENCE DIAGRAM
+================================
+@startuml
+title Sprint 6 - Add Sprint - Sequence Diagram
+
+actor "Project Manager" as PM
+participant "Front-End Application" as FE
+participant "Back-End Application" as BE
+database "Application Database" as DB
+
+PM -> FE : Click sprint menu element
+FE --> PM : Display sprint menu
+
+PM -> FE : Click create new sprint button
+FE --> PM : Display create sprint form
+
+PM -> FE : Choose project
+PM -> FE : Choose sprint type
+PM -> FE : Enter sprint title
+PM -> FE : Set sprint start date
+PM -> FE : Set sprint end date
+
+opt Task list is selected
+    PM -> FE : Choose task list
+end
+
+PM -> FE : Click create new sprint button
+FE -> BE : Submit sprint information
+
+BE -> DB : Check sprint during selected period
+DB --> BE : No overlapping sprint
+
+BE -> DB : Add sprint
+DB --> BE : Sprint created
+
+BE --> FE : Sprint creation successful
+FE --> PM : Display confirmation message
+
+@enduml
+
+NEW REQUIREMENTS 
+==============================================
+Project: Modeling and development of a mobile project monitoring application
+
+Sprint: Sprint Seven - Dashboard and Reports Management
+
+Sprint Description:
+This sprint covers dashboard and report management, including consulting project and sprint KPIs, identifying risky tasks, generating PDF reports, consulting report history, and downloading previously generated reports.
+
+Sprint Seven Backlog
+
+ID 9.1
+User story:
+As a project member, I want to consult my assigned project KPIs.
+
+Task:
+- Consult project KPIs.
+
+ID 9.2
+User story:
+As a project member, I want to consult the KPIs for the sprint associated with the projects to which I am assigned.
+
+Task:
+- Consult sprint KPIs.
+
+ID 9.3
+User story:
+As a project member, I want to consult the risky tasks for the project to which I am assigned.
+
+Task:
+- Consult risky task information.
+
+ID 9.4
+User story:
+As a project member, I want to generate a report for my chosen project.
+
+Task:
+- Generate a PDF report.
+
+ID 9.5
+User story:
+As a project member, I want to consult my generated reports history.
+
+Task:
+- Consult the PDF report inside the application.
+
+ID 9.6
+User story:
+As a project member, I want to download a previously generated report.
+
+Task:
+- Download the PDF report to the smartphone.
+
+Textual Description of the Generate Report Use Case
+
+Use Case Name:
+Generate Report
+
+Actors:
+Project Member, Administrator, Client, Project Manager
+
+Goal:
+Generate a new PDF report for the selected project.
+
+Precondition:
+The PDF report has not yet been generated.
+
+Post-condition:
+The PDF report is successfully generated.
+
+Nominal Scenario:
+1. The user clicks the dashboard menu element.
+2. The user clicks the consult/generate reports button.
+3. The user selects the project for which the report will be generated from the projects drop-down list.
+4. The user clicks the generate a PDF report button.
+5. A confirmation message appears indicating that the report has been successfully generated and the report is downloaded to the user's device.
+6. The user clicks the OK button.
+7. The modal closes.
+
+Alternative Scenario:
+6. The user clicks the OPEN button.
+7. The generated PDF report is displayed within the application.

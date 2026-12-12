@@ -1,0 +1,46 @@
+@startuml
+title Sprint 7 - Generate Report - Sequence Diagram
+
+actor User
+participant "Dashboard UI" as Dashboard
+participant "Report Management" as ReportManagement
+participant Project
+participant Report
+
+User -> Dashboard : click dashboard menu
+Dashboard --> User : display dashboard
+
+User -> Dashboard : click consult/generate reports
+Dashboard -> ReportManagement : request available projects
+ReportManagement -> Project : get assigned/available projects
+Project --> ReportManagement : project list
+ReportManagement --> Dashboard : project list
+Dashboard --> User : display projects drop-down
+
+User -> Dashboard : select project
+User -> Dashboard : click generate PDF report
+
+Dashboard -> ReportManagement : generateReport(selectedProject)
+ReportManagement -> Project : get project report data
+Project --> ReportManagement : project data
+
+ReportManagement -> Report : generatePDF(project data)
+Report --> ReportManagement : generated PDF report
+
+ReportManagement --> Dashboard : report generated successfully
+Dashboard --> User : display confirmation message\nand download report
+Dashboard --> User : PDF report downloaded
+
+alt User clicks OK
+  User -> Dashboard : click OK
+  Dashboard --> User : close modal
+else User clicks OPEN
+  User -> Dashboard : click OPEN
+  Dashboard -> ReportManagement : consult generated report
+  ReportManagement -> Report : consult()
+  Report --> ReportManagement : PDF report
+  ReportManagement --> Dashboard : PDF report
+  Dashboard --> User : display PDF report
+end
+
+@enduml

@@ -1,0 +1,53 @@
+@startuml Sequence_GenerateReport
+title Sequence Diagram - Generate Report
+autonumber
+
+actor "User\n(Project Member / Administrator /\nClient / Project Manager)" as U
+participant "Mobile App\n(Dashboard / Reports UI)" as UI
+participant "ReportController" as RC
+participant "KeycloakService" as KC
+participant "ReportService" as RS
+participant "DashboardService" as DS
+database "Application\nDatabase" as DB
+
+U -> UI : clicks dashboard menu element
+UI --> U : displays dashboard
+U -> UI : clicks consult/generate reports button
+
+UI -> RC : getProjects(accessToken)
+RC -> KC : validateToken(accessToken)
+KC --> RC : valid
+RC -> RS : getUserProjects(user)
+RS -> DB : findProjectsByUser(user)
+DB --> RS : projects
+RS --> RC : projects
+RC --> UI : projects
+UI --> U : displays projects drop-down list
+
+U -> UI : selects project
+U -> UI : clicks generate a PDF report button
+
+UI -> RC : generateReport(projectId, accessToken)
+RC -> KC : validateToken(accessToken)
+KC --> RC : valid
+RC -> RS : generateReport(user, project)
+RS -> DS : getProjectKPIs / getSprintKPIs / getRiskyTasks(project)
+DS -> DB : query project, sprint and task data
+DB --> DS : data
+DS --> RS : KPIs and risky tasks
+RS -> RS : build PDF report
+RS -> DB : save Report (project, user, date, file)
+DB --> RS : saved
+RS --> RC : Report (PDF)
+RC --> UI : PDF report
+UI -> UI : download PDF to user's device
+UI --> U : confirmation message: report successfully generated and downloaded
+
+alt user clicks OK
+  U -> UI : clicks OK button
+  UI -> UI : close modal
+else user clicks OPEN
+  U -> UI : clicks OPEN button
+  UI --> U : displays generated PDF report within the application
+end
+@enduml

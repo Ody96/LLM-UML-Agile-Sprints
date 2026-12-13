@@ -1,0 +1,56 @@
+   Sprint    Model    Strategy Run Evaluability    ISC    CDS     EA  Overall TimeString  Filter  ModelCode  StrategyCode  EvalCode  NRE   Time
+0     2.0  ChatGPT  Generation  R1    Evaluable  100.0  100.0  100.0    100.0   00:12,88     0.0        1.0           1.0       1.0  1.0  12.88
+1     2.0  ChatGPT  Generation  R2    Evaluable  100.0  100.0  100.0    100.0   00:09,01     0.0        1.0           1.0       1.0  1.0   9.01
+2     2.0  ChatGPT  Generation  R3    Evaluable  100.0  100.0  100.0    100.0   00:09,33     0.0        1.0           1.0       1.0  1.0   9.33
+3     3.0  ChatGPT  Generation  R1    Evaluable  100.0  100.0  100.0    100.0   00:18,10     0.0        1.0           1.0       1.0  1.0  18.10
+4     3.0  ChatGPT  Generation  R2    Evaluable  100.0  100.0  100.0    100.0   00:16,48     0.0        1.0           1.0       1.0  1.0  16.48
+                     CDS                          EA                        Time                      
+                   count       mean        std count        mean       std count       mean        std
+Model   Strategy                                                                                      
+ChatGPT Generation    18  66.878889  30.726390    18   97.724444  4.713336    18  22.855000  12.542483
+        Update         9  98.147778   5.556667     9   99.074074  2.777778    18  30.997778  17.542404
+Claude  Generation    18  54.878827  27.973877    18   94.629444  7.933076    18  24.709444   7.422354
+        Update         7  72.942857  19.616154     7  100.000000  0.000000    18  50.587222  24.187522
+                                  CDS          EA       Time
+Model   Strategy   Sprint                                   
+ChatGPT Generation 2.0     100.000000  100.000000  10.406667
+                   3.0     100.000000  100.000000  16.223333
+                   4.0      82.223333   95.236667  14.986667
+                   5.0      28.570000   91.110000  20.583333
+                   6.0      38.096667  100.000000  36.836667
+                   7.0      52.383333  100.000000  38.093333
+        Update     2.0     100.000000   97.222222  10.506667
+                   3.0     100.000000  100.000000  18.530000
+                   4.0      94.443333  100.000000  19.403333
+                   5.0            NaN         NaN  39.223333
+                   6.0            NaN         NaN  58.040000
+                   7.0            NaN         NaN  40.283333
+Claude  Generation 2.0      83.796296  100.000000  21.510000
+                   3.0      50.000000  100.000000  20.950000
+                   4.0      38.333333  100.000000  14.823333
+                   5.0      23.813333   84.446667  26.420000
+                   6.0      42.856667   83.330000  30.076667
+                   7.0      90.473333  100.000000  34.476667
+        Update     2.0      57.500000  100.000000  23.726667
+                   3.0      79.366667  100.000000  31.003333
+                   4.0     100.000000  100.000000  36.006667
+                   5.0            NaN         NaN  64.770000
+                   6.0            NaN         NaN  80.860000
+                   7.0            NaN         NaN  67.156667
+Generation CDS n 18 18 p 0.19008819736274346 r 0.25617283950617287
+SW ShapiroResult(statistic=np.float64(0.8020585283879592), pvalue=np.float64(0.0016242919291512717)) ShapiroResult(statistic=np.float64(0.9271639512046345), pvalue=np.float64(0.17308205717585734))
+CI [-0.23765432  0.75925926]
+Generation EA n 18 18 p 0.2718951793479046 r 0.16666666666666666
+SW ShapiroResult(statistic=np.float64(0.5470115935048852), pvalue=np.float64(2.1094140437225054e-06)) ShapiroResult(statistic=np.float64(0.6582150057122619), pvalue=np.float64(2.7129732523240955e-05))
+CI [-0.15432099  0.60493827]
+Update CDS n 9 7 p 0.004807692307692308 r 0.6825396825396826
+SW ShapiroResult(statistic=np.float64(0.3898412978727054), pvalue=np.float64(3.2174928627621425e-07)) ShapiroResult(statistic=np.float64(0.8591162975112778), pvalue=np.float64(0.14865304795070178))
+CI [0.44444444 1.        ]
+Update EA n 9 7 p 1.0 r -0.1111111111111111
+SW ShapiroResult(statistic=np.float64(0.3898412978727054), pvalue=np.float64(3.2174928627621425e-07)) constant
+CI [-0.33333333  0.        ]
+Generation Time n 18 18 p 0.2649459873066576 r -0.2222222222222222
+SW ShapiroResult(statistic=np.float64(0.8850030298160898), pvalue=np.float64(0.031714078743662284)) ShapiroResult(statistic=np.float64(0.949886753298311), pvalue=np.float64(0.42324285441970766))
+CI [-0.68518519  0.09876543]
+wilcoxon CDS [16.2037037037, 50.0, 43.89, 4.7566666667, -4.76, -38.09] 6.0 0.4375
+wilcoxon EA [0.0, 0.0, -4.7633333333, 6.6633333333, 16.67, 0.0] 1.0 0.5

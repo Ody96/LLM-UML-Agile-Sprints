@@ -49,3 +49,15 @@ Update chain dependence and differential evaluability limit statistical inferenc
 Original experimental prompts, generated code, and evaluation records are preserved. Derived materials are identified separately.
 
 The repository remains private pending verification of third-party redistribution rights and conference review requirements.
+
+## Final Dataset and Statistical Reproducibility
+
+The final dataset used in the conference paper is `Realresults_Corrected_1.sav`.
+
+A scoring correction was made for Sprint 4, ChatGPT, Update, Run 1, following a review of the original UML diagrams and the adopted semantic-equivalence criteria.
+
+The correction, supporting evidence, and affected statistical results are documented in `02_Evaluation_Materials/Evaluation_Records/Evaluation_Corrections_Log.md`.
+
+The updated SPSS results and Python verification files are available in `03_Statistical_Analysis/`.
+
+Previous dataset versions and evaluation records are retained for transparency and traceability. Detailed item-level evaluation records are available where retained; their coverage is not exhaustive.

@@ -4,8 +4,7 @@ Research artifacts for the comparative study of LLM-based UML modeling across su
 
 ## Authors
 
-- **Raghad Hassn Yaqoub** — Researcher and Co-author.
-- **Dr. Samia Abdalhamid** — Academic Supervisor and Co-author.
+-
 
 ## Case Study
 

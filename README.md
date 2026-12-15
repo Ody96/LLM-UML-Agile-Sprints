@@ -48,7 +48,6 @@ Update chain dependence and differential evaluability limit statistical inferenc
 
 Original experimental prompts, generated code, and evaluation records are preserved. Derived materials are identified separately.
 
-The repository remains private pending verification of third-party redistribution rights and conference review requirements.
 
 ## Final Dataset and Statistical Reproducibility
 
